@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "rust-1.91.0/COPYRIGHT-library.html": "3aa41caccecaeddad6fcf2f36ce14146ab7baae57064b05b12ecc6b52d5e917f",
+    "rust-1.91.0/licenses/Apache-2.0.txt": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+    "rust-1.91.0/licenses/MIT.txt": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+    "rust-1.91.0/licenses/BSD-2-Clause.txt": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+    "rust-1.91.0/licenses/Unicode-3.0.txt": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
+    "rust-1.91.0/licenses/LLVM-exception.txt": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e",
+    "rust-1.91.0/licenses/NCSA.txt": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
+    "rust-1.91.0/compiler-builtins-LICENSE.txt": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b",
+    "android-ndk-r30/NOTICE": "a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58",
+    "android-ndk-r30/NOTICE.toolchain": "6b8633011d874b75629180e60de13ebfd546a10e56dc7d0380a35f6609f30617",
+    "android-ndk-r30/LLVM-prebuilt-NOTICE": "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
+    "android-ndk-r30/sysroot-NOTICE": "0ed879a95b81b7d73beb4bc8ca5d1899ce5e3d65cedecbb9b642fc34d00005e8",
+    "rust-1.99.1/COPYRIGHT-library.html": "5647be074c8edf7339fd863055923a8fc80bc5610a8d4661ec3b767b9d392c27",
+    "rust-1.99.1/licenses/Apache-2.0.txt": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+    "rust-1.99.1/licenses/BSD-2-Clause.txt": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+    "rust-1.99.1/licenses/CC-BY-SA-4.0.txt": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2",
+    "rust-1.99.1/licenses/GCC-exception-3.1.txt": "a3966c9410ef94a1efbfa9ec04e9c1994026a70623fbf0885ce36737bfba3b54",
+    "rust-1.99.1/licenses/GPL-2.0-only.txt": "54b212ba1f97f6948fa5486239ab505dd820b02e50cbfd296b4062c8609a70af",
+    "rust-1.99.1/licenses/GPL-3.0-or-later.txt": "05315fce6c35f79b8a35454828995fa26336f235895ac64557abc028f4ffcea2",
+    "rust-1.99.1/licenses/ISC.txt": "0ff61769b238634e042ab759dddfd104a8e69d091e3600ae3410e401a6164381",
+    "rust-1.99.1/licenses/LLVM-exception.txt": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e",
+    "rust-1.99.1/licenses/MIT.txt": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+    "rust-1.99.1/licenses/NCSA.txt": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
+    "rust-1.99.1/licenses/OFL-1.1.txt": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
+    "rust-1.99.1/licenses/Unicode-3.0.txt": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
+    "rust-1.99.1/compiler-builtins-LICENSE.txt": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b"
+  },
+  "origins": [
+    {
+      "path": "rust-1.91.0/COPYRIGHT-library.html",
+      "bytes": 398128,
+      "sha256": "3aa41caccecaeddad6fcf2f36ce14146ab7baae57064b05b12ecc6b52d5e917f",
+      "origin": {
+        "distribution": "rust-1.91.0-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/COPYRIGHT-library.html",
+        "upstream": "https://github.com/rust-lang/rust/tree/f8297e351a40c1439a467bbbb6879088047f50b3"
+      },
+      "scope": "Rust standard-library whole-distribution notice superset; contains target-irrelevant entries; not all compiler tools are redistributed",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.91.0/licenses/Apache-2.0.txt",
+      "bytes": 10280,
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "origin": {
+        "distribution": "rust-1.91.0-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/Apache-2.0.txt"
+      },
+      "scope": "Retained unchanged license texts; applicability/options require review, not blanket MIT relicensing",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.91.0/licenses/MIT.txt",
+      "bytes": 1078,
+      "sha256": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+      "origin": {
+        "distribution": "rust-1.91.0-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/MIT.txt"
+      },
+      "scope": "Retained unchanged license texts; applicability/options require review, not blanket MIT relicensing",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.91.0/licenses/BSD-2-Clause.txt",
+      "bytes": 1267,
+      "sha256": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+      "origin": {
+        "distribution": "rust-1.91.0-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/BSD-2-Clause.txt"
+      },
+      "scope": "Retained unchanged license texts; applicability/options require review, not blanket MIT relicensing",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.91.0/licenses/Unicode-3.0.txt",
+      "bytes": 1995,
+      "sha256": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
+      "origin": {
+        "distribution": "rust-1.91.0-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/Unicode-3.0.txt"
+      },
+      "scope": "Retained unchanged license texts; applicability/options require review, not blanket MIT relicensing",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.91.0/licenses/LLVM-exception.txt",
+      "bytes": 919,
+      "sha256": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e",
+      "origin": {
+        "distribution": "rust-1.91.0-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/LLVM-exception.txt"
+      },
+      "scope": "Retained unchanged license texts; applicability/options require review, not blanket MIT relicensing",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.91.0/licenses/NCSA.txt",
+      "bytes": 1676,
+      "sha256": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
+      "origin": {
+        "distribution": "rust-1.91.0-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/NCSA.txt"
+      },
+      "scope": "Retained unchanged license texts; applicability/options require review, not blanket MIT relicensing",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.91.0/compiler-builtins-LICENSE.txt",
+      "bytes": 15078,
+      "sha256": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b",
+      "origin": {
+        "url": "https://raw.githubusercontent.com/rust-lang/rust/f8297e351a40c1439a467bbbb6879088047f50b3/library/compiler-builtins/LICENSE.txt",
+        "gitCommit": "f8297e351a40c1439a467bbbb6879088047f50b3",
+        "sourcePath": "library/compiler-builtins/LICENSE.txt"
+      },
+      "scope": "Exact upstream toolchain runtime source metadata/license; no source modification",
+      "unmodified": true
+    },
+    {
+      "path": "android-ndk-r30/NOTICE",
+      "bytes": 493924,
+      "sha256": "a3c12eee897f63991da71464b690433a15d0d74a508ce0e275436279bdcaff58",
+      "origin": {
+        "distribution": "Android NDK r30",
+        "revision": "30.0.16248370",
+        "installedRelativePath": "NOTICE",
+        "upstream": "https://developer.android.com/ndk/downloads"
+      },
+      "scope": "NDK legal text superset; distinguish distributed runtime portions from compiler-only programs and system dependencies",
+      "unmodified": true
+    },
+    {
+      "path": "android-ndk-r30/NOTICE.toolchain",
+      "bytes": 777125,
+      "sha256": "6b8633011d874b75629180e60de13ebfd546a10e56dc7d0380a35f6609f30617",
+      "origin": {
+        "distribution": "Android NDK r30",
+        "revision": "30.0.16248370",
+        "installedRelativePath": "NOTICE.toolchain",
+        "upstream": "https://developer.android.com/ndk/downloads"
+      },
+      "scope": "NDK legal text superset; distinguish distributed runtime portions from compiler-only programs and system dependencies",
+      "unmodified": true
+    },
+    {
+      "path": "android-ndk-r30/LLVM-prebuilt-NOTICE",
+      "bytes": 130424,
+      "sha256": "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
+      "origin": {
+        "distribution": "Android NDK r30",
+        "revision": "30.0.16248370",
+        "installedRelativePath": "toolchains/llvm/prebuilt/darwin-x86_64/NOTICE",
+        "upstream": "https://developer.android.com/ndk/downloads"
+      },
+      "scope": "NDK legal text superset; distinguish distributed runtime portions from compiler-only programs and system dependencies",
+      "unmodified": true
+    },
+    {
+      "path": "android-ndk-r30/sysroot-NOTICE",
+      "bytes": 472407,
+      "sha256": "0ed879a95b81b7d73beb4bc8ca5d1899ce5e3d65cedecbb9b642fc34d00005e8",
+      "origin": {
+        "distribution": "Android NDK r30",
+        "revision": "30.0.16248370",
+        "installedRelativePath": "toolchains/llvm/prebuilt/darwin-x86_64/sysroot/NOTICE",
+        "upstream": "https://developer.android.com/ndk/downloads"
+      },
+      "scope": "NDK legal text superset; distinguish distributed runtime portions from compiler-only programs and system dependencies",
+      "unmodified": true
+    },
+    {
+      "bytes": 1979,
+      "sha256": "c3d5d0ef92a59f20f351694550b75f68904df6e61111d09b0feebb516b1cbacc",
+      "origin": {
+        "url": "https://raw.githubusercontent.com/rust-lang/rust/f8297e351a40c1439a467bbbb6879088047f50b3/library/compiler-builtins/compiler-builtins/Cargo.toml",
+        "gitCommit": "f8297e351a40c1439a467bbbb6879088047f50b3",
+        "sourcePath": "library/compiler-builtins/compiler-builtins/Cargo.toml"
+      },
+      "scope": "Exact upstream toolchain runtime source metadata/license; no source modification",
+      "unmodified": true,
+      "referenceOnly": true,
+      "notCopied": true
+    },
+    {
+      "bytes": 11116,
+      "sha256": "1ff935882a32eec06c7154d5b034fed19894ed56b73f25f046258474da902f35",
+      "origin": {
+        "url": "https://raw.githubusercontent.com/rust-lang/rust/f8297e351a40c1439a467bbbb6879088047f50b3/library/Cargo.lock",
+        "gitCommit": "f8297e351a40c1439a467bbbb6879088047f50b3",
+        "sourcePath": "library/Cargo.lock"
+      },
+      "scope": "Exact upstream toolchain runtime source metadata/license; no source modification",
+      "unmodified": true,
+      "referenceOnly": true,
+      "notCopied": true
+    },
+    {
+      "path": "rust-1.99.1/COPYRIGHT-library.html",
+      "bytes": 1499465,
+      "sha256": "5647be074c8edf7339fd863055923a8fc80bc5610a8d4661ec3b767b9d392c27",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/COPYRIGHT-library.html",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/Apache-2.0.txt",
+      "bytes": 10280,
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/Apache-2.0.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/BSD-2-Clause.txt",
+      "bytes": 1267,
+      "sha256": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/BSD-2-Clause.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/CC-BY-SA-4.0.txt",
+      "bytes": 20137,
+      "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/CC-BY-SA-4.0.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/GCC-exception-3.1.txt",
+      "bytes": 3320,
+      "sha256": "a3966c9410ef94a1efbfa9ec04e9c1994026a70623fbf0885ce36737bfba3b54",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/GCC-exception-3.1.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/GPL-2.0-only.txt",
+      "bytes": 17642,
+      "sha256": "54b212ba1f97f6948fa5486239ab505dd820b02e50cbfd296b4062c8609a70af",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/GPL-2.0-only.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/GPL-3.0-or-later.txt",
+      "bytes": 34795,
+      "sha256": "05315fce6c35f79b8a35454828995fa26336f235895ac64557abc028f4ffcea2",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/GPL-3.0-or-later.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/ISC.txt",
+      "bytes": 730,
+      "sha256": "0ff61769b238634e042ab759dddfd104a8e69d091e3600ae3410e401a6164381",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/ISC.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/LLVM-exception.txt",
+      "bytes": 919,
+      "sha256": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/LLVM-exception.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/MIT.txt",
+      "bytes": 1078,
+      "sha256": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/MIT.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/NCSA.txt",
+      "bytes": 1676,
+      "sha256": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/NCSA.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/OFL-1.1.txt",
+      "bytes": 4016,
+      "sha256": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/OFL-1.1.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/licenses/Unicode-3.0.txt",
+      "bytes": 1995,
+      "sha256": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
+      "origin": {
+        "distribution": "rust-1.99.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/Unicode-3.0.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/58cf8f9c35b355199727627d07ae34a4e2846d67"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.99.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.99.1/compiler-builtins-LICENSE.txt",
+      "bytes": 15078,
+      "sha256": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b",
+      "origin": {
+        "upstream": "https://raw.githubusercontent.com/rust-lang/rust/58cf8f9c35b355199727627d07ae34a4e2846d67/library/compiler-builtins/LICENSE.txt"
+      },
+      "scope": "Unmodified compiler-builtins license at the exact Rust compiler source commit",
+      "unmodified": true
+    }
+  ],
+  "scope": "Unmodified legal-only non-Cargo runtime supplement: Rust1.91.0/f8297e351a40c1439a467bbbb6879088047f50b3, Android NDKr30/30.0.16248370. Conservative notice supersets; target applicability/options not legally approved. No binaries, proprietary OS images, compiler executable, Cargo source tree or SDK runtime copied."
+}

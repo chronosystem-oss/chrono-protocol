@@ -1,0 +1,164 @@
+{
+  "checkedAt": "2026-10-29",
+  "scope": "One optimized representative physical iPhone13Pro iOS26.7.1 run using normal product MLS/media; fresh owned dummy fixture only",
+  "codeCommit": "2a367cac",
+  "phases": [
+    {
+      "phase": 1,
+      "wallSeconds": 1150.251707291,
+      "actual": {
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      }
+    },
+    {
+      "phase": 2,
+      "wallSeconds": 1010.961400959,
+      "actual": {
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      }
+    },
+    {
+      "phase": 3,
+      "wallSeconds": 543.91577775,
+      "actual": {
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      }
+    }
+  ],
+  "stageSegments": [
+    {
+      "stage": "seed",
+      "seconds": 606.9822262500093,
+      "maximumRSSBytes": 430833664,
+      "counts": {
+        "originals": 10000,
+        "previews": 9998,
+        "sent": 99998,
+        "drafts": 2
+      }
+    },
+    {
+      "stage": "seal",
+      "seconds": 495.9897610416665,
+      "maximumRSSBytes": 706854912,
+      "counts": {
+        "plaintext_bytes": 26147306,
+        "schema": 6
+      }
+    },
+    {
+      "stage": "restore",
+      "seconds": 497.105601166666,
+      "maximumRSSBytes": 727613440,
+      "counts": {}
+    },
+    {
+      "stage": "verify",
+      "seconds": 343.47439387500344,
+      "maximumRSSBytes": 930594816,
+      "counts": {
+        "previews": 9998,
+        "sent": 99998,
+        "originals": 10000,
+        "conversations": 100
+      }
+    },
+    {
+      "stage": "cleanup",
+      "seconds": 306.0128252083232,
+      "maximumRSSBytes": 980008960,
+      "counts": {
+        "metadata_remaining": 0,
+        "planned_partition_rows_remaining": 0
+      }
+    }
+  ],
+  "memoryPoints": [
+    {
+      "stage": "restore-start",
+      "rssBytes": 674627584,
+      "physicalFootprintBytes": 531596928,
+      "lifetimeMaxRSSBytes": 674676736,
+      "trackedRevisionChannels": 1
+    },
+    {
+      "stage": "verify-start",
+      "rssBytes": 930119680,
+      "physicalFootprintBytes": 771671824,
+      "lifetimeMaxRSSBytes": 930185216,
+      "trackedRevisionChannels": 1
+    },
+    {
+      "stage": "transcript-complete",
+      "rssBytes": 761004032,
+      "physicalFootprintBytes": 773130000,
+      "lifetimeMaxRSSBytes": 930594816,
+      "trackedRevisionChannels": 1
+    },
+    {
+      "stage": "attachments-start",
+      "rssBytes": 761020416,
+      "physicalFootprintBytes": 773130000,
+      "lifetimeMaxRSSBytes": 930594816,
+      "trackedRevisionChannels": 1
+    },
+    {
+      "stage": "attachments-complete",
+      "rssBytes": 367411200,
+      "physicalFootprintBytes": 846399296,
+      "lifetimeMaxRSSBytes": 930594816,
+      "trackedRevisionChannels": 1
+    },
+    {
+      "stage": "metadata-complete",
+      "rssBytes": 341344256,
+      "physicalFootprintBytes": 847841088,
+      "lifetimeMaxRSSBytes": 930594816,
+      "trackedRevisionChannels": 1
+    },
+    {
+      "stage": "verify-end",
+      "rssBytes": 727842816,
+      "physicalFootprintBytes": 160859896,
+      "lifetimeMaxRSSBytes": 930594816,
+      "trackedRevisionChannels": 1
+    }
+  ],
+  "memoryGuardBytes": 1073741824,
+  "verified": {
+    "sentBodiesAndOrder": 99998,
+    "drafts": 2,
+    "originalBytes": 10000,
+    "previewBytes": 9998,
+    "conversations": 100,
+    "editsReactionsRevokeReplyTombstones": true,
+    "pendingDraftOutbox": 2,
+    "authenticatedArchiveSHAChainAndInput": true,
+    "sourceAndNormalDeviceNativeInputsUnchangedDuringRun": true
+  },
+  "cleanup": {
+    "authorizedExistingOwnerGrant": true,
+    "metadataRemaining": 0,
+    "plannedPartitionRowsRemaining": 0,
+    "dataAbsentByPositiveParentListing": true,
+    "ledgerEvents": 10,
+    "independentFullDeviceDatabaseAudit": false
+  },
+  "limitations": [
+    "Small public1pixel images; plaintext archive26147306B, not5GB real media",
+    "Not100k real MLS network deliveries or all-device throughput guarantee",
+    "Historical common input pairwise hash is auxiliary simulator archive provenance, not physically linked; normal product MLS/media were linked",
+    "No SDK/Rust/server changes or production enablement/publication in this run"
+  ],
+  "originReceiptSHA256": "0a055c7245a8369168a3d7131b60be97d748cc7a9295a8d55d9ebaf3c2b661b2",
+  "attribution": "Separate SafeTap integration benchmark using original product native inputs, not a standalone chrono-protocol candidate benchmark"
+}

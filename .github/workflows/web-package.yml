@@ -1,0 +1,35 @@
+name: Web package acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/.cache/web-target
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/web-browsers
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, checked 2026-10-29
+        with:
+          node-version: 24.13.0
+      - name: Install exact Rust compiler and WASM tooling
+        run: |
+          RUST_VERSION=$(awk -F '"' '/^channel/ {print $2}' rust-toolchain.toml)
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target wasm32-unknown-unknown
+          cargo install wasm-bindgen-cli --version 0.2.129 --locked --root .cache/wasm-tools
+      - name: Build common MLS WASM and pinned JS dependencies
+        run: |
+          cargo build --release --locked --target wasm32-unknown-unknown --manifest-path core/e2ee-mls/Cargo.toml -p chrono-protocol-web
+          .cache/wasm-tools/bin/wasm-bindgen .cache/web-target/wasm32-unknown-unknown/release/chrono_protocol_web.wasm --target web --out-dir packages/web/wasm
+          npm ci --ignore-scripts --prefix packages/web
+      - name: Native-free Web and browser storage acceptance
+        run: |
+          npm test --prefix packages/web
+          npm run test:types --prefix packages/web
+          packages/web/node_modules/.bin/playwright install --with-deps chromium
+          npm run test:browser --prefix packages/web

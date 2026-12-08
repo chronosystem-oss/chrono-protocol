@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-29",
+  "scope": "Directory relocation and affected tooling; no cryptographic implementation change",
+  "moves": {
+    "crates/": "core/",
+    "bindings/apple/": "packages/apple/",
+    "bindings/android/": "packages/android/"
+  },
+  "checks": {
+    "coreAndAdapterFilesByteIdenticalExcludingGuide": 252,
+    "pythonToolTestsPassed": 47,
+    "localGuideLinksResolved": 131,
+    "pythonAndShellSyntax": "passed",
+    "lockedOfflineCargoMetadata": [
+      "e2ee-protocol",
+      "e2ee-ratchet-contract",
+      "e2ee-mls",
+      "e2ee-media"
+    ],
+    "sourceManifestFilesVerified": 249,
+    "literalRustIncludesVerified": 18,
+    "publicSourceExport": "passed"
+  },
+  "firstMetadataAttempt": "cargo was absent from shell PATH; rerun with installed cargo absolute path passed",
+  "nativeBuildOrPlatformRuntimeRepeated": false,
+  "reason": "Path-only relocation; native source, lockfiles, ABI and adapter bytes unchanged. No new-layout binary/runtime result claimed.",
+  "webOrSPMPackageImplemented": false,
+  "published": false
+}

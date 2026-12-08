@@ -1,0 +1,4 @@
+module SafeTapE2EEMedia {
+    header "safetap_e2ee_media.h"
+    export *
+}

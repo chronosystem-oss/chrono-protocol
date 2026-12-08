@@ -1,0 +1,31 @@
+{
+  "accepted": false,
+  "reason": [
+    "phase2 reached1200second operational deadline before attachment/metadata completion",
+    "process maxRSS exceeds unchanged1GiB limit"
+  ],
+  "stageSegments": [
+    {
+      "stage": "seed",
+      "seconds": 566.3898726666666,
+      "maximumRSSBytes": 711802880
+    },
+    {
+      "stage": "seal",
+      "seconds": 645.4965355416789,
+      "maximumRSSBytes": 1217609728
+    },
+    {
+      "stage": "restore",
+      "seconds": 705.0238505416637,
+      "maximumRSSBytes": 877232128
+    },
+    {
+      "stage": "cleanup",
+      "seconds": 317.41125066667155,
+      "maximumRSSBytes": 1127514112
+    }
+  ],
+  "originReceiptSHA256": "13d518eb8834c07061ea9070d713245c1c19074c3f4e407503ed4a1cb9eeb7fe",
+  "note": "Previous failed application run; not a standalone candidate run. Cleanup was separate after interruption."
+}

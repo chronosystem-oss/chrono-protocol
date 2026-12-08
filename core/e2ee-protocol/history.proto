@@ -1,0 +1,31 @@
+// Created by Kimiharu Miyakoshi on 2026/10/24.
+// Copyright © 2003-2026 Chronosystem Co., Ltd.
+// SPDX-License-Identifier: MIT
+syntax = "proto3";
+package safetap.messaging.e2ee.history.v1;
+import "e2ee-mls/ffi/product_protocol.proto"; // protoc -I experiments
+// Private archive payload only. No raw database, live MLS state or retry secrets.
+// Unknown/duplicate/nonminimal fields reject through canonical re-encoding.
+enum MessageKind { MESSAGE_KIND_UNSPECIFIED=0; TEXT=1; SERVER_CALL_LOG=2; }
+enum Protection { PROTECTION_UNSPECIFIED=0; CLIENT_E2EE=1; SERVER_CALL_LOG_ORIGIN=2; LEGACY_SERVER=3; }
+enum SenderState { SENDER_UNSPECIFIED=0; KNOWN=1; UNKNOWN=2; }
+enum Delivery { DELIVERY_UNSPECIFIED=0; SENT=1; DRAFT_PENDING=2; DRAFT_FAILED=3; }
+message ReplyPreview {
+ string message_id=1; SenderState sender_state=2; optional string sender_user_id=3;
+ optional string body=4; optional sint64 deleted_at_utc_micros=5;
+ uint32 attachment_count=6; optional bool sender_deleted=7;
+}
+message Reaction {string emoji=1;uint32 count=2;bool reacted_by_owner=3;}
+// Local draft metadata: never fabricates an accepted server blob/key.
+message DraftAttachment {string local_attachment_id=1;string file_name=2;string mime_type=3;uint64 plaintext_length=4;uint32 width=5;uint32 height=6;}
+message HistoryMessage {
+ uint32 version=1;string thread_id=2;string message_id=3;SenderState sender_state=4;
+ optional string sender_user_id=5;optional string client_message_id=6;optional string body=7;
+ MessageKind message_kind=8;Protection protection=9;optional string reply_to_message_id=10;
+ optional string forward_from_message_id=11;optional ReplyPreview reply_preview=12;
+ optional sint64 created_at_utc_micros=13;optional sint64 edited_at_utc_micros=14;optional sint64 deleted_at_utc_micros=15;
+ optional uint32 expected_attachment_count=16;repeated safetap.messaging.e2ee.v1.AttachmentManifest attachments=17;
+ repeated Reaction reactions=18;Delivery delivery=19;optional bytes e2ee_logical_id=20;
+ repeated DraftAttachment draft_attachments=21;
+ optional bytes media_binding_context=22; // env+senderAccount16+thread16+logical16, 49 bytes from verified routing
+}

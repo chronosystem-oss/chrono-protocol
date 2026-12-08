@@ -1,0 +1,42 @@
+name: Host component tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: rust:1.99.1-bookworm@sha256:9181b56c2a21ab1d5e73cffe04fc762426d30aa7fac3c91141dd033f49a7fc8b
+    env:
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7, resolved 2026-10-28
+        with:
+          persist-credentials: false
+      - name: Install build tools in the isolated container
+        run: apt-get update && apt-get install -y --no-install-recommends minisign autoconf automake libtool python3
+      - name: Execute the shared host acceptance entry point
+        run: sh scripts/ci_host.sh
+  aarch64-dalek:
+    # Standard macOS labels select arm64; the test entry point also checks rustc's host.
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      CARGO_BUILD_JOBS: 2
+      CARGO_TARGET_DIR: .cache/dalek-target
+      MACOSX_DEPLOYMENT_TARGET: '15.0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the repository-pinned Rust compiler
+        run: |
+          CHRONO_RUST_PIN=$(sed -n 's/^channel = "\([0-9.]*\)"/\1/p' rust-toolchain.toml)
+          test -n "$CHRONO_RUST_PIN"
+          rustup toolchain install "$CHRONO_RUST_PIN" --profile minimal
+      - name: Check shared fixed-B and prepared strict verification
+        run: python3 scripts/test_dalek.py

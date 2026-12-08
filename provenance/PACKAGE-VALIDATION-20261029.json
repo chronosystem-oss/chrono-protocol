@@ -1,0 +1,108 @@
+{
+  "date": "2026-10-29",
+  "status": "local-pre-release-packages-verified",
+  "published": false,
+  "apple": {
+    "swiftPackage": true,
+    "actorWrapper": true,
+    "simulatorTestsPassed": 3,
+    "minimumIOS17RuntimeVerified": false,
+    "codeSignature": "ad-hoc-test-only",
+    "nativeInput": "existing verified arm64 iOS/device and simulator candidate"
+  },
+  "android": {
+    "gradle": "9.2.1",
+    "jdk": 21,
+    "aarAndLocalMaven": true,
+    "externalMavenConsumerCompilePassed": true,
+    "nativeLibrariesByteIdentical": 3,
+    "noticeFilesPreserved": 441,
+    "newPackageEmulatorRun": false,
+    "priorRuntimeEvidence": "unchanged JNI/native input from dedicated API26/API35 arm64 emulator runs",
+    "badCandidateHashRejected": true,
+    "missingReleasePGPKeyRejected": true,
+    "realPGPSignatureVerified": false
+  },
+  "web": {
+    "rust": "1.91.0",
+    "wasmBindgen": "0.2.129",
+    "node": "24.13.0",
+    "playwright": "1.64.1",
+    "nodeSuitesPassed": 2,
+    "chromiumWorkerSuitesPassed": 2,
+    "browserMainThreadRejected": true,
+    "nativeWasmBidirectionalMessages": true,
+    "negativeCases": [
+      "malformed input",
+      "inline state",
+      "wrong pinned identity key",
+      "ciphertext tamper",
+      "routing substitution",
+      "replay"
+    ],
+    "nativeFileMediaAPI": false,
+    "browserKeyVault": false,
+    "safariFirefoxVerified": false,
+    "testedWasmMatchesNpmPayload": true,
+    "npmTarballSHA256": "26d5b1c40a838fee3c64bc9c3263814a1838fac0e354ebc344e73df7a9a7a8ea"
+  },
+  "artifactSigning": {
+    "platforms": {
+      "apple": {
+        "signedAndVerified": true,
+        "addedFileRejected": true,
+        "files": 471,
+        "manifestSHA256": "543f3a6f453d47b612dabf24355395770b5ff08861e7dd28043f9d899449d5a4"
+      },
+      "android": {
+        "signedAndVerified": true,
+        "addedFileRejected": true,
+        "files": 15,
+        "manifestSHA256": "5d0f1517cb0cb0ed04152126862e5c5088dc6d4d56b74846cf8dbf881f1342e2"
+      },
+      "web": {
+        "signedAndVerified": true,
+        "addedFileRejected": true,
+        "files": 1,
+        "manifestSHA256": "d97029a7293c25d1157711a3295307ab43de9aa0c031a02a61fc41f70f031a2b"
+      }
+    },
+    "signatureType": "disposable-test-only",
+    "releaseKeyUsed": false,
+    "published": false
+  },
+  "signatureGuardTestsPassed": 5,
+  "originalFailuresCorrected": [
+    "Swift native media status Int32 to UInt32 bridge",
+    "Gradle java DSL shadowed package-qualified Files reference"
+  ],
+  "expectedNegativeBuilds": [
+    "Gradle release signing without a configured signatory",
+    "Gradle candidate SHA256 mismatch"
+  ],
+  "logSHA256": {
+    "chrono-spm-tests.log": "6dabb391527250bb93cdfe89df262ee059377a8a064442c78b41b8a2e5413fbb",
+    "chrono-spm-bootstrap-test.log": "a55b4f90696b1d018502bc08bbf3e17665713ce49d19e7e634033ea171a46f37",
+    "chrono-android-consumer.log": "8467b34d22878fef217171fd0c9cdda7cb521d4892ec9add3bf5121558b8d627",
+    "chrono-web-tests.log": "82c5e434a719725d09d75420d78a2cfef14d05da36b0df8df96e190da58cfa16",
+    "chrono-browser-tests.log": "e6fd355144c4b879277749f79737b82fdb02ded6033c065ecae909d222f8d5fb",
+    "chrono-web-native-tests.log": "3f4f3966fc54930d69f7b1471316f6089b9380a30b2b5d24354d19e612a02caf",
+    "chrono-signature-tests.log": "f8f3a16793576da40bc470f186c42cf73487580b1817d10a53f82d7b88578a53",
+    "chrono-gradle-signing-required.log": "06d8e8b2a278e9ea9b19960ee0248ff23fd2d57541ce95c36208fe548371d6d4",
+    "chrono-gradle-reject-hash.log": "fcf2090bb50a784a352c51707f84069f78bb50904b1f611a27a4903782db6329"
+  },
+  "disclaimer": "Local package acceptance only; no public release, real signing identity or production approval. No keys or raw private logs in this record.",
+  "dependencyAudit": {
+    "mode": "offline existing local advisory corpus; freshness not established",
+    "advisories": 1381,
+    "knownVulnerabilitiesInThisCheck": 0,
+    "unmaintainedWarning": {
+      "package": "proc-macro-error2",
+      "version": "2.0.1",
+      "id": "RUSTSEC-2026-0173",
+      "alreadyInPriorLockfile": true
+    },
+    "jsonSHA256": "5634b25f71f4cf8f1ab8c2516701280c2035f00928c57a53b821505bf46b967b",
+    "notASecurityAudit": true
+  }
+}

@@ -1,0 +1,3 @@
+# Native names and the result constructor are part of the JNI ABI.
+-keep class jp.co.chrono.protocol.NativeBridge { *; }
+-keep class jp.co.chrono.protocol.NativeBridge$BufferResult { *; }

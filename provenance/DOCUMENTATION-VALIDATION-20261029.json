@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-29",
+  "scope": "owned documentation inventory, concise localized editions and offline checks",
+  "result": "passed-local-documentation-scope",
+  "inventory": {
+    "sourceGuides": 32,
+    "locales": [
+      "en",
+      "ja",
+      "fr",
+      "es",
+      "ar",
+      "zh-Hans",
+      "zh-Hant"
+    ],
+    "localeEditions": 192,
+    "markdownFiles": 232,
+    "localLinksChecked": 2912,
+    "generatedRecipesMatch": true,
+    "networkRequests": 0,
+    "translationEditorialAudit": false
+  },
+  "verification": {
+    "documentationTests": 7,
+    "publicExportBoundaryTests": 8,
+    "extractionFilesChecked": 249,
+    "fullNativeOrPhysicalSuitesRerun": false,
+    "documentationTestLogSHA256": "db54164386eabd67ae62de7139ced62b8674364dcaa6210ccf498959c514eebc"
+  },
+  "languageScope": {
+    "source": "en",
+    "preservedFullJapaneseGuides": 6,
+    "newEditions": "concise semantic guides with verbatim commands; detailed history tables remain in English",
+    "independentNativeLanguageReviewPerformed": false,
+    "upstreamAndLegalOriginalsChanged": false
+  },
+  "fixes": [
+    "Japanese Web capability omission",
+    "obsolete repository-not-created observation",
+    "Java/Worker adapter naming",
+    "separate Rust1.99.1 rebuild from historical receipt",
+    "distinct mobile probe names",
+    "mixed-language duplicates",
+    "missing public maintenance-record reference"
+  ],
+  "initialFailure": {
+    "kind": "documentation fixture rendering test",
+    "detail": "priority index list assumed every fixture had all production source paths",
+    "fix": "filter priority list to available source guides",
+    "finalResult": "all seven documentation tests passed"
+  },
+  "noPushOrPublication": true,
+  "hostedWorkflowExecuted": false,
+  "remoteSecurityConfigurationVerified": false
+}

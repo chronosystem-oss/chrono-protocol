@@ -1,0 +1,1367 @@
+{
+  "date": "2026-10-28",
+  "modifiedFiles": [
+    "core/e2ee-media/Cargo.lock",
+    "core/e2ee-media/Cargo.toml",
+    "core/e2ee-media/build.rs",
+    "core/e2ee-media/include/safetap_e2ee_media.h",
+    "core/e2ee-media/rust-toolchain.toml",
+    "core/e2ee-media/src/archive.rs",
+    "core/e2ee-media/src/bin/native_history05_probe.rs",
+    "core/e2ee-media/src/bin/native_history06_render_fixture.rs",
+    "core/e2ee-media/src/bin/native_history_probe.rs",
+    "core/e2ee-media/src/bin/native_media_probe.rs",
+    "core/e2ee-media/src/cancel.rs",
+    "core/e2ee-media/src/ffi.rs",
+    "core/e2ee-media/src/ffi_history.rs",
+    "core/e2ee-media/src/ffi_history06.rs",
+    "core/e2ee-media/src/ffi_history_export.rs",
+    "core/e2ee-media/src/ffi_history_restore.rs",
+    "core/e2ee-media/src/ffi_prepared.rs",
+    "core/e2ee-media/src/ffi_restore.rs",
+    "core/e2ee-media/src/files.rs",
+    "core/e2ee-media/src/history06_archive.rs",
+    "core/e2ee-media/src/history06_export.rs",
+    "core/e2ee-media/src/history06_json.rs",
+    "core/e2ee-media/src/history_archive.rs",
+    "core/e2ee-media/src/history_export.rs",
+    "core/e2ee-media/src/history_roster_archive.rs",
+    "core/e2ee-media/src/lib.rs",
+    "core/e2ee-media/src/prepared_archive.rs",
+    "core/e2ee-media/src/restore.rs",
+    "core/e2ee-media/src/sodium.rs",
+    "core/e2ee-media/tests/archive_contract.rs",
+    "core/e2ee-media/tests/cancel_contract.rs",
+    "core/e2ee-media/tests/history06_contract.rs",
+    "core/e2ee-media/tests/history_archive_contract.rs",
+    "core/e2ee-media/tests/history_export_contract.rs",
+    "core/e2ee-media/tests/history_ffi_contract.rs",
+    "core/e2ee-media/tests/history_roster_contract.rs",
+    "core/e2ee-media/tests/history_roster_restore_contract.rs",
+    "core/e2ee-media/tests/prepared_archive_contract.rs",
+    "core/e2ee-media/tests/restore_contract.rs",
+    "core/e2ee-media/tests/stream_contract.rs",
+    "core/e2ee-media/tests/support/history_fixture.rs",
+    "core/e2ee-mls/Cargo.lock",
+    "core/e2ee-mls/Cargo.toml",
+    "core/e2ee-mls/ffi/Cargo.toml",
+    "core/e2ee-mls/ffi/README.md",
+    "core/e2ee-mls/ffi/bounded_corpus.py",
+    "core/e2ee-mls/ffi/include/safetap_mls.h",
+    "core/e2ee-mls/ffi/product_protocol.proto",
+    "core/e2ee-mls/ffi/src/lib.rs",
+    "core/e2ee-mls/ffi/tests/borrowed_state.rs",
+    "core/e2ee-mls/ffi/tests/pairwise_authority.rs",
+    "core/e2ee-mls/ffi/tests/payload_encoding.rs",
+    "core/e2ee-mls/ffi/tests/product_protocol.rs",
+    "core/e2ee-mls/ffi/tests/selected_group.rs",
+    "core/e2ee-mls/rust-toolchain.toml",
+    "core/e2ee-mls/src/activation.rs",
+    "core/e2ee-mls/src/binding.rs",
+    "core/e2ee-mls/src/binding_validation_tests.rs",
+    "core/e2ee-mls/src/compact_snapshot.rs",
+    "core/e2ee-mls/src/compact_snapshot_tests.rs",
+    "core/e2ee-mls/src/group_hint.rs",
+    "core/e2ee-mls/src/group_hint_tests.rs",
+    "core/e2ee-mls/src/lib.rs",
+    "core/e2ee-mls/src/operation_signer_tests.rs",
+    "core/e2ee-mls/src/pairwise.rs",
+    "core/e2ee-mls/src/pairwise_transition.rs",
+    "core/e2ee-mls/src/profile_provider.rs",
+    "core/e2ee-mls/src/profile_tests.rs",
+    "core/e2ee-mls/src/selected_group.rs",
+    "core/e2ee-mls/src/selected_group_tests.rs",
+    "core/e2ee-mls/src/signer_hint.rs",
+    "core/e2ee-mls/src/signer_hint_tests.rs",
+    "core/e2ee-mls/src/snapshot_performance_tests.rs",
+    "core/e2ee-mls/tests/activation_binding.rs",
+    "core/e2ee-mls/tests/control_flow.rs",
+    "core/e2ee-mls/tests/group_retirement.rs",
+    "core/e2ee-mls/tests/product_binding.rs",
+    "core/e2ee-mls/vendor/basic_credential/SAFETAP_PATCH_NOTICE.md",
+    "core/e2ee-mls/vendor/basic_credential/src/operation_signer.rs",
+    "core/e2ee-mls/vendor/basic_credential/src/operation_signer_key.rs",
+    "core/e2ee-mls/vendor/basic_credential/src/operation_signer_tests.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/SAFETAP_PATCH.md",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/safetap_shared_b_table.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/safetap_shared_b_tests.rs",
+    "core/e2ee-mls/vendor/ed25519_dalek/Cargo.lock",
+    "core/e2ee-mls/vendor/ed25519_dalek/SAFETAP_PATCH.md",
+    "core/e2ee-mls/vendor/ed25519_dalek/src/verifying.rs",
+    "core/e2ee-mls/vendor/memory_storage/Cargo.toml",
+    "core/e2ee-mls/vendor/memory_storage/SAFETAP_PATCH_NOTICE.md",
+    "core/e2ee-mls/vendor/memory_storage/src/lib.rs",
+    "core/e2ee-mls/vendor/memory_storage/src/persistence.rs",
+    "core/e2ee-mls/vendor/memory_storage/src/shared_map.rs",
+    "core/e2ee-mls/vendor/memory_storage/src/shared_value.rs",
+    "core/e2ee-mls/vendor/openmls_rust_crypto/SAFETAP_PATCH_NOTICE.md",
+    "core/e2ee-mls/vendor/openmls_rust_crypto/src/public_verifier_cache.rs",
+    "core/e2ee-mls/vendor/openmls_rust_crypto/src/public_verifier_cache_tests.rs",
+    "core/e2ee-protocol/Cargo.lock",
+    "core/e2ee-protocol/Cargo.toml",
+    "core/e2ee-protocol/history.proto",
+    "core/e2ee-protocol/history_roster.proto",
+    "core/e2ee-protocol/src/control.rs",
+    "core/e2ee-protocol/src/history.rs",
+    "core/e2ee-protocol/src/history06.rs",
+    "core/e2ee-protocol/src/history_roster.rs",
+    "core/e2ee-protocol/src/lib.rs",
+    "core/e2ee-protocol/tests/history06_contract.rs",
+    "core/e2ee-protocol/tests/history_contract.rs",
+    "core/e2ee-ratchet-contract/Cargo.lock",
+    "core/e2ee-ratchet-contract/Cargo.toml",
+    "core/e2ee-ratchet-contract/src/lib.rs",
+    "core/e2ee-ratchet-contract/src/transition.rs",
+    "core/e2ee-ratchet-contract/tests/public_vectors.rs",
+    "core/e2ee-ratchet-contract/tests/transition_vectors.rs"
+  ],
+  "modifications": "Initial public-fixture path relocations; explicitly recorded MLS lock update; own MIT metadata; C++ C-linkage guard; FD-anchored file IO platform alias and FIFO hardening. Cryptographic protocol checks and third-party source remain unchanged. Public ABI README now uses repository-local guides; no crypto/ABI source change. 2026-10-29: crates relocated to core and bindings to packages without Rust, Cargo, ABI or JNI byte changes; active ABI guide paths updated. 2026-10-29: Added a Web adapter workspace member and supported OpenMLS js feature/dependency resolution. Existing native Rust/ABI/provider implementations remain unchanged. 2026-10-29: Build toolchain pins advanced to Rust1.99.1; declared Rust MSRV remains1.91. Original source hashes retained. 2026-10-29: Public fixture entry points made callable by distinct-named probe wrappers to avoid Cargo example output collisions. Native cryptographic implementation remains unchanged. 2026-10-29: Documentation inventory and seven-locale navigation update the C ABI guide only; native code, ABI and upstream legal bytes are unchanged. 2026-10-29: H-1 remediation configures Apple internal stream pairs with SO_NOSIGPIPE before spawning workers; restore and history05/06 export share this helper. SIGPIPE-default subprocess regressions cover closed peers, large parser failures, callback failure/cancellation, export and prepared verification. Wire/ABI/crypto checks remain unchanged. New helper and tests are publication-allowlisted. 2026-10-29: Web vault requires strict IndexedDB durability; sanitized typed errors and guarded cancellation/callback failures preserve transaction results. Added ACK-only scoped deletion without state re-encryption; database schema and Rust cryptographic bytes unchanged. 2026-10-29 second review: added native aarch64 Dalek and signing seed-drop gates; exact-capacity sensitive JSON/manifest encoding; final Arc storage and Operation plaintext zeroization; bounded v1 preflight; framing EOF rejection; early export binding validation; precise Web rejection tests and constrained erasure/cleanup documentation. Vendor ed25519 test lock now records the existing local curve dependency, with no version upgrades. memory_storage adds the already pinned zeroize dependency. No cryptographic arithmetic/signature validation/wire or persistent schema changes. 2026-10-30 third review: corrected poison/cold-miss test assertions and expanded aarch64 cache gate; exact feature/child test execution guards; preserve concrete stream failures over secondary IO; unified externally closed Web vault errors; native cleanup directory-wide exclusion and locale scope clarified. No cryptographic arithmetic, wire/schema or dependency-version changes. 2026-10-30 fourth review: record actual internal pipe BrokenPipe before IO type erasure; preserve genuine source IO over secondary parser truncation, with 05/06 mid-attachment EIO regressions. Cleanup is unlink-only because stages may hard-link published output; seven-locale instructions aligned. Child selector diagnostics and single-thread-host reporting strengthened; Web close checks cover independent handles and final rejection dispatch. No wire/schema, cryptographic arithmetic or dependency-version changes. 2026-10-30: align owned package metadata and lockfile entries to 1.0.0-rc.1; upstream versions, dependency graph, source/wire and historical artifact receipts unchanged. 2026-11-03: Unified source signature headers (b4364b6) changed only comment lines in 77 extracted files (checked against d47fdf7); recorded destination hashes now match. 2026-11-03: core/e2ee-media/build.rs and the new core/e2ee-mls/ffi/build.rs set an @rpath install name for macOS/iOS cdylibs so the dylib bytes no longer depend on the build directory; no crypto, ABI or wire change. 2026-11-05: added a read-only RFC 9420 exporter operation (group_export_secret) for application keys such as call media keys; existing operations, ABI functions and wire formats are unchanged. 2026-11-05: the single MLS suite is now MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519 at the draft-ietf-mls-pq-ciphersuites-07 code point 0x0010 (hybrid ML-KEM-768 + X25519, HPKE KEM 0x647a). openmls_traits 0.6.0 is vendored with only that code point changed from the provisional 0x004F (vendor/openmls_traits/SAFETAP_PATCH_NOTICE.md); the PQ feature is enabled on the vendored traits, provider, credential and storage crates, not on openmls. Leaf capabilities list exactly that suite. The profile provider allows only its HPKE configuration; the draft-ietf-hpke-pq-05 Appendix A.5 vector is a public fixture. Lock: openmls_traits resolves to the vendored path; no other package or version changes. The previous 0x0001 suite is rejected. 2026-11-05: added multi-member roster groups (roster.rs, roster_* FFI operations): up to 100 members, Add/Remove/self-update Commits, every member's credential and signature key pinned and checked against the caller's expected roster on join and on received Commits. Snapshot gains a rosters list that is omitted when empty, so pairwise-only states keep their exact encoding. The pairwise operations, their checks and wire formats are unchanged; group ids are unique across both kinds the exporter also serves roster groups, and roster_retire deletes a removed or finished roster group. 2026-11-06: added safety numbers and QR comparison (safety_number.rs; safety_number and verify_safety_qr FFI operations, header declarations); the destination hashes of the header, ffi/src/lib.rs and src/lib.rs were recorded on 2026-11-07. 2026-11-07 sixth internal review: roster_join stores the ratchet tree extension in the join configuration like the creator, and roster_add upgrades configurations stored without it, so a member who joined by Welcome can add members who can join; roster_send plaintext is zeroized on the FFI path; JSON responses are serialized in two passes into one exact-size allocation so grown-out buffers holding secrets are not freed unwiped; Snapshot::encode_secret writes the JSON state, including the MLS private keys, the same way. Regression tests added. No wire-format, schema, cryptographic arithmetic or dependency-version changes. 2026-11-07: secret byte arrays decoded from JSON (FFI request state and body, attachment and thumbnail content keys) grow by copy-and-wipe (chrono_protocol_codec::secret_bytes), so no freed smaller buffer keeps a prefix of the secret; accepted and rejected inputs are unchanged. A watching-allocator test checks freed heap blocks for residue. No wire-format, schema or dependency changes. 2026-11-07: added inspect_key_packages (list stored, unconsumed KeyPackages with reference and lifetime) and discard_key_packages (delete the private keys of named packages at an expected revision, all or nothing), because unconsumed packages otherwise stay in the state until it reaches the 32 MiB budget. Additive FFI operations and a key_packages response field; existing operations and wire formats are unchanged. 2026-11-07: clippy cleanup (needless borrows in src/lib.rs, a type alias for roster outputs); no behaviour change. 2026-11-08: sender hiding S2 — added per-device envelope keys (X-Wing, HPKE KEM 0x647a, signed by the identity key; stored in the provider map under their own label, previous key kept) and the FFI operations sealed_key_rotate, sealed_key_verify, seal_envelope and open_envelope (single-shot HPKE envelope around a whole MLS message, bound to a 16-byte mailbox), plus a key_version response field. Groups now keep the message secrets of up to 3 past epochs and delete those older than 7 days, so an envelope that arrives after a newer Commit still decrypts; groups stored by earlier versions are upgraded at their next Commit. hpke-rs and hpke-rs-rust-crypto 0.8.0 (already locked) are test-only dependencies. The MLS wire format is unchanged. 2026-11-08: sender hiding S3a — added the stateless FFI operation wire_routing, which returns the routing binding an MLS PrivateMessage carries as its AAD (exact canonical encoding, matching outer group id and epoch required) as an unauthenticated hint so the receiver of an envelope can select the group; receive_bound still authenticates it. No wire-format, schema or dependency changes. 2026-11-08: sender hiding S3f — sealed_key_rotate takes the device's 16-byte mailbox in its body and also draws a 32-byte mailbox access key (returned in the secret field, never stored in the state); the identity key now signs \"SafeTap Sealed Key v2\\0\" ‖ credential ‖ version ‖ mailbox ‖ access key ‖ envelope public key, and sealed_key_verify takes mailbox_id and access_key, so a relay cannot give different peers different access keys or mailboxes for one recipient. The v1 signature content is no longer accepted (unreleased). No MLS wire-format, schema or dependency changes. 2026-11-08: sender hiding S4a — added sealed_token.rs and the stateless FFI operations sealed_token_request and sealed_token_finalize for Privacy Pass publicly verifiable tokens (RFC 9578 token type 0x0002, blind RSA 2048, RSABSSA-SHA384-PSS-Deterministic per RFC 9474): issuer keys are accepted only in the canonical RSASSA-PSS SPKI form (SHA-384, MGF1-SHA384, 48-byte salt), 2048-bit modulus and e = 65537, at most two at once; the blinding inverses are returned in secret and zeroized after use. New dependency blind-rsa-signatures =0.18.0 (MIT, default features off) adds 13 crates to the lock, including rsa 0.10.0-rc.18 and pkcs1 0.8.0-rc.4 (pre-releases, pinned to the set that crate is tested with; rsa 0.10.0-rc.22 does not compile with it); only public-key operations run in the SDK. Existing lock entries are unchanged. RFC 9474 Appendix A.3 values are a test vector. No MLS wire-format or schema changes. 2026-11-08: report tags — every send_bound text message carries, inside the encrypted ApplicationEnvelope (new field 6), the sender identity key's signature over \"SafeTap Report Tag v1\\0\" ‖ environment ‖ thread ‖ sender credential ‖ recipient credential ‖ logical id ‖ SHA-256(\"SafeTap Report Commit v1\\0\" ‖ nonce ‖ body) and its 32-byte nonce (report_tag.rs). receive_bound verifies it against the pinned peer key and returns report_nonce and report_signature. Envelopes without a tag still decode; receivers of earlier versions reject tagged envelopes (strict decoding, unreleased). Attachments, controls and roster groups carry no tag. No dependency or schema changes. 2026-11-09: a test-only switch (cfg(test), report_tag.rs) corrupts the next report tag signatures so a lib test proves receive_bound rejects a message whose tag does not verify against the pinned sender key. No release code path changes. 2026-11-13: every state-returning operation writes the compact codec (readers, including earlier versions, accept both validated formats, so earlier JSON states stay readable). Added parts (partition.rs): the state splits into the core, the KeyPackage inventory and one part per group; the separate entry accepts a parts container and returns only the touched parts and deleted group ids, and a state_split operation converts a whole state. Unknown storage labels fail closed, inventory and whole-group reads refuse a container without those parts, and output that would write a part that was not passed in is refused. Deleting a group also removes its past-epoch record. No ABI function, wire-format, cryptographic arithmetic or dependency-version changes. 2026-11-13 (cbd9444): parts are allocated at their exact length and accept only their own labels; the destination hashes of the seven files that commit changed were recorded on 2026-12-08. 2026-12-08: open-source preparation changed only comments and the signature headers: \"All Rights Reserved\" was removed from own files, an SPDX-License-Identifier line was added inside each header, modified OpenMLS files name the original OpenMLS Authors copyright, and references to unpublished design records were removed from comments. No code, ABI, wire-format, cryptographic or dependency change.",
+  "schemaVersion": 1,
+  "files": [
+    {
+      "destination": "core/e2ee-mls/.gitignore",
+      "sourceSHA256": "318974c6eb11b32cd76618f747977d18027068b3b3155fa2eb11b079d320e774",
+      "destinationSHA256": "318974c6eb11b32cd76618f747977d18027068b3b3155fa2eb11b079d320e774"
+    },
+    {
+      "destination": "core/e2ee-mls/Cargo.lock",
+      "sourceSHA256": "c4fc5d8c6e6d30410bde192566d4542b9311b00f93af4999db17f2fa44a7f31d",
+      "destinationSHA256": "64d730acdd02a5a6314675799e8f4ea1229180eef4926171108dbb5802f19101"
+    },
+    {
+      "destination": "core/e2ee-mls/Cargo.toml",
+      "sourceSHA256": "9995204463017089e13569296dce963cd84f062b975160fef5529c9e8d3cbcfb",
+      "destinationSHA256": "073af33217cbc64e8b898525b77956a7e979a74c9c4e645c0bb33bb470bbcb2d"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/Cargo.toml",
+      "sourceSHA256": "342dd4cb9b154c5d3ac9a2e0c3cdc6d7a4acc1406d96da89d815cfb50fa86a47",
+      "destinationSHA256": "bc00468ea3f1d0f856adf88e2f3fc131f37eb74595e3108fe6aec458c285a071"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/README.md",
+      "sourceSHA256": "6791f13957bb66e292d349ad0de6f8c1811f13b5489c1608c731d5fc6e9af59a",
+      "destinationSHA256": "4cb0f744ec711a5cd99d017da87a6d9b6de5eec3c3164da4812da9414e0a6331"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/bounded_corpus.py",
+      "sourceSHA256": "3029b41323f56d89dee8fccc50247ffd2de6ee33afe847dfffc49f1d995c319b",
+      "destinationSHA256": "a045cbb0aa5542b23b046adbbd95d74487121f5cffa433d8cad6268b4960df16"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/include/module.modulemap",
+      "sourceSHA256": "9e098e0caeefb97ac9b57d84c5efed51eaf5f2a1234ee6aa97f8b0c56ad1230c",
+      "destinationSHA256": "9e098e0caeefb97ac9b57d84c5efed51eaf5f2a1234ee6aa97f8b0c56ad1230c"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/include/safetap_mls.h",
+      "sourceSHA256": "c95cf88ecaad04b132bcdbcdf6f82dc362d50bcea0659e4e3b08aaaea770ea4d",
+      "destinationSHA256": "240859d40b1ee94c0da2a87beacc274d0766f32c0ed083e9f632613ca8ca58c7"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/product_protocol.proto",
+      "sourceSHA256": "078f65b251808f9f9ef53cb245e08d32355f05e0c55b8d8a1c869dc8f293ea35",
+      "destinationSHA256": "29ce4b518f70ff8510f410912643bce7ebe5f27663cc327f13c4453f64bad991"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/src/lib.rs",
+      "sourceSHA256": "ce5be82787d48e2f39c46467624bc185ef46d6ae138a588bfe04ed1e48e1d147",
+      "destinationSHA256": "1e58995193a252b715dd8310c399fb75f40882c73932db774acc270a780f4605"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/tests/borrowed_state.rs",
+      "sourceSHA256": "e37e3a8ec54745d029007ae60f4a0caa10fa79a4ee418cf638654377aaa97c34",
+      "destinationSHA256": "a8c6826e28284eff8a3407e4519e1b2c4a8c84d5257cdfc676ca8ba39a5aa739"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/tests/pairwise_authority.rs",
+      "sourceSHA256": "82f07f4781a7b76302c59d0f5dee5b26188eb4ad738991867dec60628ab0e5dd",
+      "destinationSHA256": "090dd7298c849c0a67b9c4de31db2b8f7f462d6e75681d50c3d5bcdb471d84d0"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/tests/payload_encoding.rs",
+      "sourceSHA256": "43554545a563d0e40fe7770313e018bd7bfe0cb544f938f1f09075f63d6d4d03",
+      "destinationSHA256": "6cfd6aef3c11c2b79b0c85b4fa5f8191ba2706beada67f7f9616893e19744c7b"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/tests/product_protocol.rs",
+      "sourceSHA256": "0e7e3bf474963b8d07d6259f6d3e34153ff2c1ef34c03f3e732d15c7639aca8f",
+      "destinationSHA256": "f298e48911d1b938d9f3db71fe5cd173542689b8709bab3a2b6bcb2ff24a1c9f"
+    },
+    {
+      "destination": "core/e2ee-mls/ffi/tests/selected_group.rs",
+      "sourceSHA256": "52909426a4c544b66fd3886fce7de94bac4982b397049c4d039f3371c0c9769a",
+      "destinationSHA256": "ef3eacd0db370e9eac1662eb4c5804f4a1b220c1ea2d6fbbb3e31e3685139b0e"
+    },
+    {
+      "destination": "core/e2ee-mls/rust-toolchain.toml",
+      "sourceSHA256": "57da15ac9b199a5169602f55715ebac933e4c0d59aa3560e6096f5494ee62f0c",
+      "destinationSHA256": "ca67e66659a82661386e5a08471c913cb8b3f7c7ce37592207d3f513589a41c2"
+    },
+    {
+      "destination": "core/e2ee-mls/src/activation.rs",
+      "sourceSHA256": "d71e49f2d2a68b22b760aabc233ba686805458241342dcbb446ba0ad7e78d15a",
+      "destinationSHA256": "70ec2aeeedf09e2f006b2e89997beb3236c5412320958bab54e98aa5f790bfbe"
+    },
+    {
+      "destination": "core/e2ee-mls/src/binding.rs",
+      "sourceSHA256": "bdeed8523f652df91f8e711ce04903eb5b2f5b57f82db18c586136aee0757879",
+      "destinationSHA256": "db72a2d4ce6e5655a36886f9dd3df54347184e9632446d819a747eac2571d95a"
+    },
+    {
+      "destination": "core/e2ee-mls/src/binding_validation_tests.rs",
+      "sourceSHA256": "379eb6da1a2a6052e4a0fe93614dd66b31323fdc5a283e106b8c4bcb59b1ddbb",
+      "destinationSHA256": "0b0f258aaee8244d7ad3195dec2d8facc0e4453d8194b1d2c03c8cce5c83a62b"
+    },
+    {
+      "destination": "core/e2ee-mls/src/compact_snapshot.rs",
+      "sourceSHA256": "22963322e95147b82aef0d54c294d45e8298c68e0e4373b6b193f5683682d1b8",
+      "destinationSHA256": "47c5c8f76577c1795109ebd7d47c32d25c93a090c83f0afc7586404ca14b9c20"
+    },
+    {
+      "destination": "core/e2ee-mls/src/compact_snapshot_tests.rs",
+      "sourceSHA256": "01aeb67c460d1e7f6a6fedc7ecaa30ded96eebf3e26e0c7f13c2bf2822346ec0",
+      "destinationSHA256": "9fdeaa1794399aac978fe8d4c9eb78e624e05a6930fe5ee164ae3ba686f8854a"
+    },
+    {
+      "destination": "core/e2ee-mls/src/group_hint.rs",
+      "sourceSHA256": "fc54f1583c039093ca7377b40fa84844c5de5eb4ca72ce8ed9d0e05aae7c2d4e",
+      "destinationSHA256": "b357ceee42988e6e61c2466f73ea7c4db546d12eb37c097aa8f389555cf0ae1c"
+    },
+    {
+      "destination": "core/e2ee-mls/src/group_hint_tests.rs",
+      "sourceSHA256": "b021ce6bc738880295dfadee65085eb5dcda983639449bd5f2b51f8b907350f6",
+      "destinationSHA256": "d639e312c7cc3ab32bfbb8cbbec2add114a4aa64b66f7e1898922d32211c232a"
+    },
+    {
+      "destination": "core/e2ee-mls/src/lib.rs",
+      "sourceSHA256": "4b1f773ee9fd156c2f9434fe9f4654761c63edf0c7ed3a15127c657c044fb7d2",
+      "destinationSHA256": "bf4812af0b82c8bcafc2a702ccbf80b28638664f0e56eb68f94eaa3cf0bb54b4"
+    },
+    {
+      "destination": "core/e2ee-mls/src/operation_signer_tests.rs",
+      "sourceSHA256": "73c7e443e370587caaa5995cb0c9db09762eba17d9de1ef1c0af3592f4bf3cb8",
+      "destinationSHA256": "767158976741b579fd599f6cee95a751de46dfc6582ff3c0d14c9b1f702255e1"
+    },
+    {
+      "destination": "core/e2ee-mls/src/pairwise.rs",
+      "sourceSHA256": "e22ae20c276e1e95ea2d647bb49ca4ab63263d096b1b80cd3a043213256bc675",
+      "destinationSHA256": "b4db05a8ae68bf12f7d4b5012346aeb0cf5bdfe578e682fc7a970039c29dd801"
+    },
+    {
+      "destination": "core/e2ee-mls/src/pairwise_transition.rs",
+      "sourceSHA256": "e00da3a77f8030dd43b403d0ce2c63a689ad8117bb934d0b9b963e42b94f7b93",
+      "destinationSHA256": "3522e8bb027a6b58aeb2d223b516d6332531d6cc77b768de99a12e3ce4c9881b"
+    },
+    {
+      "destination": "core/e2ee-mls/src/profile_provider.rs",
+      "sourceSHA256": "517111cb2d305a15d9e3e74b24de0f829f476de3d121a08cac3a5579c373a359",
+      "destinationSHA256": "7588d53c79d0528a9724550efbba56571be9711343fe3e74672cb0e34a4e71dd"
+    },
+    {
+      "destination": "core/e2ee-mls/src/profile_tests.rs",
+      "sourceSHA256": "a9ba82e910aaa77beae621af867c9edfd230cc7b8305c7bb92b37745c1a40daa",
+      "destinationSHA256": "968ad5b41139702d4ec9db89055b5c2a116605fe08a169ff9762a094a63ef83d"
+    },
+    {
+      "destination": "core/e2ee-mls/src/selected_group.rs",
+      "sourceSHA256": "80df565fa457724105ce0009f2a57f689babd6eab76080ac57f2b269c79ddbbc",
+      "destinationSHA256": "7102a6781eab6acf506a63f87c7e70fa41eccd49edb287ab9ea17dab6c258422"
+    },
+    {
+      "destination": "core/e2ee-mls/src/selected_group_tests.rs",
+      "sourceSHA256": "086a6f1e1a9e2ec718de810b39e10c463419c00ae466f5ff96251ff3cf3d2dce",
+      "destinationSHA256": "7c0f58bd9d3a0ce263b551907b72bf5df59414f7fedf9bf24e1815fa1e317d95"
+    },
+    {
+      "destination": "core/e2ee-mls/src/signer_hint.rs",
+      "sourceSHA256": "90922fdf0933d1d8cb2621d761b69ba901468c89fdd64c1c6fc62c9bd75b068e",
+      "destinationSHA256": "4e456cd068e273e2f56bb25f34b3da1a0ea9fbc7de069cdec1ea73d05bf3f66b"
+    },
+    {
+      "destination": "core/e2ee-mls/src/signer_hint_tests.rs",
+      "sourceSHA256": "8d8fecd82e2b6fc47398fa1f853dab1e7787c50f3c63d4b256e303c132450ff5",
+      "destinationSHA256": "efeb3aeaf80bfd0b2c91cbd54c42f4618f518aeeff646280dab71c3a392533ff"
+    },
+    {
+      "destination": "core/e2ee-mls/src/snapshot_performance_tests.rs",
+      "sourceSHA256": "c7567ac877391c257380cad1e9b9ab3bdf81727e15f7677da50cb103311f529d",
+      "destinationSHA256": "36d6a694510d23ca836c1cb8897146d2a652c70cb3f5cef430121daa410ac941"
+    },
+    {
+      "destination": "core/e2ee-mls/tests/activation_binding.rs",
+      "sourceSHA256": "0fa5cbb8f0b2f02bf26df4812f2eef2fccca8de04d3ab0a218c2b816b78deea3",
+      "destinationSHA256": "8c336fab8865a51b19d94fe95292919a4654610ede97ad4a0b09e9c19611ca1c"
+    },
+    {
+      "destination": "core/e2ee-mls/tests/control_flow.rs",
+      "sourceSHA256": "25f71b7a0a96fa55d2b5936629f20a0811fe60235886b0ddb0e921eebf8c786d",
+      "destinationSHA256": "40a337111f0202d4b48b1daf13bf8660a3d904af1d527cdd59525c2f82d95ee4"
+    },
+    {
+      "destination": "core/e2ee-mls/tests/group_retirement.rs",
+      "sourceSHA256": "c8c9e692684d262bcf162e65923a979cd0f7fa9812b6ab1fe6cb75a2dd460734",
+      "destinationSHA256": "dbb3eed03339ed091915dbb953416ae2ebd698caa52b0f29246541f454e014e4"
+    },
+    {
+      "destination": "core/e2ee-mls/tests/product_binding.rs",
+      "sourceSHA256": "38af06c1ee15b40943b64ec3086a2a4ce4f60b4d75ac743ea24292b6c7ecbae5",
+      "destinationSHA256": "e24f09cc3fc938faaee6d36850a4fec8308013dcaf71c8089a63270877718838"
+    },
+    {
+      "destination": "core/e2ee-mls/tests/vectors/rfc9180-x25519-aes128.json",
+      "sourceSHA256": "d9b62c229c521b60c757ceabdb325c92f54f0e4dc21d0e4a574d870380a19fb9",
+      "destinationSHA256": "d9b62c229c521b60c757ceabdb325c92f54f0e4dc21d0e4a574d870380a19fb9"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/basic_credential/CHANGELOG.md",
+      "sourceSHA256": "1703a95e4d51cad70f44114b46f5762f929f6f92f80b968277c4a9c02d49f22e",
+      "destinationSHA256": "1703a95e4d51cad70f44114b46f5762f929f6f92f80b968277c4a9c02d49f22e"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/basic_credential/Cargo.toml",
+      "sourceSHA256": "37761a045471db6ef3711bd5e18a6efcb36c444a80ba44cd93de8600137547d2",
+      "destinationSHA256": "37761a045471db6ef3711bd5e18a6efcb36c444a80ba44cd93de8600137547d2"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/basic_credential/LICENSE",
+      "sourceSHA256": "43e5e3c4b5cca67f9ea912f7e1929702a848aa765d3b3e14f25d3838a5a5565d",
+      "destinationSHA256": "43e5e3c4b5cca67f9ea912f7e1929702a848aa765d3b3e14f25d3838a5a5565d"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/basic_credential/README.md",
+      "sourceSHA256": "965f3a6f43290d2461caef53c7c09f29002321930a0ead55cfc7fddc6b1525df",
+      "destinationSHA256": "965f3a6f43290d2461caef53c7c09f29002321930a0ead55cfc7fddc6b1525df"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/basic_credential/SAFETAP_PATCH_NOTICE.md",
+      "sourceSHA256": "a98774e6499714a7fa5545f79673cca4a1fdcf9f8a548ea52cc95af7ae0b8729",
+      "destinationSHA256": "949c670f54a2587b77b391ca3f97da63e48fcfc27dcf0925709ddba85006d604"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/basic_credential/src/lib.rs",
+      "sourceSHA256": "dc7ea9370b6003ef2ebb1f444bf8cb882f82eaf189cdd197619e09ee2046d9ec",
+      "destinationSHA256": "dc7ea9370b6003ef2ebb1f444bf8cb882f82eaf189cdd197619e09ee2046d9ec"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/basic_credential/src/operation_signer.rs",
+      "sourceSHA256": "5d1328cee1eb1eb2265d009d2590b9f5c4fa2c7a394516c01ee758583939b2a9",
+      "destinationSHA256": "65faa3c45ebdd430e0d6a3aae8bce592bb9be49929915f876d0209851eceacd4"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/basic_credential/src/operation_signer_key.rs",
+      "sourceSHA256": "dcdaffc04189900b0f3abfef5a014cad4603797b17316868569b8df9809ed1df",
+      "destinationSHA256": "d294fd47377abee51a7bb4df1cb4b476ea4607ac7749a1d41f1c2448f82a0cff"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/basic_credential/src/operation_signer_tests.rs",
+      "sourceSHA256": "b97036205567875a39f1b8b670a24e46605086b3c308514affafb811330c8c5c",
+      "destinationSHA256": "80cf997d0ddf072f358211c47ea9aa1acff9a30ca5e57bc0feb54a8211e7df12"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/.cargo-ok",
+      "sourceSHA256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91",
+      "destinationSHA256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/.cargo_vcs_info.json",
+      "sourceSHA256": "34803e10b73711d973d072362ea8ef0c4b5c822bb8c3eb6e62e325812ecef561",
+      "destinationSHA256": "34803e10b73711d973d072362ea8ef0c4b5c822bb8c3eb6e62e325812ecef561"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/ACKNOWLEDGEMENTS.md",
+      "sourceSHA256": "32e1c1a46afc28f996f7c3d83337f6b15669f56bbd4378f6a8942026563214df",
+      "destinationSHA256": "32e1c1a46afc28f996f7c3d83337f6b15669f56bbd4378f6a8942026563214df"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/CHANGELOG.md",
+      "sourceSHA256": "7e60446ac4e6152e5162e0d379d0420314b04413c9bbbb82da6c821f8df84e13",
+      "destinationSHA256": "7e60446ac4e6152e5162e0d379d0420314b04413c9bbbb82da6c821f8df84e13"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/Cargo.lock",
+      "sourceSHA256": "010c20bb27c786ac5f37348150ab46fb94add4af11a694e597a1ae4d0f2157e3",
+      "destinationSHA256": "010c20bb27c786ac5f37348150ab46fb94add4af11a694e597a1ae4d0f2157e3"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/Cargo.toml",
+      "sourceSHA256": "aa84152a95a986efae11f56de1c4a09d702058c1bea2d67a97e23451e8fc4839",
+      "destinationSHA256": "aa84152a95a986efae11f56de1c4a09d702058c1bea2d67a97e23451e8fc4839"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/Cargo.toml.orig",
+      "sourceSHA256": "ffb4fbb9d3dc75d515e501a2776d688f42c0e3aace5c94f4cb4ac80f8e998b6b",
+      "destinationSHA256": "ffb4fbb9d3dc75d515e501a2776d688f42c0e3aace5c94f4cb4ac80f8e998b6b"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/LICENSE",
+      "sourceSHA256": "403c53069750101aeb9df7e15f127056ceaf7e4e92d0b919a1f4c084afd5f1d4",
+      "destinationSHA256": "403c53069750101aeb9df7e15f127056ceaf7e4e92d0b919a1f4c084afd5f1d4"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/Makefile",
+      "sourceSHA256": "077a0ab4ad06f7e041968c7673c265360ce60254506b10820edb48bd38a07d7f",
+      "destinationSHA256": "077a0ab4ad06f7e041968c7673c265360ce60254506b10820edb48bd38a07d7f"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/README.md",
+      "sourceSHA256": "710f406d570f598e360a1398fb7a20f01fc261b4ec54b33e2742a24a3cd29b7e",
+      "destinationSHA256": "710f406d570f598e360a1398fb7a20f01fc261b4ec54b33e2742a24a3cd29b7e"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/SAFETAP_PATCH.md",
+      "sourceSHA256": "00871c6078f6b87bd07620191bfbb66a4f76a350604d2d74862e312d86833f34",
+      "destinationSHA256": "ddb8fc2cf59ecf0d6293efb3624929c575cfd719fbdf95d111306beb0d145c7b"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/benches/dalek_benchmarks.rs",
+      "sourceSHA256": "bab480921965073ce6e492e93e0d0e78348d3ab47190a564a69275669150e26e",
+      "destinationSHA256": "bab480921965073ce6e492e93e0d0e78348d3ab47190a564a69275669150e26e"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/build.rs",
+      "sourceSHA256": "f13e2e0acd42c676532e115850473120531beec43439b335e1753a2f026f3713",
+      "destinationSHA256": "f13e2e0acd42c676532e115850473120531beec43439b335e1753a2f026f3713"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/docs/assets/rustdoc-include-katex-header.html",
+      "sourceSHA256": "088c9bb27bdc5c240c00ff1c06d583d77995d53b76421116609a751ca4a54b59",
+      "destinationSHA256": "088c9bb27bdc5c240c00ff1c06d583d77995d53b76421116609a751ca4a54b59"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/docs/avx2-notes.md",
+      "sourceSHA256": "47e41778044529299f78906d99d6dfe9c0400acf5ad32e519fa54b6d6bea36dc",
+      "destinationSHA256": "47e41778044529299f78906d99d6dfe9c0400acf5ad32e519fa54b6d6bea36dc"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/docs/ifma-notes.md",
+      "sourceSHA256": "d0638446308fb0a4abae0a4271e551ddd4384ad3e4e53be1cb5e3c54c2902548",
+      "destinationSHA256": "d0638446308fb0a4abae0a4271e551ddd4384ad3e4e53be1cb5e3c54c2902548"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/docs/parallel-formulas.md",
+      "sourceSHA256": "95d26854cb206adad523c1fd5484a2f504bf350c723f386f102d6f7716ec7b8d",
+      "destinationSHA256": "95d26854cb206adad523c1fd5484a2f504bf350c723f386f102d6f7716ec7b8d"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/curve_models.rs",
+      "sourceSHA256": "0f318062f526b2a343b4752ed16a94998af9e25e79282608ed6ef5264927bcac",
+      "destinationSHA256": "0f318062f526b2a343b4752ed16a94998af9e25e79282608ed6ef5264927bcac"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/fiat_u32/field.rs",
+      "sourceSHA256": "d544ecfa7d7a39c6c31a25720cd4395a1d2a2592f21196a5371f903cd0ce699f",
+      "destinationSHA256": "d544ecfa7d7a39c6c31a25720cd4395a1d2a2592f21196a5371f903cd0ce699f"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/fiat_u32.rs",
+      "sourceSHA256": "38bcec08d8bd8a9057746daead8380bc51eafd4400f366c6dc4c3a88e65c84b1",
+      "destinationSHA256": "38bcec08d8bd8a9057746daead8380bc51eafd4400f366c6dc4c3a88e65c84b1"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/fiat_u64/field.rs",
+      "sourceSHA256": "b5881d01b91034c1f434259ad2fddc7b5158c0d5cee51597cc70df9befc9c0ee",
+      "destinationSHA256": "b5881d01b91034c1f434259ad2fddc7b5158c0d5cee51597cc70df9befc9c0ee"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/fiat_u64.rs",
+      "sourceSHA256": "d902fb0841b85a86c4a7d97fdde4246f4f09aadc2cf06f52f49671e99cec7577",
+      "destinationSHA256": "d902fb0841b85a86c4a7d97fdde4246f4f09aadc2cf06f52f49671e99cec7577"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/pippenger.rs",
+      "sourceSHA256": "6b376ccec552d2dff47aaacbbf81b26430694834c3939c4351dc1d952284bed8",
+      "destinationSHA256": "6b376ccec552d2dff47aaacbbf81b26430694834c3939c4351dc1d952284bed8"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/precomputed_straus.rs",
+      "sourceSHA256": "6fdb8a2a7b8aa8dd9f8a1ef7e43d1d8b8b07258f09c892cc995a7f8521d60c87",
+      "destinationSHA256": "6fdb8a2a7b8aa8dd9f8a1ef7e43d1d8b8b07258f09c892cc995a7f8521d60c87"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/straus.rs",
+      "sourceSHA256": "92040d722c6771c3f90c8c86621f5ef9239e1bec237750d2f39c311d5cb7463b",
+      "destinationSHA256": "92040d722c6771c3f90c8c86621f5ef9239e1bec237750d2f39c311d5cb7463b"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/variable_base.rs",
+      "sourceSHA256": "b9bc69189d5a9339a4c05882b736ac65176b6e98eb93008bc5e200b090e386b6",
+      "destinationSHA256": "b9bc69189d5a9339a4c05882b736ac65176b6e98eb93008bc5e200b090e386b6"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/vartime_double_base.rs",
+      "sourceSHA256": "e6ee68d8d7d1bbe8ad058f3619e7414294fec94e846b831e3ac3c49c4b52def7",
+      "destinationSHA256": "e6ee68d8d7d1bbe8ad058f3619e7414294fec94e846b831e3ac3c49c4b52def7"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul.rs",
+      "sourceSHA256": "a6a4185075faebf984f365b6dcc28c3da6c087d18d811257cd2c0245b41d113e",
+      "destinationSHA256": "a6a4185075faebf984f365b6dcc28c3da6c087d18d811257cd2c0245b41d113e"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u32/constants.rs",
+      "sourceSHA256": "5eafb471cb394b0e73e5feac4db986b3fcb280c59cc7dcd6a4a464ac6ec2a946",
+      "destinationSHA256": "5eafb471cb394b0e73e5feac4db986b3fcb280c59cc7dcd6a4a464ac6ec2a946"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u32/field.rs",
+      "sourceSHA256": "7471914244c92fc38e6706d37bc4134006521b454b89d13ffc9bd62fbd3e0bf4",
+      "destinationSHA256": "7471914244c92fc38e6706d37bc4134006521b454b89d13ffc9bd62fbd3e0bf4"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u32/scalar.rs",
+      "sourceSHA256": "2f2a3ed1d0f80d8d3921cbee46b4af9fd6c98dfe6627558adb2eec9825a4029a",
+      "destinationSHA256": "2f2a3ed1d0f80d8d3921cbee46b4af9fd6c98dfe6627558adb2eec9825a4029a"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u32.rs",
+      "sourceSHA256": "14fabb2034c68094df508c19517db14e5e3b956b5dac93bd0dd3c125f47f396e",
+      "destinationSHA256": "14fabb2034c68094df508c19517db14e5e3b956b5dac93bd0dd3c125f47f396e"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u64/constants.rs",
+      "sourceSHA256": "562767135cf372e1478783269e1d5058ef013af80dcf8b975c868d7cb74614a9",
+      "destinationSHA256": "562767135cf372e1478783269e1d5058ef013af80dcf8b975c868d7cb74614a9"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u64/field.rs",
+      "sourceSHA256": "7ea95907cb3bd79c41fd552b61dad1bd9ad3d9112406b21f999e8f6a8c6cf963",
+      "destinationSHA256": "7ea95907cb3bd79c41fd552b61dad1bd9ad3d9112406b21f999e8f6a8c6cf963"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u64/scalar.rs",
+      "sourceSHA256": "4f4a4ade0cad10f810448cf5ffeb56861b65470afe73e28c8dc4a2f9a44117fb",
+      "destinationSHA256": "4f4a4ade0cad10f810448cf5ffeb56861b65470afe73e28c8dc4a2f9a44117fb"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u64.rs",
+      "sourceSHA256": "b4aab9c62cf39bafc976b2e03bea503f120b125c30eb0e9e5d5f257b08a3eda4",
+      "destinationSHA256": "b4aab9c62cf39bafc976b2e03bea503f120b125c30eb0e9e5d5f257b08a3eda4"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial.rs",
+      "sourceSHA256": "8c92cec992cf112c0683ed328ecfdfcc08d4732de92a76c882b3062e4549f39c",
+      "destinationSHA256": "8c92cec992cf112c0683ed328ecfdfcc08d4732de92a76c882b3062e4549f39c"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/avx2/constants.rs",
+      "sourceSHA256": "95f19d41ad1796d892734ba9125f6442dcb049f6392d31c1ec61d5b4a011102b",
+      "destinationSHA256": "95f19d41ad1796d892734ba9125f6442dcb049f6392d31c1ec61d5b4a011102b"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/avx2/edwards.rs",
+      "sourceSHA256": "ac88fc633d3f9e6eba5fc871fd2d0f1c3c32937b066bc87cc5568423e4de488a",
+      "destinationSHA256": "ac88fc633d3f9e6eba5fc871fd2d0f1c3c32937b066bc87cc5568423e4de488a"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/avx2/field.rs",
+      "sourceSHA256": "a4e344d43f5e7f49dd6509eda48228e1bb28964ea9a0101e30f42f941f91ece7",
+      "destinationSHA256": "a4e344d43f5e7f49dd6509eda48228e1bb28964ea9a0101e30f42f941f91ece7"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/avx2.rs",
+      "sourceSHA256": "116ceb9a7a976ba67340b92eac91e5268f7f44ab5917b254f4cc7720d32241bb",
+      "destinationSHA256": "116ceb9a7a976ba67340b92eac91e5268f7f44ab5917b254f4cc7720d32241bb"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/ifma/constants.rs",
+      "sourceSHA256": "69f06bb74de041842b8780bb13da4f636d2876ae0bb871889a192313f10d3511",
+      "destinationSHA256": "69f06bb74de041842b8780bb13da4f636d2876ae0bb871889a192313f10d3511"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/ifma/edwards.rs",
+      "sourceSHA256": "efc31c7969bf040f74e927b5af01813f9582046035de9f8f590603588c96ddfe",
+      "destinationSHA256": "efc31c7969bf040f74e927b5af01813f9582046035de9f8f590603588c96ddfe"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/ifma/field.rs",
+      "sourceSHA256": "1c003cfdcd134b30ffd805c135eeade2dc290e1abc3d4fa3a3529e8d901a4a3c",
+      "destinationSHA256": "1c003cfdcd134b30ffd805c135eeade2dc290e1abc3d4fa3a3529e8d901a4a3c"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/ifma.rs",
+      "sourceSHA256": "243d4d94947480a1d0071efb9a3268d28ea0032bf8917307a3ece270be788c8a",
+      "destinationSHA256": "243d4d94947480a1d0071efb9a3268d28ea0032bf8917307a3ece270be788c8a"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/packed_simd.rs",
+      "sourceSHA256": "91c249d945d086bbeb069f61ebc5efae81194b9936a6572cb882ae1c4055c5e6",
+      "destinationSHA256": "91c249d945d086bbeb069f61ebc5efae81194b9936a6572cb882ae1c4055c5e6"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/pippenger.rs",
+      "sourceSHA256": "0d97921c25bd247e9eebc4964dc5830661e641142f3655666f7a536f502acc8f",
+      "destinationSHA256": "0d97921c25bd247e9eebc4964dc5830661e641142f3655666f7a536f502acc8f"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/precomputed_straus.rs",
+      "sourceSHA256": "ecc2bce2f7877b6382152291adfcfe7c6fc7b518c34267d10136b061fb7296f9",
+      "destinationSHA256": "ecc2bce2f7877b6382152291adfcfe7c6fc7b518c34267d10136b061fb7296f9"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/straus.rs",
+      "sourceSHA256": "03e11e02fc5db10045b7e9a860027679f28694e0b80983b8ea35f3672b381118",
+      "destinationSHA256": "03e11e02fc5db10045b7e9a860027679f28694e0b80983b8ea35f3672b381118"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/variable_base.rs",
+      "sourceSHA256": "1196a7f10d795658cf5531cc648a79810759574d4b67bb2fedc447d5319274e9",
+      "destinationSHA256": "1196a7f10d795658cf5531cc648a79810759574d4b67bb2fedc447d5319274e9"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/vartime_double_base.rs",
+      "sourceSHA256": "5845f58fb5eb8d8b9a704a8b80fa09c0db92c3b188a55c2d6a12600204c5433d",
+      "destinationSHA256": "5845f58fb5eb8d8b9a704a8b80fa09c0db92c3b188a55c2d6a12600204c5433d"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul.rs",
+      "sourceSHA256": "c2ae669727ba81a486b447f98561273cd62f76b1c546c55dafdc86c85674e8e7",
+      "destinationSHA256": "c2ae669727ba81a486b447f98561273cd62f76b1c546c55dafdc86c85674e8e7"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector.rs",
+      "sourceSHA256": "435dc479e2d30412e07d2c13947042ec3380cf668527907e65acca01cbda32a4",
+      "destinationSHA256": "435dc479e2d30412e07d2c13947042ec3380cf668527907e65acca01cbda32a4"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend.rs",
+      "sourceSHA256": "473621c0984effaeb64088b4cea06d3bc7b664cd77901bfa91c3014d202707f7",
+      "destinationSHA256": "473621c0984effaeb64088b4cea06d3bc7b664cd77901bfa91c3014d202707f7"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/constants.rs",
+      "sourceSHA256": "c0096010eb8d25410602b5551237f8c4f5f3e83f18a7e0b0610f6728e031c8ff",
+      "destinationSHA256": "c0096010eb8d25410602b5551237f8c4f5f3e83f18a7e0b0610f6728e031c8ff"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/diagnostics.rs",
+      "sourceSHA256": "ad6c8e10e52ebb342d3e38991eaeaadfc450a5ea100443393dc721935dc76c1f",
+      "destinationSHA256": "ad6c8e10e52ebb342d3e38991eaeaadfc450a5ea100443393dc721935dc76c1f"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/edwards/affine.rs",
+      "sourceSHA256": "63a4e8b94351d95702e328e2ae1d5858969577c24006c5866a859b091ca51998",
+      "destinationSHA256": "63a4e8b94351d95702e328e2ae1d5858969577c24006c5866a859b091ca51998"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/edwards.rs",
+      "sourceSHA256": "e18976f71351c74668bbc2d406e775ed44f1cde3bf54562d5c96041df4e5e7ae",
+      "destinationSHA256": "e18976f71351c74668bbc2d406e775ed44f1cde3bf54562d5c96041df4e5e7ae"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/field.rs",
+      "sourceSHA256": "9129d87e80e6d5ac100997631e79e1dab9c2e8658edcca0c7a5fe16da4b54abb",
+      "destinationSHA256": "9129d87e80e6d5ac100997631e79e1dab9c2e8658edcca0c7a5fe16da4b54abb"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lib.rs",
+      "sourceSHA256": "0f147ea999f1d20f4be98ad918064629f4ca9f44c76b5b1d762dde12a5fcbc09",
+      "destinationSHA256": "0f147ea999f1d20f4be98ad918064629f4ca9f44c76b5b1d762dde12a5fcbc09"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lizard/README.md",
+      "sourceSHA256": "a884962b497ccfa4c72f509c0ba84e08bb78c2e61821d37eb1c56c080cf9560a",
+      "destinationSHA256": "a884962b497ccfa4c72f509c0ba84e08bb78c2e61821d37eb1c56c080cf9560a"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lizard/jacobi_quartic.rs",
+      "sourceSHA256": "c873c38441b250506166023aae451ca9fa3e7da8024ac8d69ede3919d79bba0e",
+      "destinationSHA256": "c873c38441b250506166023aae451ca9fa3e7da8024ac8d69ede3919d79bba0e"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lizard/lizard_constants.rs",
+      "sourceSHA256": "dbccf2be126e3f6c43d9abe6779f4e9b9dafe5e14c49bcfef981fa11ba2ea241",
+      "destinationSHA256": "dbccf2be126e3f6c43d9abe6779f4e9b9dafe5e14c49bcfef981fa11ba2ea241"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lizard/lizard_ristretto.rs",
+      "sourceSHA256": "6d100285c574ae413a78895eb29a3c165459bf81b52c3707b6279d35820bfb51",
+      "destinationSHA256": "6d100285c574ae413a78895eb29a3c165459bf81b52c3707b6279d35820bfb51"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lizard/u32_constants.rs",
+      "sourceSHA256": "954337e9086d98983afa2100df16f785541c6811872cd44a83965739c0dcdfa5",
+      "destinationSHA256": "954337e9086d98983afa2100df16f785541c6811872cd44a83965739c0dcdfa5"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lizard/u64_constants.rs",
+      "sourceSHA256": "a6a2b4ef62b8f63e5ad356b0f90cc96bd4de532d7e34720ea959c9580c1c312f",
+      "destinationSHA256": "a6a2b4ef62b8f63e5ad356b0f90cc96bd4de532d7e34720ea959c9580c1c312f"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lizard.rs",
+      "sourceSHA256": "f5d2b6a958d0a8045bf99f56579121997279281a9f1ddf6dce5fc94d45fcb955",
+      "destinationSHA256": "f5d2b6a958d0a8045bf99f56579121997279281a9f1ddf6dce5fc94d45fcb955"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/macros.rs",
+      "sourceSHA256": "2d848f7d36d69108f1ff0d641537c726bcefb40721f42ca2180176af14d081f3",
+      "destinationSHA256": "2d848f7d36d69108f1ff0d641537c726bcefb40721f42ca2180176af14d081f3"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/montgomery.rs",
+      "sourceSHA256": "cb8a878d1af5e46d99210e15577aad8aa3f551284e376a46a7f08a126df1d9b2",
+      "destinationSHA256": "cb8a878d1af5e46d99210e15577aad8aa3f551284e376a46a7f08a126df1d9b2"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/ristretto/elligator.rs",
+      "sourceSHA256": "41e79407dcdf838adf3ea2d5b7051ade621dfb5f0140174e2086abc4996455d2",
+      "destinationSHA256": "41e79407dcdf838adf3ea2d5b7051ade621dfb5f0140174e2086abc4996455d2"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/ristretto.rs",
+      "sourceSHA256": "9729623f341b82a27986b808be898ccf303b7d5a4d5b42f4558c341a5edd0174",
+      "destinationSHA256": "9729623f341b82a27986b808be898ccf303b7d5a4d5b42f4558c341a5edd0174"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/safetap_shared_b_table.rs",
+      "sourceSHA256": "6ac80df6b32060ce6d372a76877fdd331357d8b95ecacd2a68df14d0565f9851",
+      "destinationSHA256": "0ace1791513fb43a34c4ead7495f26977f29561d85e3a1432989e219a6feac3c"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/safetap_shared_b_tests.rs",
+      "sourceSHA256": "96568f90865fec22fedffd810ad13ab9722d157aa5dab5437c0cc71cf863edf1",
+      "destinationSHA256": "e10535eda2c9b60200cf73bbf1a9ad1f538aae27c1a91cb489fbef36cb7b0615"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/scalar.rs",
+      "sourceSHA256": "38693b0c0554444f80592d7634acf7e291d22c90439dbec240541186f9162a28",
+      "destinationSHA256": "38693b0c0554444f80592d7634acf7e291d22c90439dbec240541186f9162a28"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/traits.rs",
+      "sourceSHA256": "582b6a153d433585b3804274134e117e6e1247121aa6bc91a357824cd3fe68e0",
+      "destinationSHA256": "582b6a153d433585b3804274134e117e6e1247121aa6bc91a357824cd3fe68e0"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/window.rs",
+      "sourceSHA256": "2124ce6436f9c9b753605c406de00443002a9f2c81cf2a24cbd0df0f7885f219",
+      "destinationSHA256": "2124ce6436f9c9b753605c406de00443002a9f2c81cf2a24cbd0df0f7885f219"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/tests/build_tests.sh",
+      "sourceSHA256": "7adcf715a27bb24482a9828be3a44f93a944756f7b80042d032a34fb10565f51",
+      "destinationSHA256": "7adcf715a27bb24482a9828be3a44f93a944756f7b80042d032a34fb10565f51"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/vendor/ristretto.sage",
+      "sourceSHA256": "e167f61019f1e23b9d35415950d414aef582ab422390273249fe99018161b229",
+      "destinationSHA256": "e167f61019f1e23b9d35415950d414aef582ab422390273249fe99018161b229"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/.cargo-ok",
+      "sourceSHA256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91",
+      "destinationSHA256": "afbf9d0f3560b0fd7795e81c42a0a79ee6b6fc67e064f77826aee642cad28d91"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/.cargo_vcs_info.json",
+      "sourceSHA256": "6a2d5ee70d4c98065fcc85884db57250e6b0db58db48a0fc5283bd80c09b80cc",
+      "destinationSHA256": "6a2d5ee70d4c98065fcc85884db57250e6b0db58db48a0fc5283bd80c09b80cc"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/.travis.yml",
+      "sourceSHA256": "acc0b3a2394eff00e773fadc9002121077c639d2e4dd302f1a96e6821899b805",
+      "destinationSHA256": "acc0b3a2394eff00e773fadc9002121077c639d2e4dd302f1a96e6821899b805"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/CHANGELOG.md",
+      "sourceSHA256": "4efcff328d405f770cd5971480064d9d015af4f305e8b9cb800c57653f41053c",
+      "destinationSHA256": "4efcff328d405f770cd5971480064d9d015af4f305e8b9cb800c57653f41053c"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/Cargo.lock",
+      "sourceSHA256": "0ca3b28b8b640487727aa1bbe6ee82a4ce03d42eaa7ae1c61a4fc66c05d32c3c",
+      "destinationSHA256": "11d5e35e842ee5cfae8e1c07ef05daf7ffb4130ddab9e64624d13db43b7007f1"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/Cargo.toml",
+      "sourceSHA256": "5a969c74d0dabc650314d8a8f57fb4e988cc75d2de0edff8c4991eed174d27d1",
+      "destinationSHA256": "5a969c74d0dabc650314d8a8f57fb4e988cc75d2de0edff8c4991eed174d27d1"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/Cargo.toml.orig",
+      "sourceSHA256": "64d0d6fed9c22b0b126c25e3e74662ee91aaca744fef4b0005fee368cddb53e9",
+      "destinationSHA256": "64d0d6fed9c22b0b126c25e3e74662ee91aaca744fef4b0005fee368cddb53e9"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/LICENSE",
+      "sourceSHA256": "7a313964a6e050794d2ad57f4863c11f6bbe055c0ae6ce2cf3b9fc45150bada3",
+      "destinationSHA256": "7a313964a6e050794d2ad57f4863c11f6bbe055c0ae6ce2cf3b9fc45150bada3"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/README.md",
+      "sourceSHA256": "c5ae11bf86091a1d52940c2c0f9e8cf1c5ec79960d21256a1f426d5a96acc45c",
+      "destinationSHA256": "c5ae11bf86091a1d52940c2c0f9e8cf1c5ec79960d21256a1f426d5a96acc45c"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/SAFETAP_PATCH.md",
+      "sourceSHA256": "1ce27b795178662adce35579db76e1daa952116be670d190a120813edac0f5b9",
+      "destinationSHA256": "f5440de179f64966bdc865d612265fc344deed0a98451bb3d3941dc7ed433086"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/benches/ed25519_benchmarks.rs",
+      "sourceSHA256": "25645f94b02844b83fbd7103f87d191d96542350d3f9391eab34f35afc2cde4f",
+      "destinationSHA256": "25645f94b02844b83fbd7103f87d191d96542350d3f9391eab34f35afc2cde4f"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/docs/assets/ed25519-malleability.png",
+      "sourceSHA256": "4cdb06fd41ec66467ae46f31d7381374c510ce94725744ab5ed86b3e6319be2d",
+      "destinationSHA256": "4cdb06fd41ec66467ae46f31d7381374c510ce94725744ab5ed86b3e6319be2d"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/docs/assets/rustdoc-include-katex-header.html",
+      "sourceSHA256": "088c9bb27bdc5c240c00ff1c06d583d77995d53b76421116609a751ca4a54b59",
+      "destinationSHA256": "088c9bb27bdc5c240c00ff1c06d583d77995d53b76421116609a751ca4a54b59"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/batch/transcript.rs",
+      "sourceSHA256": "83ebd944a9f12596efdccb82ff257ee33378948e4c4ce87078b7e2fe3a8546c6",
+      "destinationSHA256": "83ebd944a9f12596efdccb82ff257ee33378948e4c4ce87078b7e2fe3a8546c6"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/batch.rs",
+      "sourceSHA256": "84e422c5b145950c6c33e402cc33deab7e0ab987ff814e60a4970d80476efed2",
+      "destinationSHA256": "84e422c5b145950c6c33e402cc33deab7e0ab987ff814e60a4970d80476efed2"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/constants.rs",
+      "sourceSHA256": "95ae51f859483bf58654338e13b9c9bff90cce51ca0375657ff167be5935b19e",
+      "destinationSHA256": "95ae51f859483bf58654338e13b9c9bff90cce51ca0375657ff167be5935b19e"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/context.rs",
+      "sourceSHA256": "e7ecc6a13a97d6f537e52ffdb81592db8b9b3b104d43b9199bca36879286f28d",
+      "destinationSHA256": "e7ecc6a13a97d6f537e52ffdb81592db8b9b3b104d43b9199bca36879286f28d"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/errors.rs",
+      "sourceSHA256": "ae6bd78bdc52484f3e985f3f01cd469d25255de1df22f2591c7c46a33d12b4a2",
+      "destinationSHA256": "ae6bd78bdc52484f3e985f3f01cd469d25255de1df22f2591c7c46a33d12b4a2"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/hazmat.rs",
+      "sourceSHA256": "3d52bcfc8d0693d9d3f237c8ef645d7d7995e56637a148260a0939acd44d855f",
+      "destinationSHA256": "3d52bcfc8d0693d9d3f237c8ef645d7d7995e56637a148260a0939acd44d855f"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/lib.rs",
+      "sourceSHA256": "6fb99fb76beff381b060d79c922284d4f0b635e83b15c3bd8adbef747ab60e63",
+      "destinationSHA256": "6fb99fb76beff381b060d79c922284d4f0b635e83b15c3bd8adbef747ab60e63"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/signature.rs",
+      "sourceSHA256": "f0e6f5a964a092727a84adef682d047e4ae60812c27e2f2a1a5c2ac06f082739",
+      "destinationSHA256": "f0e6f5a964a092727a84adef682d047e4ae60812c27e2f2a1a5c2ac06f082739"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/signing.rs",
+      "sourceSHA256": "27d635df03ef8d525f755abb02c8915589b6df8e2b07820233ea8fea305c2e51",
+      "destinationSHA256": "27d635df03ef8d525f755abb02c8915589b6df8e2b07820233ea8fea305c2e51"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/verifying/stream.rs",
+      "sourceSHA256": "24d49832fb2c32757c927eec12e016efed817f3652d33116db0ebe592380ee96",
+      "destinationSHA256": "24d49832fb2c32757c927eec12e016efed817f3652d33116db0ebe592380ee96"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/src/verifying.rs",
+      "sourceSHA256": "1d88de65856dd5e4526e3830d143d7a815711534efc2b9325131dbfeaa829d01",
+      "destinationSHA256": "a932678ca633366e341684a63a232000c4b549a561d88a0462b0cc930897671b"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/tests/ed25519.rs",
+      "sourceSHA256": "5e3b0c13a7de2f1f98895aebdbc11e949cc07ae212e71d3b500a96b27166ff05",
+      "destinationSHA256": "5e3b0c13a7de2f1f98895aebdbc11e949cc07ae212e71d3b500a96b27166ff05"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/tests/examples/pkcs8-v1.der",
+      "sourceSHA256": "80b885d1af82668ad76d1c5a1a916b5bfc23d247e2f7f450e45b5c1024843e96",
+      "destinationSHA256": "80b885d1af82668ad76d1c5a1a916b5bfc23d247e2f7f450e45b5c1024843e96"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/tests/examples/pkcs8-v2.der",
+      "sourceSHA256": "78f1cd2051065b209431249093f218b0e01a5fd0b9e756db820d4893d9dbbf55",
+      "destinationSHA256": "78f1cd2051065b209431249093f218b0e01a5fd0b9e756db820d4893d9dbbf55"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/tests/examples/pubkey.der",
+      "sourceSHA256": "a1e9156054e04fac899ae9f275132cdc07a5dbc4ea2c2ad3a1ffc6e0d253681f",
+      "destinationSHA256": "a1e9156054e04fac899ae9f275132cdc07a5dbc4ea2c2ad3a1ffc6e0d253681f"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/tests/pkcs8.rs",
+      "sourceSHA256": "173abc9933fce8e2892fdf0dcd57bb7f0252e9ed21f1e67f874e0b1b7d06c4ef",
+      "destinationSHA256": "173abc9933fce8e2892fdf0dcd57bb7f0252e9ed21f1e67f874e0b1b7d06c4ef"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/tests/validation_criteria.rs",
+      "sourceSHA256": "292e407de85edf4f2586ced4e5f3b35c7f8d7f7f451bc4b40d21749cae815a7e",
+      "destinationSHA256": "292e407de85edf4f2586ced4e5f3b35c7f8d7f7f451bc4b40d21749cae815a7e"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/ed25519_dalek/tests/x25519.rs",
+      "sourceSHA256": "dd02a5f9a63d29bea448e139bf3216bb8f9bf923f57a83e266697c8760887b3c",
+      "destinationSHA256": "dd02a5f9a63d29bea448e139bf3216bb8f9bf923f57a83e266697c8760887b3c"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/.cargo_vcs_info.json",
+      "sourceSHA256": "0add4f6053759e8b536e28595e46d2f16ffb3157dcac3c512c37f0421fa5bd14",
+      "destinationSHA256": "0add4f6053759e8b536e28595e46d2f16ffb3157dcac3c512c37f0421fa5bd14"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/.gitignore",
+      "sourceSHA256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+      "destinationSHA256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/CHANGELOG.md",
+      "sourceSHA256": "6dc52d9d809584120ba6d64f1044ffcc81fdb728c7acea0b72bf3b7d0a951fc3",
+      "destinationSHA256": "6dc52d9d809584120ba6d64f1044ffcc81fdb728c7acea0b72bf3b7d0a951fc3"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/Cargo.toml",
+      "sourceSHA256": "ec4833086ac18d007b51cab4a5fda30992eefdfc68a13d53d25732d65e5153e7",
+      "destinationSHA256": "181f2ab19806c0b731f2fa58c11cd020a940fd4c567e3d8c7f7cdda7b5953666"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/Cargo.toml.orig",
+      "sourceSHA256": "af64669ba4a9a92236993241b6d48521f0aceb34082f55eff3d3e7f674253d5b",
+      "destinationSHA256": "af64669ba4a9a92236993241b6d48521f0aceb34082f55eff3d3e7f674253d5b"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/LICENSE",
+      "sourceSHA256": "43e5e3c4b5cca67f9ea912f7e1929702a848aa765d3b3e14f25d3838a5a5565d",
+      "destinationSHA256": "43e5e3c4b5cca67f9ea912f7e1929702a848aa765d3b3e14f25d3838a5a5565d"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/README.md",
+      "sourceSHA256": "1c70f86b5a9662290935d520a563c65c661532ec8d5dc10e941be991d165502c",
+      "destinationSHA256": "1c70f86b5a9662290935d520a563c65c661532ec8d5dc10e941be991d165502c"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/SAFETAP_PATCH_NOTICE.md",
+      "sourceSHA256": "630f2b193653b1889af227a9373dffcda4f07e465ca8dcbd9fca4e810b64fb30",
+      "destinationSHA256": "213255bed65ca0bf2e444a011d23d6729bcda82065f98df08a68d8f25f5bd1d8"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/src/lib.rs",
+      "sourceSHA256": "9c89d6e321694e10579419de2b1556bffdc084bbfa429bf76599140fda507177",
+      "destinationSHA256": "bf8dab6b0cf2ad991a8eb91e777795b4551efc11da0ba8f3973b80f152372f44"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/src/persistence.rs",
+      "sourceSHA256": "b6079c599123bc80ad6fab00dc32aaab4b7790cc343cdf34bc5fb42c3d971cc6",
+      "destinationSHA256": "2b32f476f9e0c7f3808b47f9ee446568a8e4fad051f1a473c292f290548cd641"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/src/shared_map.rs",
+      "sourceSHA256": "24cd53e03311a59f223c3c22b3af0b3b32d8c8270c862e4b87b1114e1ee4b2ca",
+      "destinationSHA256": "b14157f68df4982b08f88007e9b73323ce317c026e00cde89359ded37145475a"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/src/shared_value.rs",
+      "sourceSHA256": "f2fb9e82aec4786ae5b0d5eb077989c128e23f5ddbc65c4be1c2524e609ca2d4",
+      "destinationSHA256": "2516979ba3336f399241e8a91bfbd966f685174fa1276c7fca913bc2c835ac92"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/src/test_store.rs",
+      "sourceSHA256": "32e92cd722af281c26ad3ddb5dc1aaef1216280e187f8e7936b25add118f3c21",
+      "destinationSHA256": "32e92cd722af281c26ad3ddb5dc1aaef1216280e187f8e7936b25add118f3c21"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/tests/proposals.rs",
+      "sourceSHA256": "465a75eee184c304c57eeef3cb4d57a74ccad6045247c7a7dd6d49f151bcb3a0",
+      "destinationSHA256": "465a75eee184c304c57eeef3cb4d57a74ccad6045247c7a7dd6d49f151bcb3a0"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/memory_storage/tests/vc_operation_tree.rs",
+      "sourceSHA256": "322866b304718e7295d4625030b0b6d05f522f77cd19cca54b9f2049b505a420",
+      "destinationSHA256": "322866b304718e7295d4625030b0b6d05f522f77cd19cca54b9f2049b505a420"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/CHANGELOG.md",
+      "sourceSHA256": "a2bfa3dd0dcc22133dc9c164ab34e6047c10519a7530755c8ba4b04c2d92819b",
+      "destinationSHA256": "a2bfa3dd0dcc22133dc9c164ab34e6047c10519a7530755c8ba4b04c2d92819b"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/Cargo.toml",
+      "sourceSHA256": "c64f72a47a0f839cf2d9769b21025fc896ba7d8f6a1f193cba5ec5094c65e766",
+      "destinationSHA256": "c64f72a47a0f839cf2d9769b21025fc896ba7d8f6a1f193cba5ec5094c65e766"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/LICENSE",
+      "sourceSHA256": "43e5e3c4b5cca67f9ea912f7e1929702a848aa765d3b3e14f25d3838a5a5565d",
+      "destinationSHA256": "43e5e3c4b5cca67f9ea912f7e1929702a848aa765d3b3e14f25d3838a5a5565d"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/README.md",
+      "sourceSHA256": "40c8a2082df8683a14fcb7861f1be983a85ff99d73e866a5ce2bc7319720e92b",
+      "destinationSHA256": "40c8a2082df8683a14fcb7861f1be983a85ff99d73e866a5ce2bc7319720e92b"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/SAFETAP_PATCH_NOTICE.md",
+      "sourceSHA256": "a98774e6499714a7fa5545f79673cca4a1fdcf9f8a548ea52cc95af7ae0b8729",
+      "destinationSHA256": "949c670f54a2587b77b391ca3f97da63e48fcfc27dcf0925709ddba85006d604"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/src/ff1.rs",
+      "sourceSHA256": "5aeb4851e0db8587235bb87cd84d60e2d58c626a3693391d8e09fe91b56c4969",
+      "destinationSHA256": "5aeb4851e0db8587235bb87cd84d60e2d58c626a3693391d8e09fe91b56c4969"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/src/hmac.rs",
+      "sourceSHA256": "526b66462cfdd486dfc636b25b1a0faad3ac2e6bc44eb849d99d19a8127d9f18",
+      "destinationSHA256": "526b66462cfdd486dfc636b25b1a0faad3ac2e6bc44eb849d99d19a8127d9f18"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/src/lib.rs",
+      "sourceSHA256": "d5f242de3d8f1baa177aeef097971513bdb6df959982d079a16680e14601fc62",
+      "destinationSHA256": "d5f242de3d8f1baa177aeef097971513bdb6df959982d079a16680e14601fc62"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/src/provider.rs",
+      "sourceSHA256": "9f703c314a2fcce60bc196b2b72a6d8e2fc4531603d6cc4da0518e3da94466e6",
+      "destinationSHA256": "9f703c314a2fcce60bc196b2b72a6d8e2fc4531603d6cc4da0518e3da94466e6"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/src/public_verifier_cache.rs",
+      "sourceSHA256": "bc9e04247deeeaaa05cd9c1a1ab185d6cf3e9bf5817564c191f4d8f517cc0285",
+      "destinationSHA256": "90e17f6255371d6842aca05296e38d7c870f9a3d42f64fbf1c9cc7401389cae4"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/openmls_rust_crypto/src/public_verifier_cache_tests.rs",
+      "sourceSHA256": "99e5bc4b8b8f09444b96a96a5f7ee7904b933971b3a41167c44f9109609518de",
+      "destinationSHA256": "4eb44bcd104be28ff73dd82edab7c2680220de2c265e6fb6d6ea10a5b2e65102"
+    },
+    {
+      "destination": "core/e2ee-media/.gitignore",
+      "sourceSHA256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368",
+      "destinationSHA256": "306fd52e74fca6746e12acc750f232de15e71da917756a1270d74c91f5eb7368"
+    },
+    {
+      "destination": "core/e2ee-media/Cargo.lock",
+      "sourceSHA256": "e4998ac67533695d1c67a0c4f3e2cea4c5327285d984ae5660b83b94c4a0b6d2",
+      "destinationSHA256": "72575284da227f9e9df652ee363d99b664a680b68ee5d48c34067bc161a90928"
+    },
+    {
+      "destination": "core/e2ee-media/Cargo.toml",
+      "sourceSHA256": "2e59971de3cad64ba6cf4ac0171e26c5edfecb65b0a9847425429f5c2c47f93a",
+      "destinationSHA256": "97608fca8cc9b750fa293aa1090416c78ae61e7ce4495c24de39e9ccda79a9bb"
+    },
+    {
+      "destination": "core/e2ee-media/build.rs",
+      "sourceSHA256": "3136326a1dc6bd02e986db6381d07c69dddeeea2c6699e37fbf30936fc60cd7f",
+      "destinationSHA256": "a7b190b650edc8b4dd65763fa4e0100e4fa3f1f7b058d01bbe7ab7b9e50c1026"
+    },
+    {
+      "destination": "core/e2ee-media/include/module.modulemap",
+      "sourceSHA256": "997ae7b2ccf83919cf0cee0c3d85141ba443e4d1f1a71d6f659b1ec8d718eb46",
+      "destinationSHA256": "997ae7b2ccf83919cf0cee0c3d85141ba443e4d1f1a71d6f659b1ec8d718eb46"
+    },
+    {
+      "destination": "core/e2ee-media/include/safetap_e2ee_media.h",
+      "sourceSHA256": "f1cd2f5008076ac1eae20b2173675ff1a28a35674a2c8911dfebc3beda2610db",
+      "destinationSHA256": "254a6f62c2949cc21d023571f66e32cf94e4cdb856a8fb8e3b6799afcd5f4662"
+    },
+    {
+      "destination": "core/e2ee-media/rust-toolchain.toml",
+      "sourceSHA256": "57da15ac9b199a5169602f55715ebac933e4c0d59aa3560e6096f5494ee62f0c",
+      "destinationSHA256": "ca67e66659a82661386e5a08471c913cb8b3f7c7ce37592207d3f513589a41c2"
+    },
+    {
+      "destination": "core/e2ee-media/src/archive.rs",
+      "sourceSHA256": "14e1871138e8bfbdc1fde198dfa5068960c6862834c62711290284342d079f6a",
+      "destinationSHA256": "27292fae5519b6132523e68e2c2f04be32589b747021fbdbb5bd6ee4396a1fac"
+    },
+    {
+      "destination": "core/e2ee-media/src/bin/native_history05_probe.rs",
+      "sourceSHA256": "f4e880ed4b69a2fa97811a10e3965ce63ec9fa8392480e72ced014ba62c358c6",
+      "destinationSHA256": "9be0f1db182a39f1cb78a52ad86ef65b339f190b360f11f852ced17a9abea921"
+    },
+    {
+      "destination": "core/e2ee-media/src/bin/native_history06_render_fixture.rs",
+      "sourceSHA256": "d6c03f025353e57d93a92567c222e6d30fd792fe5ba7955862d636894dae7b3e",
+      "destinationSHA256": "2aa9b0a0e48b98e0dcfcff1f7823067c4c5e63837393ca21b4c0ce67f7555979"
+    },
+    {
+      "destination": "core/e2ee-media/src/bin/native_history_probe.rs",
+      "sourceSHA256": "beccaf52f4903aace06227929b189330b8143d46f96d9b82569e9724d55e48cd",
+      "destinationSHA256": "61ba43e489f8885ae37de9d38d121b698eee57f31c5daa728d237897e9bb3fe4"
+    },
+    {
+      "destination": "core/e2ee-media/src/bin/native_media_probe.rs",
+      "sourceSHA256": "325e660e42f1d93b22f1a77ba4882f3b080c9f9592367ec1b4fba1e88648dcfd",
+      "destinationSHA256": "c91bc6323f85c8785557628e77cfc3681bce2b079c5a1523080c905b7362513b"
+    },
+    {
+      "destination": "core/e2ee-media/src/cancel.rs",
+      "sourceSHA256": "ef3d618009e0859d156dc392e38c90ab465a92f5ead9b58b43a59770fd5e61b7",
+      "destinationSHA256": "8a56df84c16e642bf07cfdb17c96f54d5e41c69c6c2596f4939d6753141fca99"
+    },
+    {
+      "destination": "core/e2ee-media/src/ffi.rs",
+      "sourceSHA256": "85e636724e9d82eca2fd38c9a21a1fe12408fdcdb211ea439314481777ac7c48",
+      "destinationSHA256": "568b05856d400ba18e3b0c3bf111a5dd058c07a7f91971f742aafdd957169fae"
+    },
+    {
+      "destination": "core/e2ee-media/src/ffi_history.rs",
+      "sourceSHA256": "acdbab6d745da1879caf229052cb2dfcd3ca9d080487faafcc52821e9a9be959",
+      "destinationSHA256": "0faafa1dc2f99cef38f49143267cff8cae356aa2acf05664e8f80d73902c2f0a"
+    },
+    {
+      "destination": "core/e2ee-media/src/ffi_history06.rs",
+      "sourceSHA256": "6b27c6352ab83d8ba390c148c000ff87b24f5453115469e45fbe50d3529a3d19",
+      "destinationSHA256": "1e3575aa39f3ec256c862baf116a3635c876037dca74de577dd24a2cea49b9d7"
+    },
+    {
+      "destination": "core/e2ee-media/src/ffi_history_export.rs",
+      "sourceSHA256": "771038796cb46677b4d4d2906dc94b5b8e68b66c2866acd589310288ceddb482",
+      "destinationSHA256": "085a5bddeaff41549a3c0d3ebd77ae808596c7a1947a7eb127f256a0b7372540"
+    },
+    {
+      "destination": "core/e2ee-media/src/ffi_history_restore.rs",
+      "sourceSHA256": "84d2e1b49b9a47e51f4c34845ca040a7b6dba408476e1d15d865e5a11baac20b",
+      "destinationSHA256": "d8be5fef3125ba923cfac4de6e7cb0b3bfd8e85f6fd67bd8b7b23c35024b3397"
+    },
+    {
+      "destination": "core/e2ee-media/src/ffi_prepared.rs",
+      "sourceSHA256": "935a47fc6943dc753f15e632e815c5edd4a294011edfcc432d33ac7108c196c3",
+      "destinationSHA256": "03f456f383b4b5c2a60317a990c6363738b6b3ec24d0227576be60cf273ec8d5"
+    },
+    {
+      "destination": "core/e2ee-media/src/ffi_restore.rs",
+      "sourceSHA256": "ba249cdc09036167019171154c5efe7c2ed774b500692aa1ebe97c615fa1a5f8",
+      "destinationSHA256": "7ab7e7216a634553ef98cad6d86c280fda85ca77836eea76defbeed62c1f013f"
+    },
+    {
+      "destination": "core/e2ee-media/src/files.rs",
+      "sourceSHA256": "47d2deabfe6a2817092566f3940a249b853c27ad1d424be9e04df759d4c40078",
+      "destinationSHA256": "389c7e45eef5372425609bc6b3f78e6ae10d223e77675415f3377a1ba6b759bc"
+    },
+    {
+      "destination": "core/e2ee-media/src/history06_archive.rs",
+      "sourceSHA256": "00cae0eb65294c1240ae944f32bba541157666e8b124413f381ded28ed37fdb0",
+      "destinationSHA256": "bb746128fde876047f5a7869df81ad5cd8a0cdadbf3056835edc923be121ca2a"
+    },
+    {
+      "destination": "core/e2ee-media/src/history06_export.rs",
+      "sourceSHA256": "5bf356d4472153b2ddd402ae36911e66eddd4eb1a906aa180494badffd8689c5",
+      "destinationSHA256": "e82bc69527f52763eb7769056420f8928df0ed103b61761db1576cf78ec37c37"
+    },
+    {
+      "destination": "core/e2ee-media/src/history06_json.rs",
+      "sourceSHA256": "5f0cbb8e8aa878ea08aa4666a29e0074cb7e80407bd9e1a8760350edb96df58b",
+      "destinationSHA256": "206ef4a26f8b95e0657fd32681f49ec9139904cb738119e51b654567a5232227"
+    },
+    {
+      "destination": "core/e2ee-media/src/history_archive.rs",
+      "sourceSHA256": "7888f597d4d8d3a4e5f25338cbf4c9d852b404f427eab6c149a15f1749db2725",
+      "destinationSHA256": "9c8bd3fdc90f7942c25120e42a662ecaeb11360f31fab56721f9398081bf35c0"
+    },
+    {
+      "destination": "core/e2ee-media/src/history_export.rs",
+      "sourceSHA256": "f03475f438425931e1976de6314970737ba26b4d967f0acdaa77b355abde3400",
+      "destinationSHA256": "94a94911ab0b9b2f3f02e680322e6dcaf345e5353c992c0acc415b1535036347"
+    },
+    {
+      "destination": "core/e2ee-media/src/history_roster_archive.rs",
+      "sourceSHA256": "ac892558942e51c96b025f1386db078da72f0fea71f0ddfcb88b903c6efb2658",
+      "destinationSHA256": "2dddf4aa7312574ba268ad33e52082f386d7f9eca801c151e64e8246d5916f6f"
+    },
+    {
+      "destination": "core/e2ee-media/src/lib.rs",
+      "sourceSHA256": "2b929ab397bce305c5e1375dfc3a65511bb82476cff6e870d46b6e33b673aee9",
+      "destinationSHA256": "72498a68cc83b736a4d11783d79f307ff97f4f8d95cb3190b633375f8dc4a1e6"
+    },
+    {
+      "destination": "core/e2ee-media/src/prepared_archive.rs",
+      "sourceSHA256": "c859ced2274ca3bc3a4b6cdb09ae36c04eeb75ebfbdebd617d6b2e822b508e67",
+      "destinationSHA256": "8a3d5fe4d86f49ba957c628edc408a91082f889d344234d31999d4f22b10d767"
+    },
+    {
+      "destination": "core/e2ee-media/src/restore.rs",
+      "sourceSHA256": "747e0c57327d56287d5cbb2796dda13ab26d804dac8b75121c061358063818dd",
+      "destinationSHA256": "d5eb48a0dd4b96fd584f7aed02322e79b4b929e44f7645ed298629747ca0a6e0"
+    },
+    {
+      "destination": "core/e2ee-media/src/sodium.rs",
+      "sourceSHA256": "814a59e18c22dd6879433f92936af56b70cb2cf8192ef5f590a6e303ac1a4ad0",
+      "destinationSHA256": "b6dd84802c296af2f8c1cbf99a47fb9323fbdc5a6972bfda45ae49b179514a8d"
+    },
+    {
+      "destination": "core/e2ee-media/tests/archive_contract.rs",
+      "sourceSHA256": "84fb1d85d1be3f29e9128d4183c6b689dac15d757025c081854826511b24efef",
+      "destinationSHA256": "49198f1a4c43cf5177933a6099c55a22e9e8ecb8f38c0b16e084a70df872304f"
+    },
+    {
+      "destination": "core/e2ee-media/tests/cancel_contract.rs",
+      "sourceSHA256": "6c94e2755c594e1688920b3c2dd398386dd0a0599de5b9a5fc476b387a9c83e3",
+      "destinationSHA256": "50dc9de58093ab867ea147cb9706e18feffd54b80ef729fddeb4a6c95b64ffdf"
+    },
+    {
+      "destination": "core/e2ee-media/tests/fixtures/dummy-one-pixel.png",
+      "sourceSHA256": "d56519cbd3a1f830e3174bf4a0b5ce369f3ef5c389cd3e09b4b367ac5e3dd243",
+      "destinationSHA256": "d56519cbd3a1f830e3174bf4a0b5ce369f3ef5c389cd3e09b4b367ac5e3dd243"
+    },
+    {
+      "destination": "core/e2ee-media/tests/fixtures/opaque-blue-one-pixel.png",
+      "sourceSHA256": "6a34118ba2e0bf5da5ab14cb63b121e2e8b2987a876668a9b2f9c30e1357470b",
+      "destinationSHA256": "6a34118ba2e0bf5da5ab14cb63b121e2e8b2987a876668a9b2f9c30e1357470b"
+    },
+    {
+      "destination": "core/e2ee-media/tests/fixtures/opaque-red-one-pixel.png",
+      "sourceSHA256": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5",
+      "destinationSHA256": "4ff6ab670a58c14270e034e2090d9a432caa263a14e0a25785386b0c12f880b5"
+    },
+    {
+      "destination": "core/e2ee-media/tests/history06_contract.rs",
+      "sourceSHA256": "194e91f2925c590bfb90aee9eebfeb4f11f46a56aa259f17aea89ac5f6087b36",
+      "destinationSHA256": "e925a76ab4a2403e8cce57e03428c6660614ad826705f3b73e9fc145022f8b3d"
+    },
+    {
+      "destination": "core/e2ee-media/tests/history_archive_contract.rs",
+      "sourceSHA256": "6425af63c025b6e45dd662efab626edf65c0e329b8049a0404f091b2f447b195",
+      "destinationSHA256": "dece0f7d4cb9dd09ccde783745c9609d01f3a3ccb6fd3f2d765d0ca16313a444"
+    },
+    {
+      "destination": "core/e2ee-media/tests/history_export_contract.rs",
+      "sourceSHA256": "cf818061a462b899c0e1397e094b4b83a332939a0a93501a075cc1782678c38f",
+      "destinationSHA256": "d9518696a2c82ebdf45e3535243b5b94539951bc59043cf3472f7030b6d3eb95"
+    },
+    {
+      "destination": "core/e2ee-media/tests/history_ffi_contract.rs",
+      "sourceSHA256": "0debf50c88108a4c7c1db25ea6a588afeaab1e840d6ceda4fb41f15630f81ca8",
+      "destinationSHA256": "c6967c84955bb94c168ffbd55290034ef5110d48ec5b974431c8791b8579000b"
+    },
+    {
+      "destination": "core/e2ee-media/tests/history_roster_contract.rs",
+      "sourceSHA256": "646a2997ee3de03ec4090084dcbb02f6af75312625a0d32243d3ba19a1bb2fd0",
+      "destinationSHA256": "a9f7fd9a074ae22be7734a009ea29e5bd3e896f2dc1e184fc9049ff66b307539"
+    },
+    {
+      "destination": "core/e2ee-media/tests/history_roster_restore_contract.rs",
+      "sourceSHA256": "a8b13804f0935d30b139782669880bbb78b80e869e4242a5cd33347d474fdc01",
+      "destinationSHA256": "adb773954d703056af201a244b9f32b0bcdfa779fe8949643732fc05a168eff7"
+    },
+    {
+      "destination": "core/e2ee-media/tests/prepared_archive_contract.rs",
+      "sourceSHA256": "5e656c48ab489b7b1efbb1a7be44ea0056a887101f132768e20aa19621712266",
+      "destinationSHA256": "d26bd475152fe0ca518bd0c9a840c671a25a4d965e4c2748bfc6e01d84c77768"
+    },
+    {
+      "destination": "core/e2ee-media/tests/restore_contract.rs",
+      "sourceSHA256": "b13831ade2ff463e915abc0d5f3f0d38bae90539c4dee55e54739ab2cdc9d0e3",
+      "destinationSHA256": "d92dfe1493199302e63f7e868951c2dace92a38c774f69e1a5ae9c4ac93091e7"
+    },
+    {
+      "destination": "core/e2ee-media/tests/stream_contract.rs",
+      "sourceSHA256": "afa699a97bb8a26ae58ce15568e7d3f56ba496de88854e8103908c07daa897b1",
+      "destinationSHA256": "2b62863313461cb32d917a71d67fc35bb03dc5e1f6b3669fcdb7e79f292670da"
+    },
+    {
+      "destination": "core/e2ee-media/tests/support/history_fixture.rs",
+      "sourceSHA256": "a569283f21de4c3b56b88f30dce486f69c1720b0f8822dee5fbbe593d84fa3bf",
+      "destinationSHA256": "fdb7cd3202bbfe533f5b96717ce8f49cad29170e80342811be922dff61ab4ae3"
+    },
+    {
+      "destination": "core/e2ee-protocol/Cargo.lock",
+      "sourceSHA256": "04a3f9390fe42eaa5b96392ef936d4faabefd3540e6aa1a5e87c9b74a21443ed",
+      "destinationSHA256": "78bd417a8cc8ac732c1b49eb9f3a96ba085a5225d2b75069c1f0d95b5ef26ea9"
+    },
+    {
+      "destination": "core/e2ee-protocol/Cargo.toml",
+      "sourceSHA256": "939a3d9b805b043d7102119f3b7bc1e94f7261871af38d098c5b73de9ab9a6aa",
+      "destinationSHA256": "8308c5e98b12010d41dadb2c39e973c6defd67b240ff0ad761bf5936f3c904b8"
+    },
+    {
+      "destination": "core/e2ee-protocol/control.proto",
+      "sourceSHA256": "ac3e56af54542a12d88c3701c6ed60f1394bd8292a21abae1da84be04d3525ac",
+      "destinationSHA256": "ac3e56af54542a12d88c3701c6ed60f1394bd8292a21abae1da84be04d3525ac"
+    },
+    {
+      "destination": "core/e2ee-protocol/history.proto",
+      "sourceSHA256": "a43f78feecc9c3d3db756388b496a1bbe11c660eeeb4bb340897fb91c7b9ac3b",
+      "destinationSHA256": "405c127db1d3fda2a14bdc01d4e5c23c3afe972e6dcd756e17453380d9885aa4"
+    },
+    {
+      "destination": "core/e2ee-protocol/history_roster.proto",
+      "sourceSHA256": "dd32a7289150a796d1cdf8d7292d959f03a8d8639cb2d58ed7b32834d4b59bd4",
+      "destinationSHA256": "9ff76890ec1247d0883e5adfb1aa102179545719362fd80820a88f7e6ecb91cd"
+    },
+    {
+      "destination": "core/e2ee-protocol/src/control.rs",
+      "sourceSHA256": "7af94a07169e143bfe0cc58cbab45256ff102cf38c58fc9abfbbbf586943bb15",
+      "destinationSHA256": "d65ea0b6ab748d97a09b5d57e834803e05d5da5c1a88f5cf39bb4b3d0dd9d66b"
+    },
+    {
+      "destination": "core/e2ee-protocol/src/history.rs",
+      "sourceSHA256": "33521391f7bcc0c7cc543f0f62f923314b67fa48e5289ecd7a6b3988cce2785d",
+      "destinationSHA256": "3a9ffb936b11f4c3d2567208238f3acfb413c072ca461ff02bd416911b527731"
+    },
+    {
+      "destination": "core/e2ee-protocol/src/history06.rs",
+      "sourceSHA256": "fbc4e58b91d78440be38c3557f658479458319593fad5a7dc75a5cede190809c",
+      "destinationSHA256": "a6c91d4b4314ebddc8f94ba455cbeffe46583daf175ba0eebece6016c7dbf7e5"
+    },
+    {
+      "destination": "core/e2ee-protocol/src/history_roster.rs",
+      "sourceSHA256": "6410af1d7369d9609c14eef600f19e441c50988659edad22fdda6f59c1cbfd19",
+      "destinationSHA256": "d4f30cf0bcba2575f19ea75b59a9edc331cea4c57cc9a54e684953dfa5c7f0fa"
+    },
+    {
+      "destination": "core/e2ee-protocol/src/lib.rs",
+      "sourceSHA256": "708abb1fd134cc93cf084221fdc8304aaf762db672bc11b394eb1c91e1c6f70f",
+      "destinationSHA256": "c432c3fdf4780a4f2be8d1db4c48ba79ff58eb80546731f9346d174a141ec42e"
+    },
+    {
+      "destination": "core/e2ee-protocol/tests/history06_contract.rs",
+      "sourceSHA256": "4f5ea98cbc6e82315cb27f1c744115cd787ce180c6ce1acc2447691aa76ac6a1",
+      "destinationSHA256": "ff466500803d2662fa856ff64a7d9afb903066bfaac368a41025e657421e1b89"
+    },
+    {
+      "destination": "core/e2ee-protocol/tests/history_contract.rs",
+      "sourceSHA256": "cdf780723f8dcc20c9b4051736ad244ae62ed46c9f3bdf22b6dbfc8cf1b4eba4",
+      "destinationSHA256": "99b7093e4edcc9cd3647acc3bb4e185e9cc5b4a4fa9998755dc1dea1ce960564"
+    },
+    {
+      "destination": "core/e2ee-ratchet-contract/Cargo.lock",
+      "sourceSHA256": "3f6ba6ac2b6826ee74b6aa6682be8bf4160407849a32232332848a23d1bb6460",
+      "destinationSHA256": "2be818ee4f11bb3eb42f0841acbcd08b292e0fd0e44fbb62a0228d2dff7b4973"
+    },
+    {
+      "destination": "core/e2ee-ratchet-contract/Cargo.toml",
+      "sourceSHA256": "ce05f270bbd249992f2c4cd6cbfcd2d9277c53b6cea6292d41f492dcc0106732",
+      "destinationSHA256": "121ec1c28624bb70807f62630645d1dbaa203080078424d6e0de935b2e82b5aa"
+    },
+    {
+      "destination": "core/e2ee-ratchet-contract/src/lib.rs",
+      "sourceSHA256": "134037e868b3b1546b1af80218fb7c8e84c031d30b32aa0dc8b74e1f40b8c89d",
+      "destinationSHA256": "69890065ee481f705e0f681450019864c0ad93015add6aa8af9081592ba89419"
+    },
+    {
+      "destination": "core/e2ee-ratchet-contract/src/transition.rs",
+      "sourceSHA256": "070c620684f569a104c9af37b71c1512432e9c012dafc0d01c187cebf4ba6420",
+      "destinationSHA256": "04df32731c8d7afe43209b2a11c0bd5d190bc569dc6f7cfe9aa95d9f348e5ab7"
+    },
+    {
+      "destination": "core/e2ee-ratchet-contract/tests/public_vectors.rs",
+      "sourceSHA256": "e23c22c76f5a338722e4c104128b419d4bd11769544fee2033c4e938699a5c35",
+      "destinationSHA256": "a67655298b8a6ad08f44b9b7f0dff75caa35e8974b6849f4574a747ca013b151"
+    },
+    {
+      "destination": "core/e2ee-ratchet-contract/tests/transition_vectors.rs",
+      "sourceSHA256": "20cba754a9a8454969053bd4da9de4426e0edd91fb5a640e0fc94a324d6cab4d",
+      "destinationSHA256": "e33974300129918246b8329aac9a524f7c035cb8b3773f0ae3e309a70f2b5529"
+    },
+    {
+      "destination": "test-vectors/transition-public-vectors.json",
+      "sourceSHA256": "382685d03a91e75a01643866db5cbec0091fe9ec5fe3a4629dd7ecfe54a02cb7",
+      "destinationSHA256": "382685d03a91e75a01643866db5cbec0091fe9ec5fe3a4629dd7ecfe54a02cb7"
+    },
+    {
+      "destination": "test-vectors/ratchet-public-vectors.json",
+      "sourceSHA256": "b607f03547e3e2c361e5aeb595b252fad3f39217ec22b8882d2da53ad52e2986",
+      "destinationSHA256": "b607f03547e3e2c361e5aeb595b252fad3f39217ec22b8882d2da53ad52e2986"
+    }
+  ]
+}

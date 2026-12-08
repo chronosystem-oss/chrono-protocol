@@ -1,0 +1,54 @@
+// Created by Kimiharu Miyakoshi on 2026/10/24.
+// Copyright © 2003-2026 Chronosystem Co., Ltd.
+// SPDX-License-Identifier: MIT
+syntax = "proto3";
+package safetap.messaging.e2ee.v1;
+
+// The same Rust prost codec runs in both mobile clients. UUIDs are raw 16 bytes.
+// Exact v1 field profile: unknown/duplicate/nonminimal envelope fields are rejected.
+message RoutingBinding {
+  uint32 version = 1;
+  uint32 environment = 2;
+  bytes thread_id = 3;
+  bytes group_id = 4;
+  uint64 group_generation = 5;
+  uint64 mls_epoch = 6;
+  bytes sender_credential = 7;
+  bytes recipient_credential = 8;
+  bytes logical_id = 9;
+  bytes attempt_id = 10;
+  repeated bytes blob_ids = 11; // Sorted unique nonzero UUID16, max12; exact manifest refs.
+}
+message ApplicationEnvelope {
+  uint32 version = 1;
+  bytes binding = 2; // Exact RoutingBinding encoded bytes, also placed in MLS AAD.
+  bytes body = 3; // UTF-8 <=2000 scalars /8000 bytes; empty requires attachments.
+  repeated AttachmentManifest attachments = 4; // At most six. Private MLS payload only.
+}
+
+// STMEDIA1/libsodium secretstream ciphertext. Never sent as plaintext HTTP metadata.
+message AttachmentManifest {
+  bytes blob_id = 1; // UUID16
+  bytes representation_id = 2; // UUID16; original/thumbnail each uses a distinct key/ID
+  bytes content_key = 3; // 32 random bytes
+  bytes cipher_sha256 = 4; // 32 bytes
+  uint64 plaintext_length = 5; // 1..10 MiB
+  string file_name = 6; // <=255 UTF-8 bytes, no path separators/control chars
+  string mime_type = 7; // <=127 ASCII bytes, never authoritative for execution
+  uint32 width = 8;
+  uint32 height = 9;
+  uint64 duration_ms = 10;
+  uint32 format_version = 11; // 1
+  ThumbnailManifest thumbnail = 12; // Optional; independent representation/key.
+}
+
+message ThumbnailManifest {
+  bytes blob_id = 1;
+  bytes representation_id = 2;
+  bytes content_key = 3;
+  bytes cipher_sha256 = 4;
+  uint64 plaintext_length = 5; // 1..1MiB
+  uint32 width = 6; // 1..4096
+  uint32 height = 7;
+  string mime_type = 8; // image/jpeg, image/png, image/webp
+}

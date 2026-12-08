@@ -1,0 +1,10 @@
+syntax = "proto3";
+package safetap.e2ee.v1;
+// Encrypted inside ApplicationEnvelope. Never relay these fields as metadata.
+message MessageControl {
+  uint32 version = 1;
+  uint32 kind = 2; // reply1, edit2, reactionAdd3, reactionRemove4, revoke5
+  bytes target_logical_id = 3;
+  uint64 revision = 4;
+  string emoji = 5;
+}

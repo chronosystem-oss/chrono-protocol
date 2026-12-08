@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0-rc.1",
+  "repository": {
+    "owner": "chronosystem-oss",
+    "name": "chrono-protocol",
+    "ownershipVerified": true
+  },
+  "npm": {
+    "name": "@chronosystem-oss/chrono-protocol",
+    "access": "public",
+    "ownershipVerified": false,
+    "provenanceRequired": true
+  },
+  "maven": {
+    "group": "jp.co.chrono",
+    "artifact": "chrono-protocol-android",
+    "namespaceVerified": false
+  },
+  "security": {
+    "privateVulnerabilityReportingVerified": false,
+    "responsePolicyApproved": true
+  },
+  "signing": {
+    "artifactPublicKey": null,
+    "appleIdentityApproved": false,
+    "mavenPGPIdentityApproved": false
+  },
+  "sourceLicenseReviewApproved": true,
+  "distributionLicenseReviewApproved": false,
+  "publicationAuthorized": true,
+  "namesApprovedOn": "2026-10-29"
+}

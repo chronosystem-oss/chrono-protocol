@@ -1,0 +1,86 @@
+{
+  "date": "2026-10-29",
+  "previousBuildToolchain": "1.91.0",
+  "buildToolchain": "1.99.1",
+  "compilerCommit": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+  "llvm": "23.1.1",
+  "declaredMSRV": "1.91 (unchanged)",
+  "officialReferences": [
+    "https://blog.rust-lang.org/2026/10/15/Rust-1.99.1/",
+    "https://github.com/rust-lang/rust/releases/tag/1.99.1"
+  ],
+  "reason": "Initial acceptance compiler was retained for reproducibility; development toolchain now advances while historical evidence and MSRV remain independent.",
+  "hostTests": {
+    "rustPassed": 321,
+    "rustFailed": 0,
+    "rustIgnored": 2,
+    "ignoredScope": "two pre-existing explicit performance diagnostics, not correctness tests",
+    "pythonPassed": 56
+  },
+  "hostReleaseABI": {
+    "cStatic": true,
+    "cppStatic": true,
+    "cShared": true,
+    "cppShared": true,
+    "consumerDeploymentTarget": "macOS27.0, matching cached libsodium build floor",
+    "warnings": 0,
+    "initialConsumerWarning": "Cached libsodium was built for macOS27 while the first consumer used13. The scoped consumer relink used27; no macOS13 runtime support is claimed."
+  },
+  "mobileCheck": {
+    "targets": [
+      "aarch64-apple-ios",
+      "aarch64-apple-ios-sim",
+      "aarch64-linux-android"
+    ],
+    "packagesPerTarget": [
+      "safetap-mls-ffi",
+      "safetap-e2ee-media"
+    ],
+    "passed": 6,
+    "scope": "cargo check --locked --lib only; no new Apple/Android binary package, simulator/device runtime or UI claim"
+  },
+  "web": {
+    "wasmReleaseBuild": true,
+    "nodeSuitesPassed": 2,
+    "chromiumWorkerSuitesPassed": 2,
+    "browserMainThreadRejected": true,
+    "rust199NativeWasmInteroperability": true,
+    "npmTarballSHA256": "f7ea1bae107bf31c8caadcb588bd6421cbc5f460451dec94791af538b9eb6d55"
+  },
+  "ci": {
+    "image": "rust:1.99.1-bookworm@sha256:9181b56c2a21ab1d5e73cffe04fc762426d30aa7fac3c91141dd033f49a7fc8b",
+    "digestSource": "official Docker library/rust registry manifest queried2026-10-29",
+    "hostedExecution": false
+  },
+  "runtimeNotices": {
+    "newRust199Files": 14,
+    "oldRust191NoticesRetained": true,
+    "manifestSHA256": "92dd6088ce208b23fdf0d554858c4150061f2fe27f1e3e64c3742cb2dd8b4024",
+    "upstreamBytesUnmodified": true,
+    "legalApproval": false
+  },
+  "cryptographicSourceChanged": false,
+  "dependencyVersionsChanged": false,
+  "benchmarksRepeated": false,
+  "physicalTestsRepeated": false,
+  "oldPackageReceiptsRelabeled": false,
+  "globalRustupDefaultChanged": false,
+  "published": false,
+  "logSHA256": {
+    "chrono-rust-199-host-tests.log": "1ab276af77c71caf747d85f1533f441c340ede44a96d481cbcd7fb91042925ab",
+    "chrono-rust-199-release-build.log": "2748e8bd45ccaa10dc540f4c8252bd5037e7b3733831b9b493cededffb2724cd",
+    "chrono-rust-199-web-tests.log": "0aafa0b180ded7c5b5cebf9068850e162387161fd8348c7cf3efbf4093b48965",
+    "chrono-rust-199-browser-tests.log": "e6fd355144c4b879277749f79737b82fdb02ded6033c065ecae909d222f8d5fb",
+    "chrono-rust-199-native-web.log": "3f4f3966fc54930d69f7b1471316f6089b9380a30b2b5d24354d19e612a02caf",
+    "chrono-rust-199-check-aarch64-apple-ios-safetap-mls-ffi.log": "1ea762fef700b843a718a5c60c888601dcc675abba7fb07375ef44af2d4c9aba",
+    "chrono-rust-199-check-aarch64-apple-ios-safetap-e2ee-media.log": "e286c60a51a1f0d500204bc0ebec62b2589e70aba4b929fd4d2762f957ea6273",
+    "chrono-rust-199-check-aarch64-apple-ios-sim-safetap-mls-ffi.log": "cf317c2c873291b2ff8334af2fd8dce5397f03461689ef0034d4fda8031b09cf",
+    "chrono-rust-199-check-aarch64-apple-ios-sim-safetap-e2ee-media.log": "40963c3cc3b141d1f1673c9941af9ea65913daeab0e218077f780523772208b0",
+    "chrono-rust-199-check-aarch64-linux-android-safetap-mls-ffi.log": "21271e1f67e01097f81ba7eba0a325da4c57eccb4001fb50a30b1836081667e9",
+    "chrono-rust-199-check-aarch64-linux-android-safetap-e2ee-media.log": "bc1ab922cd50ff0962644b3ca5d0f558233878096d09885ec2c68d60d3889308",
+    "chrono-rust-199-c-static-matched.log": "c8396e17bcfab09d1e33b14d213f3f2a42483eead8f48cf4a96ad70230ac5c4f",
+    "chrono-rust-199-cpp-static-matched.log": "0cabc480cf0d79c66e6303de08cee5d4ae84ff938151f4c944632e04c253693f",
+    "chrono-rust-199-c-shared-matched.log": "c8396e17bcfab09d1e33b14d213f3f2a42483eead8f48cf4a96ad70230ac5c4f",
+    "chrono-rust-199-cpp-shared-matched.log": "0cabc480cf0d79c66e6303de08cee5d4ae84ff938151f4c944632e04c253693f"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "name": "@chronosystem-oss/chrono-protocol",
+  "version": "1.0.0-rc.1",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "description": "Pre-release worker-only MLS, attachments and encrypted IndexedDB binding",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./media": {
+      "types": "./src/media.d.ts",
+      "import": "./src/media.js"
+    },
+    "./vault": {
+      "types": "./src/vault.d.ts",
+      "import": "./src/vault.js"
+    }
+  },
+  "files": [
+    "src/",
+    "wasm/",
+    "README.md",
+    "LICENSE",
+    "notices/",
+    "LICENSE-SCOPE.md",
+    "THIRD-PARTY.md",
+    "README.ja.md",
+    "README.fr.md",
+    "README.es.md",
+    "README.ar.md",
+    "README.zh-Hans.md",
+    "README.zh-Hant.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.mjs",
+    "test:native": "node test/native-interop.mjs",
+    "test:media-native": "node test/media-native.mjs",
+    "test:types": "tsc -p tsconfig.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "libsodium-sumo": "0.8.4",
+    "libsodium-wrappers-sumo": "0.8.4"
+  },
+  "bundledDependencies": [
+    "libsodium-wrappers-sumo",
+    "libsodium-sumo"
+  ],
+  "bundleDependencies": [
+    "libsodium-wrappers-sumo",
+    "libsodium-sumo"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chronosystem-oss/chrono-protocol.git"
+  }
+}

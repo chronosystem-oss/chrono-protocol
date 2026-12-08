@@ -1,0 +1,37 @@
+name: ChronoProtocolDemo
+options:
+  bundleIdPrefix: jp.co.chrono.examples
+packages:
+  ChronoProtocol:
+    path: ../../packages/apple
+targets:
+  ChronoProtocolDemo:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Sources]
+    dependencies:
+      - package: ChronoProtocol
+    settings:
+      base:
+        ARCHS: arm64
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        TARGETED_DEVICE_FAMILY: "1,2"
+  ChronoProtocolDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [UITests]
+    dependencies:
+      - target: ChronoProtocolDemo
+    settings:
+      base:
+        ARCHS: arm64
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        TEST_TARGET_NAME: ChronoProtocolDemo

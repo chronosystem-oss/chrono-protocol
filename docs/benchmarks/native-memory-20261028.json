@@ -1,0 +1,26 @@
+{
+  "measurements": [
+    {
+      "scope": "canonical roster/history streaming,1000rosters+100000messages",
+      "logicalSize": 100000,
+      "maximumRSSBytes": 34734080,
+      "host": "macOS arm64",
+      "profile": "debug",
+      "actualCases": 1,
+      "initialRSSMeasurementReason": "new isolated memory evidence; existing functional result alone has no per-case RSS",
+      "rawLogSHA256": "534415a63776c5aa170894c30ceb829111802012de1651102f35547b51a48796"
+    },
+    {
+      "scope": "secretstream seal/open,128MiB+17B public pattern",
+      "logicalSize": 134217745,
+      "maximumRSSBytes": 4653056,
+      "host": "macOS arm64",
+      "profile": "debug",
+      "actualCases": 1,
+      "initialRSSMeasurementReason": "new isolated memory evidence; existing functional result alone has no per-case RSS",
+      "rawLogSHA256": "384143b9a122e45d2d68c7765982eba01bdaa3f6dc5229f5478fd6356f17ab99"
+    }
+  ],
+  "application2GiBIssueResolved": false,
+  "strictPerformanceComparison": false
+}

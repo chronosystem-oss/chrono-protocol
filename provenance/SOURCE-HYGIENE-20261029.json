@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-29",
+  "scope": "tracked/public source paths and author/generated-by/signature attribution lines",
+  "initialTrackedFilesInspected": 633,
+  "initialAssistantAttributionFindings": 0,
+  "localInstructions": {
+    "path": "AGENTS.md",
+    "retainedLocally": true,
+    "gitTracked": false,
+    "ignored": true,
+    "publicExportContainsFile": false
+  },
+  "guard": "assistant config paths and attributed assistant names refused even if allowlisted or hash-exempt fixtures",
+  "preserved": [
+    "normal IO Cursor identifiers",
+    "upstream license and attribution originals",
+    "local instruction contents"
+  ],
+  "verification": {
+    "exportBoundaryTestsPassed": 12,
+    "releasePreparationTestsPassed": 3,
+    "documentationTestsPassed": 7,
+    "exportBoundaryTestLogSHA256": "0f060e68596f381bbb7bbfd53169da2b4e1a4f3c0d62ef8fa5cac7f293a9771d",
+    "exportedCopyHygienePassed": true
+  },
+  "cryptographicImplementationChanged": false,
+  "privateGitHistoryRewritten": false,
+  "published": false,
+  "pushed": false,
+  "fullSecurityAudit": false
+}

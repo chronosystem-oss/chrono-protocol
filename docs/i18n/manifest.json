@@ -1,0 +1,1554 @@
+{
+  "schemaVersion": 1,
+  "updatedOn": "2026-10-29",
+  "locales": [
+    "en",
+    "ja",
+    "fr",
+    "es",
+    "ar",
+    "zh-Hans",
+    "zh-Hant"
+  ],
+  "sourceLanguage": "en",
+  "records": [
+    {
+      "source": "README.md",
+      "locale": "ja",
+      "path": "README.ja.md",
+      "sourceSHA256": "283f6887c09b0a1492141669423fde8a20189667dffffdbb9fd89d6a37e9f12a",
+      "edition": "maintained-full-guide",
+      "codeBlocks": null
+    },
+    {
+      "source": "README.md",
+      "locale": "fr",
+      "path": "README.fr.md",
+      "sourceSHA256": "283f6887c09b0a1492141669423fde8a20189667dffffdbb9fd89d6a37e9f12a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "README.md",
+      "locale": "es",
+      "path": "README.es.md",
+      "sourceSHA256": "283f6887c09b0a1492141669423fde8a20189667dffffdbb9fd89d6a37e9f12a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "README.md",
+      "locale": "ar",
+      "path": "README.ar.md",
+      "sourceSHA256": "283f6887c09b0a1492141669423fde8a20189667dffffdbb9fd89d6a37e9f12a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "README.md",
+      "locale": "zh-Hans",
+      "path": "README.zh-Hans.md",
+      "sourceSHA256": "283f6887c09b0a1492141669423fde8a20189667dffffdbb9fd89d6a37e9f12a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "README.md",
+      "locale": "zh-Hant",
+      "path": "README.zh-Hant.md",
+      "sourceSHA256": "283f6887c09b0a1492141669423fde8a20189667dffffdbb9fd89d6a37e9f12a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/USAGE.md",
+      "locale": "ja",
+      "path": "docs/USAGE.ja.md",
+      "sourceSHA256": "7fd5cdeb5077622ffb2b7362d3e85630d4dbb669fbd39dcf00096d9bbbe3f85f",
+      "edition": "maintained-full-guide",
+      "codeBlocks": null
+    },
+    {
+      "source": "docs/USAGE.md",
+      "locale": "fr",
+      "path": "docs/USAGE.fr.md",
+      "sourceSHA256": "7fd5cdeb5077622ffb2b7362d3e85630d4dbb669fbd39dcf00096d9bbbe3f85f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/USAGE.md",
+      "locale": "es",
+      "path": "docs/USAGE.es.md",
+      "sourceSHA256": "7fd5cdeb5077622ffb2b7362d3e85630d4dbb669fbd39dcf00096d9bbbe3f85f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/USAGE.md",
+      "locale": "ar",
+      "path": "docs/USAGE.ar.md",
+      "sourceSHA256": "7fd5cdeb5077622ffb2b7362d3e85630d4dbb669fbd39dcf00096d9bbbe3f85f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/USAGE.md",
+      "locale": "zh-Hans",
+      "path": "docs/USAGE.zh-Hans.md",
+      "sourceSHA256": "7fd5cdeb5077622ffb2b7362d3e85630d4dbb669fbd39dcf00096d9bbbe3f85f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/USAGE.md",
+      "locale": "zh-Hant",
+      "path": "docs/USAGE.zh-Hant.md",
+      "sourceSHA256": "7fd5cdeb5077622ffb2b7362d3e85630d4dbb669fbd39dcf00096d9bbbe3f85f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/PACKAGES.md",
+      "locale": "ja",
+      "path": "docs/PACKAGES.ja.md",
+      "sourceSHA256": "684e75db59b93314924c2f04ee1738bc66bde94afb1afeeb43de72a97a622146",
+      "edition": "maintained-full-guide",
+      "codeBlocks": null
+    },
+    {
+      "source": "docs/PACKAGES.md",
+      "locale": "fr",
+      "path": "docs/PACKAGES.fr.md",
+      "sourceSHA256": "684e75db59b93314924c2f04ee1738bc66bde94afb1afeeb43de72a97a622146",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 3
+    },
+    {
+      "source": "docs/PACKAGES.md",
+      "locale": "es",
+      "path": "docs/PACKAGES.es.md",
+      "sourceSHA256": "684e75db59b93314924c2f04ee1738bc66bde94afb1afeeb43de72a97a622146",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 3
+    },
+    {
+      "source": "docs/PACKAGES.md",
+      "locale": "ar",
+      "path": "docs/PACKAGES.ar.md",
+      "sourceSHA256": "684e75db59b93314924c2f04ee1738bc66bde94afb1afeeb43de72a97a622146",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 3
+    },
+    {
+      "source": "docs/PACKAGES.md",
+      "locale": "zh-Hans",
+      "path": "docs/PACKAGES.zh-Hans.md",
+      "sourceSHA256": "684e75db59b93314924c2f04ee1738bc66bde94afb1afeeb43de72a97a622146",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 3
+    },
+    {
+      "source": "docs/PACKAGES.md",
+      "locale": "zh-Hant",
+      "path": "docs/PACKAGES.zh-Hant.md",
+      "sourceSHA256": "684e75db59b93314924c2f04ee1738bc66bde94afb1afeeb43de72a97a622146",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 3
+    },
+    {
+      "source": "docs/BENCHMARKS.md",
+      "locale": "ja",
+      "path": "docs/BENCHMARKS.ja.md",
+      "sourceSHA256": "caa455fc16d88a2f2545503e38e3df6df5269561bcf64d81c7847917efceb12b",
+      "edition": "maintained-full-guide",
+      "codeBlocks": null
+    },
+    {
+      "source": "docs/BENCHMARKS.md",
+      "locale": "fr",
+      "path": "docs/BENCHMARKS.fr.md",
+      "sourceSHA256": "caa455fc16d88a2f2545503e38e3df6df5269561bcf64d81c7847917efceb12b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/BENCHMARKS.md",
+      "locale": "es",
+      "path": "docs/BENCHMARKS.es.md",
+      "sourceSHA256": "caa455fc16d88a2f2545503e38e3df6df5269561bcf64d81c7847917efceb12b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/BENCHMARKS.md",
+      "locale": "ar",
+      "path": "docs/BENCHMARKS.ar.md",
+      "sourceSHA256": "caa455fc16d88a2f2545503e38e3df6df5269561bcf64d81c7847917efceb12b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/BENCHMARKS.md",
+      "locale": "zh-Hans",
+      "path": "docs/BENCHMARKS.zh-Hans.md",
+      "sourceSHA256": "caa455fc16d88a2f2545503e38e3df6df5269561bcf64d81c7847917efceb12b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/BENCHMARKS.md",
+      "locale": "zh-Hant",
+      "path": "docs/BENCHMARKS.zh-Hant.md",
+      "sourceSHA256": "caa455fc16d88a2f2545503e38e3df6df5269561bcf64d81c7847917efceb12b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/LAYOUT.md",
+      "locale": "ja",
+      "path": "docs/LAYOUT.ja.md",
+      "sourceSHA256": "8a624b67a78da4f1493b43147a7831dbc7b99d81633b38b4014daf3f602216a4",
+      "edition": "maintained-full-guide",
+      "codeBlocks": null
+    },
+    {
+      "source": "docs/LAYOUT.md",
+      "locale": "fr",
+      "path": "docs/LAYOUT.fr.md",
+      "sourceSHA256": "8a624b67a78da4f1493b43147a7831dbc7b99d81633b38b4014daf3f602216a4",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/LAYOUT.md",
+      "locale": "es",
+      "path": "docs/LAYOUT.es.md",
+      "sourceSHA256": "8a624b67a78da4f1493b43147a7831dbc7b99d81633b38b4014daf3f602216a4",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/LAYOUT.md",
+      "locale": "ar",
+      "path": "docs/LAYOUT.ar.md",
+      "sourceSHA256": "8a624b67a78da4f1493b43147a7831dbc7b99d81633b38b4014daf3f602216a4",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/LAYOUT.md",
+      "locale": "zh-Hans",
+      "path": "docs/LAYOUT.zh-Hans.md",
+      "sourceSHA256": "8a624b67a78da4f1493b43147a7831dbc7b99d81633b38b4014daf3f602216a4",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/LAYOUT.md",
+      "locale": "zh-Hant",
+      "path": "docs/LAYOUT.zh-Hant.md",
+      "sourceSHA256": "8a624b67a78da4f1493b43147a7831dbc7b99d81633b38b4014daf3f602216a4",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/ARCHITECTURE.md",
+      "locale": "ja",
+      "path": "docs/ARCHITECTURE.ja.md",
+      "sourceSHA256": "41e0e956fe637a6b82a1c8bb6f8646510fa59a98afad7b18ddb8ead1581deb0b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/ARCHITECTURE.md",
+      "locale": "fr",
+      "path": "docs/ARCHITECTURE.fr.md",
+      "sourceSHA256": "41e0e956fe637a6b82a1c8bb6f8646510fa59a98afad7b18ddb8ead1581deb0b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/ARCHITECTURE.md",
+      "locale": "es",
+      "path": "docs/ARCHITECTURE.es.md",
+      "sourceSHA256": "41e0e956fe637a6b82a1c8bb6f8646510fa59a98afad7b18ddb8ead1581deb0b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/ARCHITECTURE.md",
+      "locale": "ar",
+      "path": "docs/ARCHITECTURE.ar.md",
+      "sourceSHA256": "41e0e956fe637a6b82a1c8bb6f8646510fa59a98afad7b18ddb8ead1581deb0b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/ARCHITECTURE.md",
+      "locale": "zh-Hans",
+      "path": "docs/ARCHITECTURE.zh-Hans.md",
+      "sourceSHA256": "41e0e956fe637a6b82a1c8bb6f8646510fa59a98afad7b18ddb8ead1581deb0b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/ARCHITECTURE.md",
+      "locale": "zh-Hant",
+      "path": "docs/ARCHITECTURE.zh-Hant.md",
+      "sourceSHA256": "41e0e956fe637a6b82a1c8bb6f8646510fa59a98afad7b18ddb8ead1581deb0b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/VALIDATION.md",
+      "locale": "ja",
+      "path": "docs/VALIDATION.ja.md",
+      "sourceSHA256": "4f9b615cfd012a8ed7ff4533bc2b5340ed4875c0ea65e2e5675085fc761d62b9",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/VALIDATION.md",
+      "locale": "fr",
+      "path": "docs/VALIDATION.fr.md",
+      "sourceSHA256": "4f9b615cfd012a8ed7ff4533bc2b5340ed4875c0ea65e2e5675085fc761d62b9",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/VALIDATION.md",
+      "locale": "es",
+      "path": "docs/VALIDATION.es.md",
+      "sourceSHA256": "4f9b615cfd012a8ed7ff4533bc2b5340ed4875c0ea65e2e5675085fc761d62b9",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/VALIDATION.md",
+      "locale": "ar",
+      "path": "docs/VALIDATION.ar.md",
+      "sourceSHA256": "4f9b615cfd012a8ed7ff4533bc2b5340ed4875c0ea65e2e5675085fc761d62b9",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/VALIDATION.md",
+      "locale": "zh-Hans",
+      "path": "docs/VALIDATION.zh-Hans.md",
+      "sourceSHA256": "4f9b615cfd012a8ed7ff4533bc2b5340ed4875c0ea65e2e5675085fc761d62b9",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/VALIDATION.md",
+      "locale": "zh-Hant",
+      "path": "docs/VALIDATION.zh-Hant.md",
+      "sourceSHA256": "4f9b615cfd012a8ed7ff4533bc2b5340ed4875c0ea65e2e5675085fc761d62b9",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/RELEASE-GATES.md",
+      "locale": "ja",
+      "path": "docs/RELEASE-GATES.ja.md",
+      "sourceSHA256": "46968b76bf10da4c4fc423425a18adb2a6d3cc1375bba6f6bfd3232e5d32a63b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/RELEASE-GATES.md",
+      "locale": "fr",
+      "path": "docs/RELEASE-GATES.fr.md",
+      "sourceSHA256": "46968b76bf10da4c4fc423425a18adb2a6d3cc1375bba6f6bfd3232e5d32a63b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/RELEASE-GATES.md",
+      "locale": "es",
+      "path": "docs/RELEASE-GATES.es.md",
+      "sourceSHA256": "46968b76bf10da4c4fc423425a18adb2a6d3cc1375bba6f6bfd3232e5d32a63b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/RELEASE-GATES.md",
+      "locale": "ar",
+      "path": "docs/RELEASE-GATES.ar.md",
+      "sourceSHA256": "46968b76bf10da4c4fc423425a18adb2a6d3cc1375bba6f6bfd3232e5d32a63b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/RELEASE-GATES.md",
+      "locale": "zh-Hans",
+      "path": "docs/RELEASE-GATES.zh-Hans.md",
+      "sourceSHA256": "46968b76bf10da4c4fc423425a18adb2a6d3cc1375bba6f6bfd3232e5d32a63b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/RELEASE-GATES.md",
+      "locale": "zh-Hant",
+      "path": "docs/RELEASE-GATES.zh-Hant.md",
+      "sourceSHA256": "46968b76bf10da4c4fc423425a18adb2a6d3cc1375bba6f6bfd3232e5d32a63b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/RELEASE-REVIEW-POLICY.md",
+      "locale": "ja",
+      "path": "docs/RELEASE-REVIEW-POLICY.ja.md",
+      "sourceSHA256": "4044789e3a2ffdb72f40a334993fb3369de3d946fe404045705ab87f53da159c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/RELEASE-REVIEW-POLICY.md",
+      "locale": "fr",
+      "path": "docs/RELEASE-REVIEW-POLICY.fr.md",
+      "sourceSHA256": "4044789e3a2ffdb72f40a334993fb3369de3d946fe404045705ab87f53da159c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/RELEASE-REVIEW-POLICY.md",
+      "locale": "es",
+      "path": "docs/RELEASE-REVIEW-POLICY.es.md",
+      "sourceSHA256": "4044789e3a2ffdb72f40a334993fb3369de3d946fe404045705ab87f53da159c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/RELEASE-REVIEW-POLICY.md",
+      "locale": "ar",
+      "path": "docs/RELEASE-REVIEW-POLICY.ar.md",
+      "sourceSHA256": "4044789e3a2ffdb72f40a334993fb3369de3d946fe404045705ab87f53da159c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/RELEASE-REVIEW-POLICY.md",
+      "locale": "zh-Hans",
+      "path": "docs/RELEASE-REVIEW-POLICY.zh-Hans.md",
+      "sourceSHA256": "4044789e3a2ffdb72f40a334993fb3369de3d946fe404045705ab87f53da159c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/RELEASE-REVIEW-POLICY.md",
+      "locale": "zh-Hant",
+      "path": "docs/RELEASE-REVIEW-POLICY.zh-Hant.md",
+      "sourceSHA256": "4044789e3a2ffdb72f40a334993fb3369de3d946fe404045705ab87f53da159c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/REPRODUCE-ACCEPTANCE.md",
+      "locale": "ja",
+      "path": "docs/REPRODUCE-ACCEPTANCE.ja.md",
+      "sourceSHA256": "788e82b8248775d78cad652ceb44cdf250a9f6ccd149d6a66d65f6e84c1b2f8e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/REPRODUCE-ACCEPTANCE.md",
+      "locale": "fr",
+      "path": "docs/REPRODUCE-ACCEPTANCE.fr.md",
+      "sourceSHA256": "788e82b8248775d78cad652ceb44cdf250a9f6ccd149d6a66d65f6e84c1b2f8e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/REPRODUCE-ACCEPTANCE.md",
+      "locale": "es",
+      "path": "docs/REPRODUCE-ACCEPTANCE.es.md",
+      "sourceSHA256": "788e82b8248775d78cad652ceb44cdf250a9f6ccd149d6a66d65f6e84c1b2f8e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/REPRODUCE-ACCEPTANCE.md",
+      "locale": "ar",
+      "path": "docs/REPRODUCE-ACCEPTANCE.ar.md",
+      "sourceSHA256": "788e82b8248775d78cad652ceb44cdf250a9f6ccd149d6a66d65f6e84c1b2f8e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/REPRODUCE-ACCEPTANCE.md",
+      "locale": "zh-Hans",
+      "path": "docs/REPRODUCE-ACCEPTANCE.zh-Hans.md",
+      "sourceSHA256": "788e82b8248775d78cad652ceb44cdf250a9f6ccd149d6a66d65f6e84c1b2f8e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/REPRODUCE-ACCEPTANCE.md",
+      "locale": "zh-Hant",
+      "path": "docs/REPRODUCE-ACCEPTANCE.zh-Hant.md",
+      "sourceSHA256": "788e82b8248775d78cad652ceb44cdf250a9f6ccd149d6a66d65f6e84c1b2f8e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/REPRODUCE-MOBILE.md",
+      "locale": "ja",
+      "path": "docs/REPRODUCE-MOBILE.ja.md",
+      "sourceSHA256": "a2b13fcf6224076f89cb72e10b9719bc163670b1ec6c7d0f799713d89d30ec0c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/REPRODUCE-MOBILE.md",
+      "locale": "fr",
+      "path": "docs/REPRODUCE-MOBILE.fr.md",
+      "sourceSHA256": "a2b13fcf6224076f89cb72e10b9719bc163670b1ec6c7d0f799713d89d30ec0c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/REPRODUCE-MOBILE.md",
+      "locale": "es",
+      "path": "docs/REPRODUCE-MOBILE.es.md",
+      "sourceSHA256": "a2b13fcf6224076f89cb72e10b9719bc163670b1ec6c7d0f799713d89d30ec0c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/REPRODUCE-MOBILE.md",
+      "locale": "ar",
+      "path": "docs/REPRODUCE-MOBILE.ar.md",
+      "sourceSHA256": "a2b13fcf6224076f89cb72e10b9719bc163670b1ec6c7d0f799713d89d30ec0c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/REPRODUCE-MOBILE.md",
+      "locale": "zh-Hans",
+      "path": "docs/REPRODUCE-MOBILE.zh-Hans.md",
+      "sourceSHA256": "a2b13fcf6224076f89cb72e10b9719bc163670b1ec6c7d0f799713d89d30ec0c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/REPRODUCE-MOBILE.md",
+      "locale": "zh-Hant",
+      "path": "docs/REPRODUCE-MOBILE.zh-Hant.md",
+      "sourceSHA256": "a2b13fcf6224076f89cb72e10b9719bc163670b1ec6c7d0f799713d89d30ec0c",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/PHYSICAL-ACCEPTANCE.md",
+      "locale": "ja",
+      "path": "docs/PHYSICAL-ACCEPTANCE.ja.md",
+      "sourceSHA256": "94848c075588461b767838fbaefb44bdeac6e4cda76721e1dfaf56d79d557b19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/PHYSICAL-ACCEPTANCE.md",
+      "locale": "fr",
+      "path": "docs/PHYSICAL-ACCEPTANCE.fr.md",
+      "sourceSHA256": "94848c075588461b767838fbaefb44bdeac6e4cda76721e1dfaf56d79d557b19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/PHYSICAL-ACCEPTANCE.md",
+      "locale": "es",
+      "path": "docs/PHYSICAL-ACCEPTANCE.es.md",
+      "sourceSHA256": "94848c075588461b767838fbaefb44bdeac6e4cda76721e1dfaf56d79d557b19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/PHYSICAL-ACCEPTANCE.md",
+      "locale": "ar",
+      "path": "docs/PHYSICAL-ACCEPTANCE.ar.md",
+      "sourceSHA256": "94848c075588461b767838fbaefb44bdeac6e4cda76721e1dfaf56d79d557b19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/PHYSICAL-ACCEPTANCE.md",
+      "locale": "zh-Hans",
+      "path": "docs/PHYSICAL-ACCEPTANCE.zh-Hans.md",
+      "sourceSHA256": "94848c075588461b767838fbaefb44bdeac6e4cda76721e1dfaf56d79d557b19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/PHYSICAL-ACCEPTANCE.md",
+      "locale": "zh-Hant",
+      "path": "docs/PHYSICAL-ACCEPTANCE.zh-Hant.md",
+      "sourceSHA256": "94848c075588461b767838fbaefb44bdeac6e4cda76721e1dfaf56d79d557b19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 4
+    },
+    {
+      "source": "docs/APPLE-CANDIDATE.md",
+      "locale": "ja",
+      "path": "docs/APPLE-CANDIDATE.ja.md",
+      "sourceSHA256": "93514a24c5a4457eabdb20ac5fd8474f19bfbe664d8e21bd438e4e9651b1692f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/APPLE-CANDIDATE.md",
+      "locale": "fr",
+      "path": "docs/APPLE-CANDIDATE.fr.md",
+      "sourceSHA256": "93514a24c5a4457eabdb20ac5fd8474f19bfbe664d8e21bd438e4e9651b1692f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/APPLE-CANDIDATE.md",
+      "locale": "es",
+      "path": "docs/APPLE-CANDIDATE.es.md",
+      "sourceSHA256": "93514a24c5a4457eabdb20ac5fd8474f19bfbe664d8e21bd438e4e9651b1692f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/APPLE-CANDIDATE.md",
+      "locale": "ar",
+      "path": "docs/APPLE-CANDIDATE.ar.md",
+      "sourceSHA256": "93514a24c5a4457eabdb20ac5fd8474f19bfbe664d8e21bd438e4e9651b1692f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/APPLE-CANDIDATE.md",
+      "locale": "zh-Hans",
+      "path": "docs/APPLE-CANDIDATE.zh-Hans.md",
+      "sourceSHA256": "93514a24c5a4457eabdb20ac5fd8474f19bfbe664d8e21bd438e4e9651b1692f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/APPLE-CANDIDATE.md",
+      "locale": "zh-Hant",
+      "path": "docs/APPLE-CANDIDATE.zh-Hant.md",
+      "sourceSHA256": "93514a24c5a4457eabdb20ac5fd8474f19bfbe664d8e21bd438e4e9651b1692f",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/ANDROID-BINDING.md",
+      "locale": "ja",
+      "path": "docs/ANDROID-BINDING.ja.md",
+      "sourceSHA256": "1198eee67b46b6c4b3636deb7fe05a7803adb7f7507df8da17cd30fd379ca868",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/ANDROID-BINDING.md",
+      "locale": "fr",
+      "path": "docs/ANDROID-BINDING.fr.md",
+      "sourceSHA256": "1198eee67b46b6c4b3636deb7fe05a7803adb7f7507df8da17cd30fd379ca868",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/ANDROID-BINDING.md",
+      "locale": "es",
+      "path": "docs/ANDROID-BINDING.es.md",
+      "sourceSHA256": "1198eee67b46b6c4b3636deb7fe05a7803adb7f7507df8da17cd30fd379ca868",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/ANDROID-BINDING.md",
+      "locale": "ar",
+      "path": "docs/ANDROID-BINDING.ar.md",
+      "sourceSHA256": "1198eee67b46b6c4b3636deb7fe05a7803adb7f7507df8da17cd30fd379ca868",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/ANDROID-BINDING.md",
+      "locale": "zh-Hans",
+      "path": "docs/ANDROID-BINDING.zh-Hans.md",
+      "sourceSHA256": "1198eee67b46b6c4b3636deb7fe05a7803adb7f7507df8da17cd30fd379ca868",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/ANDROID-BINDING.md",
+      "locale": "zh-Hant",
+      "path": "docs/ANDROID-BINDING.zh-Hant.md",
+      "sourceSHA256": "1198eee67b46b6c4b3636deb7fe05a7803adb7f7507df8da17cd30fd379ca868",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DISTRIBUTION-NOTICES.md",
+      "locale": "ja",
+      "path": "docs/DISTRIBUTION-NOTICES.ja.md",
+      "sourceSHA256": "88606f8e095e8d3ba55f682ec3f02df2b3bc61b159931bd70eb5a287578e0098",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DISTRIBUTION-NOTICES.md",
+      "locale": "fr",
+      "path": "docs/DISTRIBUTION-NOTICES.fr.md",
+      "sourceSHA256": "88606f8e095e8d3ba55f682ec3f02df2b3bc61b159931bd70eb5a287578e0098",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DISTRIBUTION-NOTICES.md",
+      "locale": "es",
+      "path": "docs/DISTRIBUTION-NOTICES.es.md",
+      "sourceSHA256": "88606f8e095e8d3ba55f682ec3f02df2b3bc61b159931bd70eb5a287578e0098",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DISTRIBUTION-NOTICES.md",
+      "locale": "ar",
+      "path": "docs/DISTRIBUTION-NOTICES.ar.md",
+      "sourceSHA256": "88606f8e095e8d3ba55f682ec3f02df2b3bc61b159931bd70eb5a287578e0098",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DISTRIBUTION-NOTICES.md",
+      "locale": "zh-Hans",
+      "path": "docs/DISTRIBUTION-NOTICES.zh-Hans.md",
+      "sourceSHA256": "88606f8e095e8d3ba55f682ec3f02df2b3bc61b159931bd70eb5a287578e0098",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DISTRIBUTION-NOTICES.md",
+      "locale": "zh-Hant",
+      "path": "docs/DISTRIBUTION-NOTICES.zh-Hant.md",
+      "sourceSHA256": "88606f8e095e8d3ba55f682ec3f02df2b3bc61b159931bd70eb5a287578e0098",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "SECURITY.md",
+      "locale": "ja",
+      "path": "SECURITY.ja.md",
+      "sourceSHA256": "997c279b86f1d7cd29de7639a0876b0f8aaebcfb92887e02d5f6304be7333ddf",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "SECURITY.md",
+      "locale": "fr",
+      "path": "SECURITY.fr.md",
+      "sourceSHA256": "997c279b86f1d7cd29de7639a0876b0f8aaebcfb92887e02d5f6304be7333ddf",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "SECURITY.md",
+      "locale": "es",
+      "path": "SECURITY.es.md",
+      "sourceSHA256": "997c279b86f1d7cd29de7639a0876b0f8aaebcfb92887e02d5f6304be7333ddf",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "SECURITY.md",
+      "locale": "ar",
+      "path": "SECURITY.ar.md",
+      "sourceSHA256": "997c279b86f1d7cd29de7639a0876b0f8aaebcfb92887e02d5f6304be7333ddf",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "SECURITY.md",
+      "locale": "zh-Hans",
+      "path": "SECURITY.zh-Hans.md",
+      "sourceSHA256": "997c279b86f1d7cd29de7639a0876b0f8aaebcfb92887e02d5f6304be7333ddf",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "SECURITY.md",
+      "locale": "zh-Hant",
+      "path": "SECURITY.zh-Hant.md",
+      "sourceSHA256": "997c279b86f1d7cd29de7639a0876b0f8aaebcfb92887e02d5f6304be7333ddf",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "CONTRIBUTING.md",
+      "locale": "ja",
+      "path": "CONTRIBUTING.ja.md",
+      "sourceSHA256": "4ffc22e040a637870992500ebd9f2fa98f9862026db686c7e6d4fa1431082619",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "CONTRIBUTING.md",
+      "locale": "fr",
+      "path": "CONTRIBUTING.fr.md",
+      "sourceSHA256": "4ffc22e040a637870992500ebd9f2fa98f9862026db686c7e6d4fa1431082619",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "CONTRIBUTING.md",
+      "locale": "es",
+      "path": "CONTRIBUTING.es.md",
+      "sourceSHA256": "4ffc22e040a637870992500ebd9f2fa98f9862026db686c7e6d4fa1431082619",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "CONTRIBUTING.md",
+      "locale": "ar",
+      "path": "CONTRIBUTING.ar.md",
+      "sourceSHA256": "4ffc22e040a637870992500ebd9f2fa98f9862026db686c7e6d4fa1431082619",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "CONTRIBUTING.md",
+      "locale": "zh-Hans",
+      "path": "CONTRIBUTING.zh-Hans.md",
+      "sourceSHA256": "4ffc22e040a637870992500ebd9f2fa98f9862026db686c7e6d4fa1431082619",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "CONTRIBUTING.md",
+      "locale": "zh-Hant",
+      "path": "CONTRIBUTING.zh-Hant.md",
+      "sourceSHA256": "4ffc22e040a637870992500ebd9f2fa98f9862026db686c7e6d4fa1431082619",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "LICENSE-SCOPE.md",
+      "locale": "ja",
+      "path": "LICENSE-SCOPE.ja.md",
+      "sourceSHA256": "0f4764db5bf2a7ac858a216ac6cc78fb993cb3318b634ac07d4515347048b83a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "LICENSE-SCOPE.md",
+      "locale": "fr",
+      "path": "LICENSE-SCOPE.fr.md",
+      "sourceSHA256": "0f4764db5bf2a7ac858a216ac6cc78fb993cb3318b634ac07d4515347048b83a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "LICENSE-SCOPE.md",
+      "locale": "es",
+      "path": "LICENSE-SCOPE.es.md",
+      "sourceSHA256": "0f4764db5bf2a7ac858a216ac6cc78fb993cb3318b634ac07d4515347048b83a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "LICENSE-SCOPE.md",
+      "locale": "ar",
+      "path": "LICENSE-SCOPE.ar.md",
+      "sourceSHA256": "0f4764db5bf2a7ac858a216ac6cc78fb993cb3318b634ac07d4515347048b83a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "LICENSE-SCOPE.md",
+      "locale": "zh-Hans",
+      "path": "LICENSE-SCOPE.zh-Hans.md",
+      "sourceSHA256": "0f4764db5bf2a7ac858a216ac6cc78fb993cb3318b634ac07d4515347048b83a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "LICENSE-SCOPE.md",
+      "locale": "zh-Hant",
+      "path": "LICENSE-SCOPE.zh-Hant.md",
+      "sourceSHA256": "0f4764db5bf2a7ac858a216ac6cc78fb993cb3318b634ac07d4515347048b83a",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "THIRD-PARTY.md",
+      "locale": "ja",
+      "path": "THIRD-PARTY.ja.md",
+      "sourceSHA256": "0978beabf0a109380f0cd6263df987722f02bb176500a04d890337d3307b0ce3",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "THIRD-PARTY.md",
+      "locale": "fr",
+      "path": "THIRD-PARTY.fr.md",
+      "sourceSHA256": "0978beabf0a109380f0cd6263df987722f02bb176500a04d890337d3307b0ce3",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "THIRD-PARTY.md",
+      "locale": "es",
+      "path": "THIRD-PARTY.es.md",
+      "sourceSHA256": "0978beabf0a109380f0cd6263df987722f02bb176500a04d890337d3307b0ce3",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "THIRD-PARTY.md",
+      "locale": "ar",
+      "path": "THIRD-PARTY.ar.md",
+      "sourceSHA256": "0978beabf0a109380f0cd6263df987722f02bb176500a04d890337d3307b0ce3",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "THIRD-PARTY.md",
+      "locale": "zh-Hans",
+      "path": "THIRD-PARTY.zh-Hans.md",
+      "sourceSHA256": "0978beabf0a109380f0cd6263df987722f02bb176500a04d890337d3307b0ce3",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "THIRD-PARTY.md",
+      "locale": "zh-Hant",
+      "path": "THIRD-PARTY.zh-Hant.md",
+      "sourceSHA256": "0978beabf0a109380f0cd6263df987722f02bb176500a04d890337d3307b0ce3",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "release/SETUP.md",
+      "locale": "ja",
+      "path": "release/SETUP.ja.md",
+      "sourceSHA256": "3b20bc87d2b804a7b64662839ed3b1fdff92940b5f5670dadc9a3d923113e208",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "release/SETUP.md",
+      "locale": "fr",
+      "path": "release/SETUP.fr.md",
+      "sourceSHA256": "3b20bc87d2b804a7b64662839ed3b1fdff92940b5f5670dadc9a3d923113e208",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "release/SETUP.md",
+      "locale": "es",
+      "path": "release/SETUP.es.md",
+      "sourceSHA256": "3b20bc87d2b804a7b64662839ed3b1fdff92940b5f5670dadc9a3d923113e208",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "release/SETUP.md",
+      "locale": "ar",
+      "path": "release/SETUP.ar.md",
+      "sourceSHA256": "3b20bc87d2b804a7b64662839ed3b1fdff92940b5f5670dadc9a3d923113e208",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "release/SETUP.md",
+      "locale": "zh-Hans",
+      "path": "release/SETUP.zh-Hans.md",
+      "sourceSHA256": "3b20bc87d2b804a7b64662839ed3b1fdff92940b5f5670dadc9a3d923113e208",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "release/SETUP.md",
+      "locale": "zh-Hant",
+      "path": "release/SETUP.zh-Hant.md",
+      "sourceSHA256": "3b20bc87d2b804a7b64662839ed3b1fdff92940b5f5670dadc9a3d923113e208",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/apple/README.md",
+      "locale": "ja",
+      "path": "packages/apple/README.ja.md",
+      "sourceSHA256": "6e1f45496c6822351490d45c46909c03d3a1affbc41d1aef524244221db54788",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/apple/README.md",
+      "locale": "fr",
+      "path": "packages/apple/README.fr.md",
+      "sourceSHA256": "6e1f45496c6822351490d45c46909c03d3a1affbc41d1aef524244221db54788",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/apple/README.md",
+      "locale": "es",
+      "path": "packages/apple/README.es.md",
+      "sourceSHA256": "6e1f45496c6822351490d45c46909c03d3a1affbc41d1aef524244221db54788",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/apple/README.md",
+      "locale": "ar",
+      "path": "packages/apple/README.ar.md",
+      "sourceSHA256": "6e1f45496c6822351490d45c46909c03d3a1affbc41d1aef524244221db54788",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/apple/README.md",
+      "locale": "zh-Hans",
+      "path": "packages/apple/README.zh-Hans.md",
+      "sourceSHA256": "6e1f45496c6822351490d45c46909c03d3a1affbc41d1aef524244221db54788",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/apple/README.md",
+      "locale": "zh-Hant",
+      "path": "packages/apple/README.zh-Hant.md",
+      "sourceSHA256": "6e1f45496c6822351490d45c46909c03d3a1affbc41d1aef524244221db54788",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/android/README.md",
+      "locale": "ja",
+      "path": "packages/android/README.ja.md",
+      "sourceSHA256": "a0e639e9d367752c017041e132eb4e1b35b80fff59d78ca4407e915843af811e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/android/README.md",
+      "locale": "fr",
+      "path": "packages/android/README.fr.md",
+      "sourceSHA256": "a0e639e9d367752c017041e132eb4e1b35b80fff59d78ca4407e915843af811e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/android/README.md",
+      "locale": "es",
+      "path": "packages/android/README.es.md",
+      "sourceSHA256": "a0e639e9d367752c017041e132eb4e1b35b80fff59d78ca4407e915843af811e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/android/README.md",
+      "locale": "ar",
+      "path": "packages/android/README.ar.md",
+      "sourceSHA256": "a0e639e9d367752c017041e132eb4e1b35b80fff59d78ca4407e915843af811e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/android/README.md",
+      "locale": "zh-Hans",
+      "path": "packages/android/README.zh-Hans.md",
+      "sourceSHA256": "a0e639e9d367752c017041e132eb4e1b35b80fff59d78ca4407e915843af811e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/android/README.md",
+      "locale": "zh-Hant",
+      "path": "packages/android/README.zh-Hant.md",
+      "sourceSHA256": "a0e639e9d367752c017041e132eb4e1b35b80fff59d78ca4407e915843af811e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "packages/web/README.md",
+      "locale": "ja",
+      "path": "packages/web/README.ja.md",
+      "sourceSHA256": "4a59b25b16fc16e577c970aa5fe590a6801936745bcbc7c7ab3858a10dffdb93",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "packages/web/README.md",
+      "locale": "fr",
+      "path": "packages/web/README.fr.md",
+      "sourceSHA256": "4a59b25b16fc16e577c970aa5fe590a6801936745bcbc7c7ab3858a10dffdb93",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "packages/web/README.md",
+      "locale": "es",
+      "path": "packages/web/README.es.md",
+      "sourceSHA256": "4a59b25b16fc16e577c970aa5fe590a6801936745bcbc7c7ab3858a10dffdb93",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "packages/web/README.md",
+      "locale": "ar",
+      "path": "packages/web/README.ar.md",
+      "sourceSHA256": "4a59b25b16fc16e577c970aa5fe590a6801936745bcbc7c7ab3858a10dffdb93",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "packages/web/README.md",
+      "locale": "zh-Hans",
+      "path": "packages/web/README.zh-Hans.md",
+      "sourceSHA256": "4a59b25b16fc16e577c970aa5fe590a6801936745bcbc7c7ab3858a10dffdb93",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "packages/web/README.md",
+      "locale": "zh-Hant",
+      "path": "packages/web/README.zh-Hant.md",
+      "sourceSHA256": "4a59b25b16fc16e577c970aa5fe590a6801936745bcbc7c7ab3858a10dffdb93",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "core/e2ee-mls/ffi/README.md",
+      "locale": "ja",
+      "path": "core/e2ee-mls/ffi/README.ja.md",
+      "sourceSHA256": "dc58643d72df1542f246e04227ec2d475e8b3564f8e05433c01d4087c8a6724e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "core/e2ee-mls/ffi/README.md",
+      "locale": "fr",
+      "path": "core/e2ee-mls/ffi/README.fr.md",
+      "sourceSHA256": "dc58643d72df1542f246e04227ec2d475e8b3564f8e05433c01d4087c8a6724e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "core/e2ee-mls/ffi/README.md",
+      "locale": "es",
+      "path": "core/e2ee-mls/ffi/README.es.md",
+      "sourceSHA256": "dc58643d72df1542f246e04227ec2d475e8b3564f8e05433c01d4087c8a6724e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "core/e2ee-mls/ffi/README.md",
+      "locale": "ar",
+      "path": "core/e2ee-mls/ffi/README.ar.md",
+      "sourceSHA256": "dc58643d72df1542f246e04227ec2d475e8b3564f8e05433c01d4087c8a6724e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "core/e2ee-mls/ffi/README.md",
+      "locale": "zh-Hans",
+      "path": "core/e2ee-mls/ffi/README.zh-Hans.md",
+      "sourceSHA256": "dc58643d72df1542f246e04227ec2d475e8b3564f8e05433c01d4087c8a6724e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "core/e2ee-mls/ffi/README.md",
+      "locale": "zh-Hant",
+      "path": "core/e2ee-mls/ffi/README.zh-Hant.md",
+      "sourceSHA256": "dc58643d72df1542f246e04227ec2d475e8b3564f8e05433c01d4087c8a6724e",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/README.md",
+      "locale": "ja",
+      "path": "examples/README.ja.md",
+      "sourceSHA256": "cde2b7a83d6a2a39ac33cebbd5cec38edf6d85467a4f230b479b96e51608ef45",
+      "edition": "maintained-full-guide",
+      "codeBlocks": null
+    },
+    {
+      "source": "examples/README.md",
+      "locale": "fr",
+      "path": "examples/README.fr.md",
+      "sourceSHA256": "cde2b7a83d6a2a39ac33cebbd5cec38edf6d85467a4f230b479b96e51608ef45",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/README.md",
+      "locale": "es",
+      "path": "examples/README.es.md",
+      "sourceSHA256": "cde2b7a83d6a2a39ac33cebbd5cec38edf6d85467a4f230b479b96e51608ef45",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/README.md",
+      "locale": "ar",
+      "path": "examples/README.ar.md",
+      "sourceSHA256": "cde2b7a83d6a2a39ac33cebbd5cec38edf6d85467a4f230b479b96e51608ef45",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/README.md",
+      "locale": "zh-Hans",
+      "path": "examples/README.zh-Hans.md",
+      "sourceSHA256": "cde2b7a83d6a2a39ac33cebbd5cec38edf6d85467a4f230b479b96e51608ef45",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/README.md",
+      "locale": "zh-Hant",
+      "path": "examples/README.zh-Hant.md",
+      "sourceSHA256": "cde2b7a83d6a2a39ac33cebbd5cec38edf6d85467a4f230b479b96e51608ef45",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/ios/README.md",
+      "locale": "ja",
+      "path": "examples/ios/README.ja.md",
+      "sourceSHA256": "061746d66fcc276e9941f3bca22fd297bba7f2843c8cca631fd168268a033a19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/ios/README.md",
+      "locale": "fr",
+      "path": "examples/ios/README.fr.md",
+      "sourceSHA256": "061746d66fcc276e9941f3bca22fd297bba7f2843c8cca631fd168268a033a19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/ios/README.md",
+      "locale": "es",
+      "path": "examples/ios/README.es.md",
+      "sourceSHA256": "061746d66fcc276e9941f3bca22fd297bba7f2843c8cca631fd168268a033a19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/ios/README.md",
+      "locale": "ar",
+      "path": "examples/ios/README.ar.md",
+      "sourceSHA256": "061746d66fcc276e9941f3bca22fd297bba7f2843c8cca631fd168268a033a19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/ios/README.md",
+      "locale": "zh-Hans",
+      "path": "examples/ios/README.zh-Hans.md",
+      "sourceSHA256": "061746d66fcc276e9941f3bca22fd297bba7f2843c8cca631fd168268a033a19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/ios/README.md",
+      "locale": "zh-Hant",
+      "path": "examples/ios/README.zh-Hant.md",
+      "sourceSHA256": "061746d66fcc276e9941f3bca22fd297bba7f2843c8cca631fd168268a033a19",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/android/README.md",
+      "locale": "ja",
+      "path": "examples/android/README.ja.md",
+      "sourceSHA256": "22abadb8dfc2264ccceec2dafff150661a27a4877c55dcded358bf24a3b126ae",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "examples/android/README.md",
+      "locale": "fr",
+      "path": "examples/android/README.fr.md",
+      "sourceSHA256": "22abadb8dfc2264ccceec2dafff150661a27a4877c55dcded358bf24a3b126ae",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "examples/android/README.md",
+      "locale": "es",
+      "path": "examples/android/README.es.md",
+      "sourceSHA256": "22abadb8dfc2264ccceec2dafff150661a27a4877c55dcded358bf24a3b126ae",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "examples/android/README.md",
+      "locale": "ar",
+      "path": "examples/android/README.ar.md",
+      "sourceSHA256": "22abadb8dfc2264ccceec2dafff150661a27a4877c55dcded358bf24a3b126ae",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "examples/android/README.md",
+      "locale": "zh-Hans",
+      "path": "examples/android/README.zh-Hans.md",
+      "sourceSHA256": "22abadb8dfc2264ccceec2dafff150661a27a4877c55dcded358bf24a3b126ae",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "examples/android/README.md",
+      "locale": "zh-Hant",
+      "path": "examples/android/README.zh-Hant.md",
+      "sourceSHA256": "22abadb8dfc2264ccceec2dafff150661a27a4877c55dcded358bf24a3b126ae",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "examples/web/README.md",
+      "locale": "ja",
+      "path": "examples/web/README.ja.md",
+      "sourceSHA256": "6a012223a7eedfe6e34f06608f3cbb0a2fac87341b02fa7ef7ba593dbd8a333b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/web/README.md",
+      "locale": "fr",
+      "path": "examples/web/README.fr.md",
+      "sourceSHA256": "6a012223a7eedfe6e34f06608f3cbb0a2fac87341b02fa7ef7ba593dbd8a333b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/web/README.md",
+      "locale": "es",
+      "path": "examples/web/README.es.md",
+      "sourceSHA256": "6a012223a7eedfe6e34f06608f3cbb0a2fac87341b02fa7ef7ba593dbd8a333b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/web/README.md",
+      "locale": "ar",
+      "path": "examples/web/README.ar.md",
+      "sourceSHA256": "6a012223a7eedfe6e34f06608f3cbb0a2fac87341b02fa7ef7ba593dbd8a333b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/web/README.md",
+      "locale": "zh-Hans",
+      "path": "examples/web/README.zh-Hans.md",
+      "sourceSHA256": "6a012223a7eedfe6e34f06608f3cbb0a2fac87341b02fa7ef7ba593dbd8a333b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/web/README.md",
+      "locale": "zh-Hant",
+      "path": "examples/web/README.zh-Hant.md",
+      "sourceSHA256": "6a012223a7eedfe6e34f06608f3cbb0a2fac87341b02fa7ef7ba593dbd8a333b",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "examples/VALIDATION.md",
+      "locale": "ja",
+      "path": "examples/VALIDATION.ja.md",
+      "sourceSHA256": "8fd7378b64e2ed82aa25bc63c498b599597cf3ef35a2c484911d5271e4979b16",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/VALIDATION.md",
+      "locale": "fr",
+      "path": "examples/VALIDATION.fr.md",
+      "sourceSHA256": "8fd7378b64e2ed82aa25bc63c498b599597cf3ef35a2c484911d5271e4979b16",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/VALIDATION.md",
+      "locale": "es",
+      "path": "examples/VALIDATION.es.md",
+      "sourceSHA256": "8fd7378b64e2ed82aa25bc63c498b599597cf3ef35a2c484911d5271e4979b16",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/VALIDATION.md",
+      "locale": "ar",
+      "path": "examples/VALIDATION.ar.md",
+      "sourceSHA256": "8fd7378b64e2ed82aa25bc63c498b599597cf3ef35a2c484911d5271e4979b16",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/VALIDATION.md",
+      "locale": "zh-Hans",
+      "path": "examples/VALIDATION.zh-Hans.md",
+      "sourceSHA256": "8fd7378b64e2ed82aa25bc63c498b599597cf3ef35a2c484911d5271e4979b16",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "examples/VALIDATION.md",
+      "locale": "zh-Hant",
+      "path": "examples/VALIDATION.zh-Hant.md",
+      "sourceSHA256": "8fd7378b64e2ed82aa25bc63c498b599597cf3ef35a2c484911d5271e4979b16",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/GETTING-STARTED.md",
+      "locale": "ja",
+      "path": "docs/GETTING-STARTED.ja.md",
+      "sourceSHA256": "ab6b1e4353700fca60d67cf125d3932804b254ed92229276d949e04d3044fac8",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/GETTING-STARTED.md",
+      "locale": "fr",
+      "path": "docs/GETTING-STARTED.fr.md",
+      "sourceSHA256": "ab6b1e4353700fca60d67cf125d3932804b254ed92229276d949e04d3044fac8",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/GETTING-STARTED.md",
+      "locale": "es",
+      "path": "docs/GETTING-STARTED.es.md",
+      "sourceSHA256": "ab6b1e4353700fca60d67cf125d3932804b254ed92229276d949e04d3044fac8",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/GETTING-STARTED.md",
+      "locale": "ar",
+      "path": "docs/GETTING-STARTED.ar.md",
+      "sourceSHA256": "ab6b1e4353700fca60d67cf125d3932804b254ed92229276d949e04d3044fac8",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/GETTING-STARTED.md",
+      "locale": "zh-Hans",
+      "path": "docs/GETTING-STARTED.zh-Hans.md",
+      "sourceSHA256": "ab6b1e4353700fca60d67cf125d3932804b254ed92229276d949e04d3044fac8",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/GETTING-STARTED.md",
+      "locale": "zh-Hant",
+      "path": "docs/GETTING-STARTED.zh-Hant.md",
+      "sourceSHA256": "ab6b1e4353700fca60d67cf125d3932804b254ed92229276d949e04d3044fac8",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 1
+    },
+    {
+      "source": "docs/TROUBLESHOOTING.md",
+      "locale": "ja",
+      "path": "docs/TROUBLESHOOTING.ja.md",
+      "sourceSHA256": "bcc1a6d4bbe64ce4d1cbd792563ccdd6859ae8aa667318bb587e990115a54a25",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/TROUBLESHOOTING.md",
+      "locale": "fr",
+      "path": "docs/TROUBLESHOOTING.fr.md",
+      "sourceSHA256": "bcc1a6d4bbe64ce4d1cbd792563ccdd6859ae8aa667318bb587e990115a54a25",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/TROUBLESHOOTING.md",
+      "locale": "es",
+      "path": "docs/TROUBLESHOOTING.es.md",
+      "sourceSHA256": "bcc1a6d4bbe64ce4d1cbd792563ccdd6859ae8aa667318bb587e990115a54a25",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/TROUBLESHOOTING.md",
+      "locale": "ar",
+      "path": "docs/TROUBLESHOOTING.ar.md",
+      "sourceSHA256": "bcc1a6d4bbe64ce4d1cbd792563ccdd6859ae8aa667318bb587e990115a54a25",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/TROUBLESHOOTING.md",
+      "locale": "zh-Hans",
+      "path": "docs/TROUBLESHOOTING.zh-Hans.md",
+      "sourceSHA256": "bcc1a6d4bbe64ce4d1cbd792563ccdd6859ae8aa667318bb587e990115a54a25",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/TROUBLESHOOTING.md",
+      "locale": "zh-Hant",
+      "path": "docs/TROUBLESHOOTING.zh-Hant.md",
+      "sourceSHA256": "bcc1a6d4bbe64ce4d1cbd792563ccdd6859ae8aa667318bb587e990115a54a25",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 0
+    },
+    {
+      "source": "docs/DOCUMENTATION.md",
+      "locale": "ja",
+      "path": "docs/DOCUMENTATION.ja.md",
+      "sourceSHA256": "e3ac52f0d5fe69b0e68e199f6aea4e3bca4f893f660a1c0ee62d0e1bc51d87e7",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DOCUMENTATION.md",
+      "locale": "fr",
+      "path": "docs/DOCUMENTATION.fr.md",
+      "sourceSHA256": "e3ac52f0d5fe69b0e68e199f6aea4e3bca4f893f660a1c0ee62d0e1bc51d87e7",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DOCUMENTATION.md",
+      "locale": "es",
+      "path": "docs/DOCUMENTATION.es.md",
+      "sourceSHA256": "e3ac52f0d5fe69b0e68e199f6aea4e3bca4f893f660a1c0ee62d0e1bc51d87e7",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DOCUMENTATION.md",
+      "locale": "ar",
+      "path": "docs/DOCUMENTATION.ar.md",
+      "sourceSHA256": "e3ac52f0d5fe69b0e68e199f6aea4e3bca4f893f660a1c0ee62d0e1bc51d87e7",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DOCUMENTATION.md",
+      "locale": "zh-Hans",
+      "path": "docs/DOCUMENTATION.zh-Hans.md",
+      "sourceSHA256": "e3ac52f0d5fe69b0e68e199f6aea4e3bca4f893f660a1c0ee62d0e1bc51d87e7",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    },
+    {
+      "source": "docs/DOCUMENTATION.md",
+      "locale": "zh-Hant",
+      "path": "docs/DOCUMENTATION.zh-Hant.md",
+      "sourceSHA256": "e3ac52f0d5fe69b0e68e199f6aea4e3bca4f893f660a1c0ee62d0e1bc51d87e7",
+      "edition": "localized-concise-guide-with-verbatim-recipes",
+      "codeBlocks": 2
+    }
+  ],
+  "legalAndUpstreamOriginalsUnmodified": true,
+  "independentNativeLanguageReviewPerformed": false
+}

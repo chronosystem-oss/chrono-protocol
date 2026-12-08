@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#
+# chrono-protocol
+# pre-commit
+#
+# Created by Kimiharu Miyakoshi on 2026/11/03.
+# Copyright © 2003-2026 Chronosystem Co., Ltd.
+# SPDX-License-Identifier: MIT
+#
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+python3 scripts/check_source_signatures.py --staged --product chrono-protocol --license MIT

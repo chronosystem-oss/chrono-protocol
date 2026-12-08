@@ -1,0 +1,29 @@
+name: Prepare reviewed public source
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version matching release/targets.json
+        required: true
+        default: 1.0.0-rc.1
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare source subset and unresolved release plan
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: python3 scripts/prepare_release.py --version "$RELEASE_VERSION"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, checked 2026-10-29
+        with:
+          name: reviewed-public-source
+          path: |
+            .cache/release-preparation/*/chrono-protocol-source-*.tar.gz
+            .cache/release-preparation/*/release-plan.json
+          if-no-files-found: error
+          retention-days: 7

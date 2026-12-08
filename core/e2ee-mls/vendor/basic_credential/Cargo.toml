@@ -1,0 +1,42 @@
+[package]
+name = "openmls_basic_credential"
+version = "0.6.0"
+authors = ["OpenMLS Authors"]
+edition = "2021"
+rust-version = "1.91.0"
+description = "A Basic Credential implementation for OpenMLS"
+license = "MIT"
+documentation = "https://docs.rs/openmls_basic_credential"
+repository = "https://github.com/openmls/openmls/tree/main/basic_credential"
+readme = "README.md"
+
+[dependencies]
+openmls_traits = { version = "=0.6.0" }
+tls_codec = { version = "0.5", features = ["derive", "serde", "mls"] }
+serde = { version = "^1.0" }
+
+# Rust Crypto
+ed25519-dalek = { version = "3.0", features = ["rand_core", "zeroize"] }
+p256 = { version = "0.14" }
+p384 = { version = "0.14" }
+ml-dsa = { version = "0.1.0", optional = true }
+rand_core = { version = "0.10" }
+getrandom = { version = "0.4", features = ["sys_rng"] }
+zeroize = "1.8.2"
+subtle = "2.6.1"
+
+[features]
+native-aws-ed25519 = ["dep:aws-lc-rs", "dep:aws-lc-sys"]
+clonable = [] # Make the keys clonable
+test-utils = [] # Only use for tests!
+draft-ietf-mls-pq-ciphersuites = [
+    "openmls_traits/draft-ietf-mls-pq-ciphersuites",
+    "dep:ml-dsa",
+]
+
+[dev-dependencies]
+serde_json = "1.0.149"
+
+[target.'cfg(all(target_arch = "aarch64", any(target_os = "macos", target_os = "ios", target_os = "android")))'.dependencies]
+aws-lc-rs = { version = "=1.18.2", optional = true, default-features = false, features = ["alloc", "aws-lc-sys"] }
+aws-lc-sys = { version = "=0.46.0", optional = true, default-features = false }

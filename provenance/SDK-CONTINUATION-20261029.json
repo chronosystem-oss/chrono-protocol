@@ -1,0 +1,269 @@
+{
+  "date": "2026-10-29",
+  "status": "local-scope-accepted-publication-preparation-pending-external-setup",
+  "rust": "1.99.1",
+  "published": false,
+  "physicalDeviceUsed": false,
+  "apple": {
+    "newNativeTargets": [
+      "arm64 iOS17 build floor",
+      "arm64 iOS17 simulator build floor"
+    ],
+    "spmConsumerTestsPassed": 4,
+    "cases": [
+      "bound bootstrap",
+      "pinned bidirectional message and tamper rejection",
+      "invalid request rejection",
+      "archive KDF determinism"
+    ],
+    "codeSignature": "ad-hoc-test-only",
+    "frameworks": [
+      {
+        "module": "ChronoMLS",
+        "slices": [
+          {
+            "BinaryPath": "libsafetap_mls_ffi.a",
+            "HeadersPath": "Headers",
+            "LibraryIdentifier": "ios-arm64",
+            "LibraryPath": "libsafetap_mls_ffi.a",
+            "SupportedArchitectures": [
+              "arm64"
+            ],
+            "SupportedPlatform": "ios"
+          },
+          {
+            "BinaryPath": "libsafetap_mls_ffi.a",
+            "HeadersPath": "Headers",
+            "LibraryIdentifier": "ios-arm64-simulator",
+            "LibraryPath": "libsafetap_mls_ffi.a",
+            "SupportedArchitectures": [
+              "arm64"
+            ],
+            "SupportedPlatform": "ios",
+            "SupportedPlatformVariant": "simulator"
+          }
+        ],
+        "deviceLibrarySHA256": "e18308a125ff92fa9ff73e2db6f3520470e4a9bc2882f62274e4418579a60504",
+        "simulatorLibrarySHA256": "0cc327c8bf172aa29f573faa8ae0ddc5aeb3f4d7a565473736bcf142fa114b85",
+        "headerSHA256": "c95cf88ecaad04b132bcdbcdf6f82dc362d50bcea0659e4e3b08aaaea770ea4d"
+      },
+      {
+        "module": "ChronoMedia",
+        "slices": [
+          {
+            "BinaryPath": "libsafetap_e2ee_media.a",
+            "HeadersPath": "Headers",
+            "LibraryIdentifier": "ios-arm64",
+            "LibraryPath": "libsafetap_e2ee_media.a",
+            "SupportedArchitectures": [
+              "arm64"
+            ],
+            "SupportedPlatform": "ios"
+          },
+          {
+            "BinaryPath": "libsafetap_e2ee_media.a",
+            "HeadersPath": "Headers",
+            "LibraryIdentifier": "ios-arm64-simulator",
+            "LibraryPath": "libsafetap_e2ee_media.a",
+            "SupportedArchitectures": [
+              "arm64"
+            ],
+            "SupportedPlatform": "ios",
+            "SupportedPlatformVariant": "simulator"
+          }
+        ],
+        "deviceLibrarySHA256": "d079a9d1c4afb605e33dd66aec375b1b7cfce099ce7477a27f6bc1329c8e42a6",
+        "simulatorLibrarySHA256": "e5c5008230aa060a4c49b8dda9b2e19d850167139a00307b0cc197a34945b5dc",
+        "headerSHA256": "08c0003d1eab3b92cb01ad804f0aaf48f2b94283102e5a5c9b1fe418d2c0e942"
+      }
+    ],
+    "minimumIOS17RuntimeReverified": false
+  },
+  "android": {
+    "newRustNativeLibraries": true,
+    "consumer": "fresh dummy APK built from exact Maven AAR",
+    "runtime": "dedicated arm64 Android emulator API36",
+    "installedAPKHashVerified": true,
+    "dummyAppRemoved": true,
+    "appChecks": {
+      "passed": true,
+      "appPrivateStorage": true,
+      "physicalDeviceUsed": false,
+      "phase": "complete",
+      "failureKind": "none",
+      "rawNamespaceIOStatus": 4020
+    },
+    "minimumAPI26RuntimeReverified": false,
+    "otherABIsVerified": false
+  },
+  "interoperability": {
+    "virtualPlatformPhases": 12,
+    "mlsDirections": 2,
+    "mediaAndArchiveDirections": 2,
+    "privateSnapshotsTransferred": false,
+    "receiptSHA256": "27924d817b0885c35a1fe78f24cf988ae6e4c159680ed61bbc587712aabd9149"
+  },
+  "web": {
+    "nodeTestsPassed": 6,
+    "typeConsumerCompilePassed": true,
+    "browser": {
+      "browser": "Chromium",
+      "workerProtocolSuites": 2,
+      "vault": {
+        "vaultPassed": true,
+        "nonExtractableKey": true,
+        "reopen": true,
+        "ownerIsolation": true,
+        "casSingleWinner": true,
+        "revocation": true,
+        "tamperRejected": true,
+        "cancelledCommitUnchanged": true,
+        "storageAbortRolledBack": true,
+        "externalKeyNotPersisted": true,
+        "ackedOutboxRemoved": true,
+        "wrongExternalKeyRejected": true,
+        "invalidKeyParametersRejected": true,
+        "deleteListSnapshotted": true
+      },
+      "mediaPassed": true,
+      "offlineMode": true,
+      "mainThreadRejected": true,
+      "passed": true
+    },
+    "nativeMLS": {
+      "nativeRecipientToWasmSender": true,
+      "wasmMessageToNative": true,
+      "nativeReplyToWasm": true,
+      "passed": true
+    },
+    "nativeMedia": {
+      "nativeToWebMedia": true,
+      "webToNativeMedia": true,
+      "wireFormat": "STMEDIA1",
+      "passed": true
+    },
+    "installedNpmConsumer": {
+      "offlineNpmInstall": true,
+      "installedMLS": true,
+      "installedMedia": true,
+      "passed": true
+    },
+    "npmTarballSHA256": "d459f709e86070d05f98e92e2eb27b992e5d63ae62b8adf7672421b52a16695a",
+    "bundledCrypto": {
+      "libsodium-wrappers-sumo": {
+        "version": "0.8.4",
+        "licenseSHA256": "ce7b8ba14db085aadb72359226ccf7273225db31dad653242a7726a10dabbbd4"
+      },
+      "libsodium-sumo": {
+        "version": "0.8.4",
+        "licenseSHA256": "ce7b8ba14db085aadb72359226ccf7273225db31dad653242a7726a10dabbbd4"
+      }
+    },
+    "npmAuditVulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "limits": [
+      "10MiB STMEDIA1 attachments",
+      "32MiB per storage record;64MiB/256 records per commit",
+      "1,000,000 committed encrypted rows per key before host migration",
+      "Safari/Firefox not tested",
+      "Web archive/backup API not implemented",
+      "owner admission, unlock/recovery and independent full-DB rollback anchor belong to host",
+      "default IndexedDB CryptoKey is not hardware/profile-theft isolation"
+    ]
+  },
+  "targetedPythonTests": {
+    "androidBindingGuards": 13,
+    "consumerArchiveGuards": 3,
+    "releasePreparationGuards": 3,
+    "publicExportGuards": 8,
+    "signatureGuards": 6
+  },
+  "signatures": {
+    "platforms": {
+      "apple": {
+        "signedAndVerified": true,
+        "addedFileRejected": true,
+        "files": 487,
+        "manifestSHA256": "6e05c17f61bb53db5326c7b8b78ce9f74158fbd933995ef6cc449f1ffee18ee0"
+      },
+      "android": {
+        "signedAndVerified": true,
+        "addedFileRejected": true,
+        "files": 15,
+        "manifestSHA256": "00e1d636605c6b876250a9525b9b619d1259fe1e7c4c24ce80f0495ccc4e2752"
+      },
+      "web": {
+        "signedAndVerified": true,
+        "addedFileRejected": true,
+        "files": 1,
+        "manifestSHA256": "bade20d13c2a25bb149e6ce1acff1c057a930847b125f36e7527257cd42a573b"
+      }
+    },
+    "signatureType": "disposable-test-only",
+    "releaseKeyUsed": false,
+    "published": false
+  },
+  "releasePreparation": {
+    "namesApproved": {
+      "github": "chronosystem-oss/chrono-e2ee",
+      "npm": "@chronosystem-oss/chrono-e2ee"
+    },
+    "sourceAndArtifactReviewCreated": true,
+    "remoteSPMManifestParsed": true,
+    "spmArchiveChecksumsMatchSwiftPM": true,
+    "checksums": {
+      "ChronoMLS.xcframework.zip": "ec45cd49f8b33981eaddcd1670632dd5f0a252141af61f81958c42492fa01f23",
+      "ChronoMedia.xcframework.zip": "62bdd7932ebf5c83c637a08dfec73404ec9724790165114ba193185f74807126"
+    },
+    "rootSPMManifestRequiresReviewAndCommit": true,
+    "urlsUploadedOrResolved": false,
+    "hostedWorkflowRun": false,
+    "ownershipVerified": false,
+    "productionSigningKeysConfigured": false,
+    "readyForPublicRelease": false,
+    "missingPrerequisites": [
+      "GitHub owner/repository ownership",
+      "npm scope ownership and trusted publishing",
+      "Maven Central namespace",
+      "verified private vulnerability reporting",
+      "maintainer response policy",
+      "Apple release identity",
+      "Maven PGP identity",
+      "pinned independent artifact verification key",
+      "exact distribution-license applicability review",
+      "owner publication decision"
+    ]
+  },
+  "originalFindingsAndFixes": [
+    "iOS final link selected host CLT SDK: select target SDK/linker with array-valued flags",
+    "cross-crate mobile_interop output collision: distinct probe wrappers preserve original CLIs",
+    "strict native no-follow IO rejected temp alias: canonicalize only newly owned harness temp directory",
+    "revocation fixture ordering: allow pre-revoke commit but reject stale post-revoke operations and surviving rows",
+    "Buffer.slice aliases caller input: clone into owned Uint8Array and verify caller data survives success/cancel",
+    "wrong external unlock key: verify an authenticated key-check record before returning a vault handle",
+    "mutable outbox deletion list: snapshot before asynchronous work"
+  ],
+  "rawPrivateLogsIncluded": false,
+  "logSHA256": {
+    "chrono-next-spm-final-tests.log": "f5d306dd0873931ae7035cd516100a094d8fe50b2b667fd827367c0fd39a4da6",
+    "chrono-next-android-emulator-tests.log": "694483c30146d2c267698940aa9e35786536529a7848c1b771938994beae2d5b",
+    "chrono-next-interplatform-final.log": "43be99970eb7a7c14b43d588d6241fcaa3c6f7e4da1e2e4399a762906997ab56",
+    "chrono-next-web-final.log": "e8b3fac184016609f36b5ac79d938a576e69a0e6fb3bbe814ca3a12b7a134e79",
+    "chrono-next-web-types-final.log": "1fa41f9c525f45521616bcbb03e22e1853fe749f560023c8a49c1b5bb321b747",
+    "chrono-next-browser-proof-final.log": "34e8653050cc05aee3802521076ec7d829f9c7657b1f171668cbb9b475e679bf",
+    "chrono-next-mls-web-final.log": "3f4f3966fc54930d69f7b1471316f6089b9380a30b2b5d24354d19e612a02caf",
+    "chrono-next-media-web-final.log": "32a99ac86e234d9c4028ae4c8f0813c2a29a1bcccb2f367325b6d0e66ae89463",
+    "chrono-next-npm-consumer-tests.log": "dcf9bbdf6f40b360799ec4684c19024fbbabac0599073e694b4ecfa62b068766",
+    "chrono-next-android-guards.log": "43111b7e01cf7f986fc4367053efca76426b4384ca84b8c8b117ce0087d865d3",
+    "chrono-next-aar-archive-guards-final.log": "ff55f548e59ab6551dd0bf0651b3e2a84a6b7ccde21559599190ba11733e83a3",
+    "chrono-next-release-guards-final.log": "2ecf9ff3287dfdf4f71c3c0ec56771f3c1af57addc65d534fe3a1e9c29fb3bd2",
+    "chrono-next-export-guards-final.log": "875f686d42e0787a3d418081919ec8687b69e8accfe04ad1a87d6a5ef2990e74",
+    "chrono-next-signature-guards-final.log": "05f71bb7db0fb964a617346a52214dde15f1e0c503919e622ba07b02b7cb3670"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-29",
+  "baseCommit": "30979c6",
+  "result": "passed-final-scoped-local-review",
+  "reviewLanes": [
+    "native core read-only",
+    "platform SDK and sample",
+    "documentation and distribution"
+  ],
+  "fixes": [
+    {
+      "boundary": "signing and verification",
+      "fix": "authenticate constructed/read manifest bytes in private snapshots; detect root changes",
+      "tests": "real minisign and disposable key race regressions"
+    },
+    {
+      "boundary": "signed Apple caller",
+      "fix": "post-verification receipt and member hashes pinned to signed inventory",
+      "tests": 4
+    },
+    {
+      "boundary": "package source copying",
+      "fix": "Apple/Web use exact public membership instead of unfiltered source trees",
+      "tests": "public subtree regressions"
+    },
+    {
+      "boundary": "review bundle inputs",
+      "fix": "inventoried regular bytes only; changed/private/symlink inputs refused",
+      "tests": "release preparation regressions"
+    },
+    {
+      "boundary": "browser readonly storage",
+      "fix": "request and transaction rejection observed together; no uncaught promise",
+      "tests": "head/record aborts leave committed state unchanged"
+    },
+    {
+      "boundary": "Web sample lifecycle",
+      "fix": "cancel/reset worker and timer on pagehide/failure; fence late callbacks",
+      "tests": "two real conversations and seven event-harness cases"
+    },
+    {
+      "boundary": "Android examples",
+      "fix": "immutable hash-verified AAR; dedicated AVD identity; UUID-owned dump/cleanup; explicit success condition",
+      "tests": 8
+    },
+    {
+      "boundary": "source hygiene scanner",
+      "fix": "reject absent paths, escapes and symlinks before reading",
+      "tests": 4
+    },
+    {
+      "boundary": "packaged documentation",
+      "fix": "all seven README editions included; cross-guide refs relocated to future versioned source URLs",
+      "tests": 9
+    },
+    {
+      "boundary": "simplified-Chinese example text",
+      "fix": "correct transposed characters in tamper-rejection description",
+      "tests": "locale generation and link checks"
+    }
+  ],
+  "verification": {
+    "affectedPythonTests": 65,
+    "failed": 0,
+    "skipped": 0,
+    "installedNpmNodeTests": 6,
+    "installedNpmBrowser": {
+      "browser": "Chromium",
+      "networkDisabledAfterWarmup": true,
+      "readonlyHeadAbortHandled": true,
+      "readonlyRecordAbortHandled": true,
+      "committedStateUnchanged": true
+    },
+    "webSample": {
+      "realConversations": 2,
+      "lifecycleEventCases": 7,
+      "fullBrowserNavigationCacheCertification": false
+    },
+    "applePackageReadmeLocales": 7,
+    "npmPackageReadmeLocales": 7,
+    "realPayloadDisposableSignatures": {
+      "apple": {
+        "signedAndVerified": true,
+        "addedFileRejected": true,
+        "files": 493,
+        "manifestSHA256": "29c4cd106c1e4a4256dd148a779a493ce7dc9bc4f3826138742133d3c6764d7f"
+      },
+      "android": {
+        "signedAndVerified": true,
+        "addedFileRejected": true,
+        "files": 15,
+        "manifestSHA256": "00e1d636605c6b876250a9525b9b619d1259fe1e7c4c24ce80f0495ccc4e2752"
+      },
+      "web": {
+        "signedAndVerified": true,
+        "addedFileRejected": true,
+        "files": 1,
+        "manifestSHA256": "b7a29bbc56c33730c736f0481e39175548abdd2495b7c903b65ac2f814dfe697"
+      }
+    },
+    "reviewBundle": {
+      "prepared": true,
+      "spmChecksums": {
+        "ChronoMLS.xcframework.zip": "af7aeb525f00618047288b443ac19a9bfc673fb1693e7856439a079b676b3f64",
+        "ChronoMedia.xcframework.zip": "4b8f7550b24ac5863848d9b27a4d3bdbd25d3e3dc82e9948dfde57d2a1e0b2cf"
+      },
+      "published": false,
+      "readyForPublicRelease": false,
+      "remainingExternalPrerequisites": 10
+    }
+  },
+  "artifacts": {
+    "npmSHA256": "3fe4eaca88f05bd8ef1eb69108b71b4c776b157ece32181c1e36c0f659fecb15",
+    "newWebWasmSHA256": "dc8ae056db731e1b92e318f5c6bb850ed0ae1a9a9ddf92b6a6bffb69e241003f",
+    "appleSigning": "ad-hoc-test",
+    "officialReleaseKeysUsed": false,
+    "crossGuideURLs": "future matching source tag; not uploaded or remotely verified"
+  },
+  "evidenceLogSHA256": {
+    "affectedPythonTests": "1b8181ad13239459979de483c24a2a234eb12cd77cb56063f3d08a393df6c033",
+    "signatureVerifyFailureBefore": "bb96991ee9e8de4ddf69bdb958dbb48a07e14dedf03e49c09a9e4168c435b471",
+    "signatureSignFailureBefore": "e0a252ebabac2d49d0339eb7eb02115e49e73c57c43e2f3867a6329a1154b946",
+    "signatureAfter": "953e67782379e8b3f32cc803050789bb7e8b2011988b9ce11d4552b302b4fb49",
+    "vaultBrowserAfter": "c4e739ed986055778c6147cc7d892c50a0aa4d45ff0cfb767d3bcde26539d566",
+    "exampleBrowserAfter": "c548144b144da047d2c8c22550b42d48f98c589a753cce5d71884bb462d14d6d",
+    "installedNpmConsumer": "8fd5723992931c8353574fd61c057479c2f70cdf56d5ba8440d856e109be41eb"
+  },
+  "nativeCryptographicSourcesChanged": false,
+  "newPhysicalOrMinimumOSTests": false,
+  "performanceBenchmarksRerun": false,
+  "independentExternalAuditPerformed": false,
+  "pushed": false,
+  "published": false
+}

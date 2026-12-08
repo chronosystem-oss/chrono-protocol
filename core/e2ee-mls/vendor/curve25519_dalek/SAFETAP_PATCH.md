@@ -1,0 +1,9 @@
+# SafeTap SDK23 candidate patch
+
+Pinned upstream curve25519-dalek5.0.0; original licenses/README/build files retained. SDK22's dedicated NAF5 public-point type and original public genericMSM API remain available. SDK23 adds typed ProjectiveEdwardsPrecomputation5 and fixed FourWayProjective5Precomputation using existing Projective NAF5 lookup/from and existing mature Add/Sub operators only.
+
+The generic Straus arithmetic loop is shared once between existing Affine8 and new Projective5 storage. Only leading-zero identity rounds are skipped by scanning actual full NAF digits (including 65-bit carry). Dynamic Add/Sub explicitly names the original ProjectiveNielsPoint operators to resolve generic Rust inference. No field/curve/scalar arithmetic is reimplemented. Width and lookup type are privately bound; arbitrary user-selected windows are not accepted.
+
+Four-way integer coefficients use existing Scalar::from(u64); shifted public points use existing mul_by_pow_2. This preserves mixed-order integer action without reducing shifts moduloL. All original strict checks remain in Dalek. Prepared values contain public data only and are immutable Send+Sync. Retained heap bytes use actual Vec capacity * actual table type size.
+
+Only alloc+aarch64 serial is enabled for the candidate integration; other backends use original strict verification. Version remains 5.0.0. Full tests/source/license/limited patch evidence, kept in the maintainers' private verification records (not published), distinguishes candidate from upstream. Adoption requires root full regression/platform/performance, not a warm-only microbenchmark.

@@ -1,0 +1,22 @@
+name: Documentation coverage and public boundaries
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  documentation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check locales, reviewed sources, recipes, links and public export
+        run: |
+          python3 scripts/localize_docs.py --check
+          python3 scripts/check_docs.py
+          python3 scripts/check_source_hygiene.py
+          python3 scripts/check_source_signatures.py --all --product chrono-protocol --license MIT
+          python3 -m unittest discover -s scripts/tests -p 'test_documentation.py' -v
+          python3 -m unittest discover -s scripts/tests -p 'test_public_source_export.py' -v
+          python3 scripts/verify_extraction.py
+          python3 scripts/export_public_source.py

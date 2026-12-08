@@ -1,0 +1,16 @@
+syntax = "proto3";
+package safetap.private_history.v1;
+// Created by Kimiharu Miyakoshi on 2026/10/25.
+// Copyright © 2003-2026 Chronosystem Co., Ltd.
+// SPDX-License-Identifier: MIT
+message HistoryConversation {
+  uint32 version = 1;
+  string thread_id = 2;
+  optional string peer_user_id = 3;
+  optional string connection_id = 4;
+  string display_name = 5;
+  optional string avatar_asset_reference = 6;
+  uint32 relationship = 7;
+  uint32 archived_status = 8;
+  optional sint64 created_at_utc_micros = 9;
+}

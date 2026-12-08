@@ -1,0 +1,14 @@
+[package]
+name = "chrono-protocol-codec"
+version = "1.0.0-rc.1"
+edition = "2021"
+rust-version = "1.91.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+prost = "=0.14.4"
+serde = { version = "1", features = ["derive"] }
+zeroize = "=1.9.1"
+
+[workspace]

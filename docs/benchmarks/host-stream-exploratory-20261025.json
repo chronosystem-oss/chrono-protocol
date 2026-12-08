@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-25",
+  "scope": "Historical host Release benchmark of original STMEDIA/libsodium1.0.22 path, before standalone candidate extraction",
+  "repetitionsPerCondition": 1,
+  "compressionInMeasuredMediaPath": false,
+  "wallIncludesProcessStartup": true,
+  "filesystemCachesStatisticallyControlled": false,
+  "concurrentHostActivityControlled": false,
+  "exactStandaloneCandidatePerformanceClaim": false,
+  "compiler": "Rust 1.98.1 Release; measured before the standalone SDK extraction, not with the SDK's pinned toolchain",
+  "measurements": [
+    {
+      "inputBytes": 33064960,
+      "sealWallSeconds": 0.20293870801106095,
+      "openWallSeconds": 0.1973053750116378,
+      "sealPeakRSSBytes": 4456448,
+      "ciphertextBytes": 33065676,
+      "exactRestore": true,
+      "tamperRejectedWithoutPartialOutput": true
+    },
+    {
+      "inputBytes": 100177920,
+      "sealWallSeconds": 0.589565250033047,
+      "openWallSeconds": 0.5581638329895213,
+      "sealPeakRSSBytes": 4456448,
+      "ciphertextBytes": 100179980,
+      "exactRestore": true,
+      "tamperRejectedWithoutPartialOutput": true
+    }
+  ],
+  "originReceiptSHA256": {
+    "backup-results-100k.json": "eb88c2bf3592409fec16f97a894c4781c12ffa38204a5a55b4ef5186ef881c25",
+    "backup-results-100k-64mib.json": "0cfacd39799d84074295aa4fabac0cf2240ceeb615d1259091ffdb9a095dbdef"
+  },
+  "notIncluded": "Research harness source, competitor metrics, binaries, private data and credentials are not copied."
+}
