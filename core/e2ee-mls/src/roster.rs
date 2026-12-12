@@ -75,7 +75,11 @@ fn sorted(mut members: Vec<RosterMember>) -> Vec<RosterMember> {
 }
 
 /// Validates a roster that excludes the local member.
-pub(crate) fn validate_members(own_identity: &[u8], members: &[RosterMember], allow_empty: bool) -> Result<()> {
+pub(crate) fn validate_members(
+    own_identity: &[u8],
+    members: &[RosterMember],
+    allow_empty: bool,
+) -> Result<()> {
     let own = CredentialBinding::decode(own_identity)?;
     if (!allow_empty && members.is_empty()) || members.len() + 1 > MAX_ROSTER_MEMBERS {
         return Err(Error::InvalidInput);
@@ -140,7 +144,10 @@ fn actual_members(group: &MlsGroup, base: &Snapshot) -> Result<Vec<RosterMember>
             }
             own += 1;
         } else {
-            others.push(RosterMember { identity, signature_public: member.signature_key });
+            others.push(RosterMember {
+                identity,
+                signature_public: member.signature_key,
+            });
         }
     }
     if own != 1 || others.len() + 1 > MAX_ROSTER_MEMBERS {
@@ -161,7 +168,11 @@ fn context(base: &Snapshot) -> Result<Context> {
     let mut next = base.clone();
     next.group_hint = group_hint::empty();
     next.signer_hint = signer_hint::empty();
-    Ok(Context { provider, signer, next })
+    Ok(Context {
+        provider,
+        signer,
+        next,
+    })
 }
 
 fn load(provider: &ProfileProvider, group_id: &[u8]) -> Result<MlsGroup> {
@@ -193,7 +204,9 @@ fn credential(base: &Snapshot) -> CredentialWithKey {
 }
 
 fn serialize(message: MlsMessageOut) -> Result<Vec<u8>> {
-    let bytes = message.tls_serialize_detached().map_err(|_| Error::InvalidInput)?;
+    let bytes = message
+        .tls_serialize_detached()
+        .map_err(|_| Error::InvalidInput)?;
     if bytes.len() > MAX_WIRE {
         return Err(Error::InvalidInput);
     }
@@ -235,10 +248,18 @@ fn finish(
     })
 }
 
-fn verified_packages(base: &Snapshot, invites: &[RosterInvite], provider: &ProfileProvider) -> Result<Vec<KeyPackage>> {
+fn verified_packages(
+    base: &Snapshot,
+    invites: &[RosterInvite],
+    provider: &ProfileProvider,
+) -> Result<Vec<KeyPackage>> {
     let mut packages = Vec::with_capacity(invites.len());
     for invite in invites {
-        verify_key_package(&invite.key_package, &invite.member.identity, &invite.member.signature_public)?;
+        verify_key_package(
+            &invite.key_package,
+            &invite.member.identity,
+            &invite.member.signature_public,
+        )?;
         let package = KeyPackageIn::tls_deserialize_exact(&invite.key_package)
             .map_err(|_| Error::InvalidInput)?
             .validate(provider.crypto(), ProtocolVersion::Mls10)
@@ -253,7 +274,11 @@ fn verified_packages(base: &Snapshot, invites: &[RosterInvite], provider: &Profi
 
 /// Creates a group with the invited members. The Commit stays pending until
 /// the delivery service accepts it (`roster_merge`) or rejects it (`roster_clear`).
-pub fn roster_open(base: &Snapshot, group_id: &[u8], invites: &[RosterInvite]) -> Result<RosterPrepared> {
+pub fn roster_open(
+    base: &Snapshot,
+    group_id: &[u8],
+    invites: &[RosterInvite],
+) -> Result<RosterPrepared> {
     base.group_id_free(group_id)?;
     let members: Vec<RosterMember> = invites.iter().map(|invite| invite.member.clone()).collect();
     validate_members(&base.identity, &members, false)?;
@@ -291,13 +316,22 @@ pub fn roster_open(base: &Snapshot, group_id: &[u8], invites: &[RosterInvite]) -
 }
 
 /// Joins from a Welcome. `expected` is every other member, including the inviter.
-pub fn roster_join(base: &Snapshot, group_id: &[u8], welcome: &[u8], expected: &[RosterMember]) -> Result<RosterPrepared> {
+pub fn roster_join(
+    base: &Snapshot,
+    group_id: &[u8],
+    welcome: &[u8],
+    expected: &[RosterMember],
+) -> Result<RosterPrepared> {
     base.group_id_free(group_id)?;
     validate_members(&base.identity, expected, false)?;
     if welcome.is_empty() || welcome.len() > MAX_WIRE {
         return Err(Error::InvalidInput);
     }
     let mut cx = context(base)?;
+    #[allow(
+        clippy::wildcard_enum_match_arm,
+        reason = "MlsMessageBodyIn is an openmls enum; only a Welcome is accepted and any variant openmls adds must stay rejected"
+    )]
     let invitation = match MlsMessageIn::tls_deserialize_exact(welcome)
         .map_err(|_| Error::InvalidInput)?
         .extract()
@@ -319,23 +353,42 @@ pub fn roster_join(base: &Snapshot, group_id: &[u8], welcome: &[u8], expected: &
         pending: None,
         removed: false,
     });
-    finish(base, cx, Some(&group), (None, None, None), expected, false, None)
+    finish(
+        base,
+        cx,
+        Some(&group),
+        (None, None, None),
+        expected,
+        false,
+        None,
+    )
 }
 
-fn active_group(base: &Snapshot, cx: &Context, group_id: &[u8], allow_pending: bool) -> Result<MlsGroup> {
+fn active_group(
+    base: &Snapshot,
+    cx: &Context,
+    group_id: &[u8],
+    allow_pending: bool,
+) -> Result<MlsGroup> {
     let pin = base.roster_pin(group_id)?;
     if pin.removed || pin.members.is_empty() || (!allow_pending && pin.pending.is_some()) {
         return Err(Error::StateUnavailable);
     }
     let group = load(&cx.provider, group_id)?;
-    if (!allow_pending && group.pending_commit().is_some()) || actual_members(&group, base)? != pin.members {
+    if (!allow_pending && group.pending_commit().is_some())
+        || actual_members(&group, base)? != pin.members
+    {
         return Err(Error::UnexpectedMembers);
     }
     Ok(group)
 }
 
 /// Adds members; the Commit and Welcome stay pending until merge or clear.
-pub fn roster_add(base: &Snapshot, group_id: &[u8], invites: &[RosterInvite]) -> Result<RosterPrepared> {
+pub fn roster_add(
+    base: &Snapshot,
+    group_id: &[u8],
+    invites: &[RosterInvite],
+) -> Result<RosterPrepared> {
     let mut cx = context(base)?;
     let mut group = active_group(base, &cx, group_id, false)?;
     let current = base.roster_pin(group_id)?.members.clone();
@@ -367,13 +420,18 @@ pub fn roster_add(base: &Snapshot, group_id: &[u8], invites: &[RosterInvite]) ->
 
 /// Removes members (with an UpdatePath, RFC 9420 §12.4). The local member cannot
 /// remove itself (RFC 9420 §12.2); a leaving member is removed by another member.
-pub fn roster_remove(base: &Snapshot, group_id: &[u8], removed: &[RosterMember]) -> Result<RosterPrepared> {
+pub fn roster_remove(
+    base: &Snapshot,
+    group_id: &[u8],
+    removed: &[RosterMember],
+) -> Result<RosterPrepared> {
     let mut cx = context(base)?;
     let mut group = active_group(base, &cx, group_id, false)?;
     let current = base.roster_pin(group_id)?.members.clone();
     let mut indices = Vec::with_capacity(removed.len());
     for target in removed {
-        if !current.contains(target) || removed.iter().filter(|other| *other == target).count() != 1 {
+        if !current.contains(target) || removed.iter().filter(|other| *other == target).count() != 1
+        {
             return Err(Error::UnexpectedMembers);
         }
         let index = group
@@ -386,7 +444,10 @@ pub fn roster_remove(base: &Snapshot, group_id: &[u8], removed: &[RosterMember])
             .ok_or(Error::UnexpectedMembers)?;
         indices.push(index);
     }
-    let after: Vec<RosterMember> = current.into_iter().filter(|member| !removed.contains(member)).collect();
+    let after: Vec<RosterMember> = current
+        .into_iter()
+        .filter(|member| !removed.contains(member))
+        .collect();
     validate_members(&base.identity, &after, false)?;
     let signer = cx.signer.operation_signer();
     let (commit, _, _) = group
@@ -394,7 +455,15 @@ pub fn roster_remove(base: &Snapshot, group_id: &[u8], removed: &[RosterMember])
         .map_err(|_| Error::CryptoRejected)?;
     drop(signer);
     cx.next.roster_pin_mut(group_id)?.pending = Some(after.clone());
-    finish(base, cx, Some(&group), (Some(serialize(commit)?), None, None), after, false, None)
+    finish(
+        base,
+        cx,
+        Some(&group),
+        (Some(serialize(commit)?), None, None),
+        after,
+        false,
+        None,
+    )
 }
 
 /// Own key update (PCS). The roster is unchanged.
@@ -409,7 +478,15 @@ pub fn roster_update(base: &Snapshot, group_id: &[u8]) -> Result<RosterPrepared>
         .into_contents();
     drop(signer);
     cx.next.roster_pin_mut(group_id)?.pending = Some(members.clone());
-    finish(base, cx, Some(&group), (Some(serialize(commit)?), None, None), members, false, None)
+    finish(
+        base,
+        cx,
+        Some(&group),
+        (Some(serialize(commit)?), None, None),
+        members,
+        false,
+        None,
+    )
 }
 
 /// The delivery service accepted the own pending Commit.
@@ -422,7 +499,9 @@ pub fn roster_merge(base: &Snapshot, group_id: &[u8]) -> Result<RosterPrepared> 
     }
     let mut group = load(&cx.provider, group_id)?;
     group.pending_commit().ok_or(Error::StateUnavailable)?;
-    group.merge_pending_commit(&cx.provider).map_err(|_| Error::CryptoRejected)?;
+    group
+        .merge_pending_commit(&cx.provider)
+        .map_err(|_| Error::CryptoRejected)?;
     crate::keep_past_epochs(&mut group, &cx.provider)?;
     if actual_members(&group, base)? != pending {
         return Err(Error::UnexpectedMembers);
@@ -430,7 +509,15 @@ pub fn roster_merge(base: &Snapshot, group_id: &[u8]) -> Result<RosterPrepared> 
     let pin = cx.next.roster_pin_mut(group_id)?;
     pin.members = pending.clone();
     pin.pending = None;
-    finish(base, cx, Some(&group), (None, None, None), pending, false, None)
+    finish(
+        base,
+        cx,
+        Some(&group),
+        (None, None, None),
+        pending,
+        false,
+        None,
+    )
 }
 
 /// The delivery service rejected the own pending Commit. A created group whose
@@ -445,14 +532,26 @@ pub fn roster_clear(base: &Snapshot, group_id: &[u8]) -> Result<RosterPrepared> 
     let mut group = load(&cx.provider, group_id)?;
     group.pending_commit().ok_or(Error::StateUnavailable)?;
     if members.is_empty() {
-        group.delete(cx.provider.storage()).map_err(|_| Error::StateUnavailable)?;
+        group
+            .delete(cx.provider.storage())
+            .map_err(|_| Error::StateUnavailable)?;
         crate::remove_past_epochs(&cx.provider, group_id)?;
         Arc::make_mut(&mut cx.next.rosters).retain(|pin| pin.group_id != group_id);
         return finish(base, cx, None, (None, None, None), members, false, None);
     }
-    group.clear_pending_commit(cx.provider.storage()).map_err(|_| Error::CryptoRejected)?;
+    group
+        .clear_pending_commit(cx.provider.storage())
+        .map_err(|_| Error::CryptoRejected)?;
     cx.next.roster_pin_mut(group_id)?.pending = None;
-    finish(base, cx, Some(&group), (None, None, None), members, false, None)
+    finish(
+        base,
+        cx,
+        Some(&group),
+        (None, None, None),
+        members,
+        false,
+        None,
+    )
 }
 
 /// Deletes a roster group's MLS state and pin: after the local member was
@@ -469,7 +568,9 @@ pub fn roster_retire(base: &Snapshot, group_id: &[u8]) -> Result<RosterPrepared>
     if group.pending_commit().is_some() {
         return Err(Error::UnsupportedControl);
     }
-    group.delete(cx.provider.storage()).map_err(|_| Error::StateUnavailable)?;
+    group
+        .delete(cx.provider.storage())
+        .map_err(|_| Error::StateUnavailable)?;
     crate::remove_past_epochs(&cx.provider, group_id)?;
     Arc::make_mut(&mut cx.next.rosters).retain(|pin| pin.group_id != group_id);
     finish(base, cx, None, (None, None, None), members, false, None)
@@ -504,7 +605,12 @@ fn pinned_sender(group: &MlsGroup, sender: &Sender, members: &[RosterMember]) ->
 /// Processes another member's Commit. Only Add and Remove proposals (or an
 /// empty Commit with an UpdatePath) are accepted, and the resulting roster must
 /// equal `expected`. A Commit that removes the local member marks the group removed.
-pub fn roster_receive_control(base: &Snapshot, group_id: &[u8], wire: &[u8], expected: &[RosterMember]) -> Result<RosterPrepared> {
+pub fn roster_receive_control(
+    base: &Snapshot,
+    group_id: &[u8],
+    wire: &[u8],
+    expected: &[RosterMember],
+) -> Result<RosterPrepared> {
     let mut cx = context(base)?;
     let mut group = active_group(base, &cx, group_id, false)?;
     let members = base.roster_pin(group_id)?.members.clone();
@@ -518,7 +624,10 @@ pub fn roster_receive_control(base: &Snapshot, group_id: &[u8], wire: &[u8], exp
     let mut proposals = 0usize;
     for queued in commit.queued_proposals() {
         proposals += 1;
-        if !matches!(queued.proposal().proposal_type(), ProposalType::Add | ProposalType::Remove) {
+        if !matches!(
+            queued.proposal().proposal_type(),
+            ProposalType::Add | ProposalType::Remove
+        ) {
             return Err(Error::UnsupportedControl);
         }
     }
@@ -526,19 +635,39 @@ pub fn roster_receive_control(base: &Snapshot, group_id: &[u8], wire: &[u8], exp
         return Err(Error::UnsupportedControl);
     }
     if commit.self_removed() {
-        group.merge_staged_commit(&cx.provider, *commit).map_err(|_| Error::CryptoRejected)?;
+        group
+            .merge_staged_commit(&cx.provider, *commit)
+            .map_err(|_| Error::CryptoRejected)?;
         cx.next.roster_pin_mut(group_id)?.removed = true;
-        return finish(base, cx, Some(&group), (None, None, None), members, true, Some(sender));
+        return finish(
+            base,
+            cx,
+            Some(&group),
+            (None, None, None),
+            members,
+            true,
+            Some(sender),
+        );
     }
     validate_members(&base.identity, expected, false)?;
-    group.merge_staged_commit(&cx.provider, *commit).map_err(|_| Error::CryptoRejected)?;
+    group
+        .merge_staged_commit(&cx.provider, *commit)
+        .map_err(|_| Error::CryptoRejected)?;
     crate::keep_past_epochs(&mut group, &cx.provider)?;
     let after = sorted(expected.to_vec());
     if actual_members(&group, base)? != after {
         return Err(Error::UnexpectedMembers);
     }
     cx.next.roster_pin_mut(group_id)?.members = after.clone();
-    finish(base, cx, Some(&group), (None, None, None), after, false, Some(sender))
+    finish(
+        base,
+        cx,
+        Some(&group),
+        (None, None, None),
+        after,
+        false,
+        Some(sender),
+    )
 }
 
 /// Encrypts an application message to every current member.
@@ -554,7 +683,15 @@ pub fn roster_send(base: &Snapshot, group_id: &[u8], body: &[u8]) -> Result<Rost
         .create_message(&cx.provider, &signer, body)
         .map_err(|_| Error::CryptoRejected)?;
     drop(signer);
-    finish(base, cx, Some(&group), (Some(serialize(message)?), None, None), members, false, None)
+    finish(
+        base,
+        cx,
+        Some(&group),
+        (Some(serialize(message)?), None, None),
+        members,
+        false,
+        None,
+    )
 }
 
 /// Decrypts an application message from a pinned member.
@@ -570,11 +707,25 @@ pub fn roster_receive(base: &Snapshot, group_id: &[u8], wire: &[u8]) -> Result<R
         return Err(Error::UnsupportedControl);
     };
     let plaintext = Some(body.into_bytes());
-    finish(base, cx, Some(&group), (None, None, plaintext), members, false, Some(sender))
+    finish(
+        base,
+        cx,
+        Some(&group),
+        (None, None, plaintext),
+        members,
+        false,
+        Some(sender),
+    )
 }
 
 /// Read-only exporter for a roster group (e.g. call media keys).
-pub(crate) fn roster_export(base: &Snapshot, group_id: &[u8], label: &str, context_bytes: &[u8], length: usize) -> Result<(Vec<u8>, u64)> {
+pub(crate) fn roster_export(
+    base: &Snapshot,
+    group_id: &[u8],
+    label: &str,
+    context_bytes: &[u8],
+    length: usize,
+) -> Result<(Vec<u8>, u64)> {
     let provider = base.provider()?;
     let pin = base.roster_pin(group_id)?;
     if pin.removed || pin.members.is_empty() {
@@ -598,10 +749,16 @@ pub(crate) fn validate_pins(state: &Snapshot) -> Result<()> {
     if state.known_groups.len() + state.rosters.len() > 256 {
         return Err(Error::InvalidInput);
     }
-    let mut ids: std::collections::BTreeSet<&[u8]> =
-        state.known_groups.iter().map(|pin| pin.group_id.as_slice()).collect();
+    let mut ids: std::collections::BTreeSet<&[u8]> = state
+        .known_groups
+        .iter()
+        .map(|pin| pin.group_id.as_slice())
+        .collect();
     for pin in state.rosters.iter() {
-        if pin.group_id.len() != 16 || pin.group_id.iter().all(|b| *b == 0) || !ids.insert(pin.group_id.as_slice()) {
+        if pin.group_id.len() != 16
+            || pin.group_id.iter().all(|b| *b == 0)
+            || !ids.insert(pin.group_id.as_slice())
+        {
             return Err(Error::InvalidInput);
         }
         if pin.members.is_empty() && pin.pending.is_none() {
@@ -630,10 +787,16 @@ pub(crate) fn stored_join_config(base: &Snapshot, group_id: &[u8]) -> Result<Mls
 /// Test-only: rewrites a roster group's stored join configuration, to recreate
 /// states written by earlier versions.
 #[cfg(test)]
-pub(crate) fn with_stored_join_config(base: &Snapshot, group_id: &[u8], config: &MlsGroupJoinConfig) -> Result<Snapshot> {
+pub(crate) fn with_stored_join_config(
+    base: &Snapshot,
+    group_id: &[u8],
+    config: &MlsGroupJoinConfig,
+) -> Result<Snapshot> {
     let provider = base.provider()?;
     let mut group = load(&provider, group_id)?;
-    group.set_configuration(provider.storage(), config).map_err(|_| Error::StateUnavailable)?;
+    group
+        .set_configuration(provider.storage(), config)
+        .map_err(|_| Error::StateUnavailable)?;
     let mut next = base.clone();
     next.group_hint = group_hint::empty();
     next.kv = export(provider)?;

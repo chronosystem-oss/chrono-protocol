@@ -458,7 +458,13 @@ mod tests {
             ciphertext: hex(&first["ct"]).into(),
         };
         let plaintext = crypto
-            .hpke_open(config(), &input, &hex(&vector["skRm"]), &hex(&vector["info"]), &hex(&first["aad"]))
+            .hpke_open(
+                config(),
+                &input,
+                &hex(&vector["skRm"]),
+                &hex(&vector["info"]),
+                &hex(&first["aad"]),
+            )
             .unwrap();
         assert_eq!(plaintext, hex(&first["pt"]));
     }
@@ -492,15 +498,30 @@ mod tests {
             ciphertext: hex(&first["ct"]).into(),
         };
         let plaintext = crypto
-            .hpke_open(chacha(), &input, &hex(&vector["skRm"]), &hex(&vector["info"]), &hex(&first["aad"]))
+            .hpke_open(
+                chacha(),
+                &input,
+                &hex(&vector["skRm"]),
+                &hex(&vector["info"]),
+                &hex(&first["aad"]),
+            )
             .unwrap();
         assert_eq!(plaintext, hex(&first["pt"]));
         // A flipped ciphertext bit fails.
         let mut tampered = hex(&first["ct"]);
         tampered[0] ^= 1;
-        let bad = HpkeCiphertext { kem_output: hex(&vector["enc"]).into(), ciphertext: tampered.into() };
+        let bad = HpkeCiphertext {
+            kem_output: hex(&vector["enc"]).into(),
+            ciphertext: tampered.into(),
+        };
         assert!(crypto
-            .hpke_open(chacha(), &bad, &hex(&vector["skRm"]), &hex(&vector["info"]), &hex(&first["aad"]))
+            .hpke_open(
+                chacha(),
+                &bad,
+                &hex(&vector["skRm"]),
+                &hex(&vector["info"]),
+                &hex(&first["aad"])
+            )
             .is_err());
 
         // The profile allows only the suite's AEAD, and derives the same KEM keys
@@ -531,6 +552,9 @@ mod tests {
             Ciphersuite::try_from(0x0010u16).unwrap(),
             Ciphersuite::MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519
         );
-        assert!(Ciphersuite::try_from(0x004Fu16).is_err(), "provisional upstream code point must not decode");
+        assert!(
+            Ciphersuite::try_from(0x004Fu16).is_err(),
+            "provisional upstream code point must not decode"
+        );
     }
 }

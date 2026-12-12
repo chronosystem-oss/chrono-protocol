@@ -8,6 +8,7 @@
  */
 
 //! Caller-worker pull callbacks, borrowed buffers, app-private ciphertext only.
+use crate::ffi::Status;
 use crate::{
     archive::Presence,
     history06_archive::{FileReference, HistorySink, Limits, StagingSink},
@@ -16,8 +17,8 @@ use crate::{
     history_roster_archive::HistoryConversation,
     Binding, Error, Result, SensitiveBuffer,
 };
-use prost::Message;
 use chrono_protocol_codec::history06::{History06Message, MAX_HISTORY06_RECORD};
+use prost::Message;
 use serde::Deserialize;
 use std::{
     ffi::c_void,
@@ -30,13 +31,17 @@ type FileRead = extern "C" fn(u32, *mut u8, usize, *mut usize, *mut c_void) -> i
 type Cancel = extern "C" fn(*mut c_void) -> u8;
 type Permit = extern "C" fn(*mut c_void) -> i32;
 fn callback_result(code: i32, flag: &AtomicBool) -> Result<()> {
-    match code {
-        0 => Ok(()),
-        6 => {
+    match Status::from_callback(code) {
+        Status::Ok => Ok(()),
+        Status::Cancelled => {
             flag.store(true, Ordering::Release);
             Err(Error::Cancelled)
         }
-        _ => Err(Error::Io),
+        Status::Input
+        | Status::Rejected
+        | Status::Io
+        | Status::DestinationExists
+        | Status::Provider => Err(Error::Io),
     }
 }
 #[repr(C)]
@@ -46,14 +51,7 @@ pub struct ExportPlan {
     pub status: i32,
 }
 fn status(error: Error) -> i32 {
-    match error {
-        Error::Input => 1,
-        Error::Rejected => 2,
-        Error::DestinationExists => 4,
-        Error::Provider => 5,
-        Error::Cancelled => 6,
-        _ => 3,
-    }
+    Status::of(error).code()
 }
 struct BorrowedSource<'a> {
     metadata: Metadata,
@@ -198,7 +196,7 @@ pub unsafe extern "C" fn st_e2ee_history06_measure(
         || read.is_none()
         || cancel.is_none()
     {
-        return failed(1);
+        return failed(Status::Input.code());
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: caller guarantees the checked live owner range.
@@ -221,10 +219,10 @@ pub unsafe extern "C" fn st_e2ee_history06_measure(
         Ok(Ok(value)) => ExportPlan {
             plaintext_length: value.plaintext_length,
             metadata_digest: value.metadata_digest(),
-            status: 0,
+            status: Status::Ok.code(),
         },
         Ok(Err(error)) => failed(status(error)),
-        _ => failed(3),
+        Err(_) => failed(Status::Io.code()),
     }
 }
 /// # Safety
@@ -271,7 +269,7 @@ pub unsafe extern "C" fn st_e2ee_history06_seal(
         || permit.is_none()
         || digest.is_null()
     {
-        return 1;
+        return Status::Input.code();
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: caller guarantees all fixed-size and bounded live ranges.
@@ -329,10 +327,10 @@ pub unsafe extern "C" fn st_e2ee_history06_seal(
             unsafe {
                 std::ptr::copy_nonoverlapping(value.as_ptr(), digest, 32);
             }
-            0
+            Status::Ok.code()
         }
         Ok(Err(error)) => status(error),
-        _ => 3,
+        Err(_) => Status::Io.code(),
     }
 }
 
@@ -427,7 +425,7 @@ pub unsafe extern "C" fn st_e2ee_history06_restore_staged(
         || event.is_none()
         || cancel.is_none()
     {
-        return 1;
+        return Status::Input.code();
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: caller guarantees fixed and validated variable readable ranges.
@@ -463,9 +461,9 @@ pub unsafe extern "C" fn st_e2ee_history06_restore_staged(
         .map(|_| ())
     });
     match result {
-        Ok(Ok(())) => 0,
+        Ok(Ok(())) => Status::Ok.code(),
         Ok(Err(error)) => status(error),
-        _ => 3,
+        Err(_) => Status::Io.code(),
     }
 }
 
@@ -502,7 +500,7 @@ pub unsafe extern "C" fn st_e2ee_history06_transcode(
         || len == 0
         || len > crate::history06_json::MAX_JSON
     {
-        return history_buffer(Vec::new(), 1);
+        return history_buffer(Vec::new(), Status::Input.code());
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: caller guarantees the validated borrowed input range.
@@ -520,9 +518,9 @@ pub unsafe extern "C" fn st_e2ee_history06_transcode(
         }
     });
     match result {
-        Ok(Ok(bytes)) => history_buffer(bytes, 0),
+        Ok(Ok(bytes)) => history_buffer(bytes, Status::Ok.code()),
         Ok(Err(error)) => history_buffer(Vec::new(), status(error)),
-        _ => history_buffer(Vec::new(), 3),
+        Err(_) => history_buffer(Vec::new(), Status::Io.code()),
     }
 }
 struct VerifySink<'a> {
@@ -594,7 +592,7 @@ pub unsafe extern "C" fn st_e2ee_history06_verify_prepared(
         || owner_len != 32
         || cancel.is_none()
     {
-        return 1;
+        return Status::Input.code();
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: caller guarantees fixed and validated variable borrowed ranges.
@@ -608,19 +606,7 @@ pub unsafe extern "C" fn st_e2ee_history06_verify_prepared(
             )
         };
         let owner = std::str::from_utf8(owner).map_err(|_| Error::Input)?;
-        if !owner
-            .bytes()
-            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
-        {
-            return Err(Error::Input);
-        }
-        for index in 0..16 {
-            if u8::from_str_radix(&owner[index * 2..index * 2 + 2], 16).map_err(|_| Error::Input)?
-                != binding[index + 1]
-            {
-                return Err(Error::Rejected);
-            }
-        }
+        crate::prepared_archive::check_owner(owner, binding)?;
         if (cancel.ok_or(Error::Input)?)(context) != 0 {
             return Err(Error::Cancelled);
         }
@@ -660,8 +646,8 @@ pub unsafe extern "C" fn st_e2ee_history06_verify_prepared(
         .map(|_| ())
     });
     match result {
-        Ok(Ok(())) => 0,
+        Ok(Ok(())) => Status::Ok.code(),
         Ok(Err(error)) => status(error),
-        _ => 3,
+        Err(_) => Status::Io.code(),
     }
 }

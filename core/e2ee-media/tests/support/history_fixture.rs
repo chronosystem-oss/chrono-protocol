@@ -8,14 +8,14 @@
  */
 
 //! Public dummy archive04 fixture. No product data or runtime keys accepted.
+use chrono_protocol_codec::{
+    history::{Delivery, DraftAttachment, MessageKind, Protection, ReplyPreview, SenderState},
+    ThumbnailManifest,
+};
 use chrono_protocol_media::{
     archive::{AttachmentManifest, Presence},
     history_archive::{Builder, FileReference, HistoryMessage, Kind},
     *,
-};
-use chrono_protocol_codec::{
-    history::{Delivery, DraftAttachment, MessageKind, Protection, ReplyPreview, SenderState},
-    ThumbnailManifest,
 };
 use std::{io::Write, os::unix::fs::OpenOptionsExt, path::Path};
 const PNG: &[u8] = include_bytes!("../../tests/fixtures/dummy-one-pixel.png");
@@ -50,8 +50,14 @@ fn encrypted(png: &[u8], key: u8, repr: u8) -> (Vec<u8>, Binding) {
     .unwrap();
     (cipher, binding)
 }
-pub fn write(dir: &Path) -> std::result::Result<(), Box<dyn std::error::Error>> { write_with_images(dir, PNG, PNG) }
-pub fn write_with_images(dir: &Path, original_png: &[u8], preview_png: &[u8]) -> std::result::Result<(), Box<dyn std::error::Error>> {
+pub fn write(dir: &Path) -> std::result::Result<(), Box<dyn std::error::Error>> {
+    write_with_images(dir, PNG, PNG)
+}
+pub fn write_with_images(
+    dir: &Path,
+    original_png: &[u8],
+    preview_png: &[u8],
+) -> std::result::Result<(), Box<dyn std::error::Error>> {
     if !dir.is_absolute()
         || !dir.to_string_lossy().contains("safetap-e2ee-history04-")
         || dir.is_symlink()

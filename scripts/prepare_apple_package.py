@@ -40,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('candidate', type=Path)
     parser.add_argument('--public-key', type=Path)
-    parser.add_argument('--version', default='1.0.0-rc.1')
+    parser.add_argument('--version', default='1.1.0')
     parser.add_argument('--unsigned-test-input', action='store_true')
     parser.add_argument('--codesign-identity', help='explicit external Keychain identity; never auto-select')
     args = parser.parse_args()

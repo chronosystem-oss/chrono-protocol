@@ -35,7 +35,7 @@ pub(crate) fn validated_content(
         .iter()
         .find(|m| m.head_id == confirmation.actor_head_id)
         .ok_or(Error::InvalidInput)?;
-    if actor.credential != credential || actor.head_ed.as_slice() != head_ed {
+    if actor.credential != credential || actor.head_ed.as_bytes().as_slice() != head_ed {
         return Err(Error::InvalidInput);
     }
     confirmation
@@ -51,7 +51,10 @@ mod tests {
     use zeroize::Zeroizing;
 
     fn fixture() -> (Snapshot, Snapshot, PairwiseTransitionSignRequest) {
-        let value:serde_json::Value=serde_json::from_str(include_str!("../../../test-vectors/transition-public-vectors.json")).unwrap();
+        let value: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../test-vectors/transition-public-vectors.json"
+        ))
+        .unwrap();
         let mut confirmation: TransitionConfirmation =
             serde_json::from_value(value["confirmation"].clone()).unwrap();
         let a = Snapshot::bootstrap(&confirmation.plan.members[0].credential).unwrap();
@@ -106,7 +109,7 @@ mod tests {
     fn refuses_other_actor_old_roster_substitution_and_expired_plan() {
         let (a, b, mut request) = fixture();
         assert!(b.sign_pairwise_transition(&request).is_err());
-        request.confirmation.plan.old_roster_digest[0] ^= 1;
+        request.confirmation.plan.old_roster_digest.0[0] ^= 1;
         assert!(a.sign_pairwise_transition(&request).is_err());
         let (a, _, mut request) = fixture();
         request.now_milliseconds = request.confirmation.plan.expires_milliseconds;
@@ -115,7 +118,7 @@ mod tests {
         request.confirmation.plan.creator_head_id = request.confirmation.plan.members[0].head_id;
         assert!(a.sign_pairwise_transition(&request).is_err());
         let (a, _, mut request) = fixture();
-        request.confirmation.plan.members[0].head_ed[0] ^= 1;
+        request.confirmation.plan.members[0].head_ed.0[0] ^= 1;
         assert!(a.sign_pairwise_transition(&request).is_err());
         let (a, _, request) = fixture();
         a.sign_pairwise_transition(&request).unwrap();

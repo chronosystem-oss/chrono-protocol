@@ -9,8 +9,8 @@
 
 //! STHIST04: portable private history plus unchanged verified remote ciphertext.
 use crate::{archive::Presence, Binding, Error, Purpose, Result};
-use prost::Message;
 pub use chrono_protocol_codec::history::{HistoryMessage, MAX_HISTORY_RECORD};
+use prost::Message;
 use std::{
     collections::{HashMap, HashSet},
     io::{Read, Write},
@@ -246,14 +246,22 @@ struct Tee<R, W> {
 impl<R: Read, W: Write> Read for Tee<R, W> {
     fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
         let n = self.input.read(bytes)?;
+        // A Read that reports n > bytes.len() is broken; fail as an I/O error.
+        let filled = bytes
+            .get(..n)
+            .ok_or_else(|| std::io::Error::other("read overran buffer"))?;
         self.hash
-            .update(&bytes[..n])
+            .update(filled)
             .map_err(|_| std::io::Error::other("provider rejected"))?;
-        self.out.write_all(&bytes[..n])?;
+        self.out.write_all(filled)?;
         Ok(n)
     }
 }
-pub(crate) fn copy_checked<R: Read, W: Write>(input: &mut R, out: &mut W, expected: &Expected) -> Result<()> {
+pub(crate) fn copy_checked<R: Read, W: Write>(
+    input: &mut R,
+    out: &mut W,
+    expected: &Expected,
+) -> Result<()> {
     let mut limited = input.take(expected.length);
     if let Some(digest) = &expected.digest {
         let mut tee = Tee {
@@ -285,8 +293,10 @@ pub(crate) fn copy_checked<R: Read, W: Write>(input: &mut R, out: &mut W, expect
             if n == 0 {
                 return Err(Error::Rejected);
             }
-            out.write_all(&buffer.0[..n])?;
-            crate::sodium::wipe(&mut buffer.0[..n]);
+            // n <= buffer.0.len() for an honest Read; a larger n is an I/O failure.
+            let filled = buffer.0.get_mut(..n).ok_or(Error::Io)?;
+            out.write_all(filled)?;
+            crate::sodium::wipe(filled);
         }
     }
     if limited.limit() != 0 {

@@ -76,6 +76,8 @@ impl<'de> Visitor<'de> for OptionVisitor {
 
 /// `#[serde(default, deserialize_with = "secret_bytes::deserialize_option")]`
 /// for `Option<Vec<u8>>`; `null` and a missing field both give `None`.
-pub fn deserialize_option<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Vec<u8>>, D::Error> {
+pub fn deserialize_option<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Vec<u8>>, D::Error> {
     deserializer.deserialize_option(OptionVisitor)
 }

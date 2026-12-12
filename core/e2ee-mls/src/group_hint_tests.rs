@@ -330,10 +330,24 @@ fn assert_same_except_commit_clock(a: &Snapshot, b: &Snapshot) {
         // evaluations may straddle a second boundary, so only the epochs must match and the times be close.
         if key.starts_with(b"SafeTapPastEpochs") {
             let entries = |v: &[u8]| -> Vec<(u64, u64)> {
-                v.chunks(16).map(|c| (u64::from_be_bytes(c[..8].try_into().unwrap()), u64::from_be_bytes(c[8..].try_into().unwrap()))).collect()
+                v.chunks(16)
+                    .map(|c| {
+                        (
+                            u64::from_be_bytes(c[..8].try_into().unwrap()),
+                            u64::from_be_bytes(c[8..].try_into().unwrap()),
+                        )
+                    })
+                    .collect()
             };
             let (ae, be) = (entries(value), entries(other));
-            assert!(ae.len() == be.len() && ae.iter().zip(&be).all(|(x, y)| x.0 == y.0 && x.1.abs_diff(y.1) <= 2), "past-epoch record differs");
+            assert!(
+                ae.len() == be.len()
+                    && ae
+                        .iter()
+                        .zip(&be)
+                        .all(|(x, y)| x.0 == y.0 && x.1.abs_diff(y.1) <= 2),
+                "past-epoch record differs"
+            );
             continue;
         }
         assert!(

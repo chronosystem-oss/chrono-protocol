@@ -20,8 +20,12 @@
 //! identity key signs the mailbox, access key and envelope key together, so a relay
 //! cannot hand different peers a different access key or mailbox for the same
 //! recipient. The access key is returned for registration and never stored.
-use crate::{binding::CredentialBinding, export, group_hint, signer_hint, Error, Result, Snapshot, SUITE};
-use openmls_traits::{crypto::OpenMlsCrypto, random::OpenMlsRand, types::HpkeCiphertext, OpenMlsProvider};
+use crate::{
+    binding::CredentialBinding, export, group_hint, signer_hint, Error, Result, Snapshot, SUITE,
+};
+use openmls_traits::{
+    crypto::OpenMlsCrypto, random::OpenMlsRand, types::HpkeCiphertext, OpenMlsProvider,
+};
 use serde::Deserialize;
 use zeroize::{Zeroize, Zeroizing};
 
@@ -64,7 +68,9 @@ impl Drop for SealedKeyPublication {
 
 impl std::fmt::Debug for SealedKeyPublication {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("SealedKeyPublication").field("version", &self.version).finish_non_exhaustive()
+        f.debug_struct("SealedKeyPublication")
+            .field("version", &self.version)
+            .finish_non_exhaustive()
     }
 }
 
@@ -162,7 +168,12 @@ pub fn verify_sealed_key(request: &SealedKeyVerification) -> Result<()> {
     )?);
     crate::ProfileProvider::default()
         .crypto()
-        .verify_signature(SUITE.signature_algorithm(), &content, &request.public_key, &request.signature)
+        .verify_signature(
+            SUITE.signature_algorithm(),
+            &content,
+            &request.public_key,
+            &request.signature,
+        )
         .map_err(|_| Error::CryptoRejected)
 }
 
@@ -200,7 +211,13 @@ pub fn seal_envelope(request: &SealRequest) -> Result<Vec<u8>> {
     let head = header(request.key_version);
     let sealed = crate::ProfileProvider::default()
         .crypto()
-        .hpke_seal(SUITE.hpke_config(), &request.sealed_public_key, &info(mailbox_id), &head, &request.payload)
+        .hpke_seal(
+            SUITE.hpke_config(),
+            &request.sealed_public_key,
+            &info(mailbox_id),
+            &head,
+            &request.payload,
+        )
         .map_err(|_| Error::CryptoRejected)?;
     let enc = sealed.kem_output.as_slice();
     let ciphertext = sealed.ciphertext.as_slice();
@@ -220,9 +237,13 @@ fn key_name(version: u64) -> Vec<u8> {
 
 /// Stored value: u16 private length ‖ private ‖ public.
 fn split_key(value: &[u8]) -> Result<(&[u8], &[u8])> {
-    let length = value.get(..2).map(|b| u16::from_be_bytes([b[0], b[1]]) as usize).ok_or(Error::StateUnavailable)?;
-    let private = value.get(2..2 + length).ok_or(Error::StateUnavailable)?;
-    let public = &value[2 + length..];
+    let (length, rest) = value
+        .split_first_chunk::<2>()
+        .ok_or(Error::StateUnavailable)?;
+    let length = u16::from_be_bytes(*length) as usize;
+    let (private, public) = rest
+        .split_at_checked(length)
+        .ok_or(Error::StateUnavailable)?;
     if private.is_empty() || public.len() != SEALED_PUBLIC_KEY_SIZE {
         return Err(Error::StateUnavailable);
     }
@@ -234,8 +255,11 @@ impl Snapshot {
     /// under the label fails closed.
     pub fn sealed_key_versions(&self) -> Result<Vec<u64>> {
         let mut versions = Vec::new();
-        for key in self.kv.keys().filter(|key| key.starts_with(KEY_LABEL)) {
-            let suffix: [u8; 8] = key[KEY_LABEL.len()..].try_into().map_err(|_| Error::StateUnavailable)?;
+        for key in self.kv.keys() {
+            let Some(rest) = key.strip_prefix(KEY_LABEL) else {
+                continue;
+            };
+            let suffix: [u8; 8] = rest.try_into().map_err(|_| Error::StateUnavailable)?;
             let version = u64::from_be_bytes(suffix);
             if version == 0 {
                 return Err(Error::StateUnavailable);
@@ -253,12 +277,28 @@ impl Snapshot {
     pub fn rotate_sealed_key(&self, mailbox_id: &[u8]) -> Result<(Self, SealedKeyPublication)> {
         let mailbox_id = mailbox(mailbox_id)?;
         let versions = self.sealed_key_versions()?;
-        let version = versions.last().copied().unwrap_or(0).checked_add(1).ok_or(Error::InvalidInput)?;
+        let version = versions
+            .last()
+            .copied()
+            .unwrap_or(0)
+            .checked_add(1)
+            .ok_or(Error::InvalidInput)?;
         let provider = self.provider()?;
-        let ikm = Zeroizing::new(provider.rand().random_vec(32).map_err(|_| Error::CryptoRejected)?);
-        let pair = provider.crypto().derive_hpke_keypair(SUITE.hpke_config(), &ikm).map_err(|_| Error::CryptoRejected)?;
+        let ikm = Zeroizing::new(
+            provider
+                .rand()
+                .random_vec(32)
+                .map_err(|_| Error::CryptoRejected)?,
+        );
+        let pair = provider
+            .crypto()
+            .derive_hpke_keypair(SUITE.hpke_config(), &ikm)
+            .map_err(|_| Error::CryptoRejected)?;
         let private: &[u8] = &pair.private;
-        if pair.public.len() != SEALED_PUBLIC_KEY_SIZE || private.is_empty() || private.len() > u16::MAX as usize {
+        if pair.public.len() != SEALED_PUBLIC_KEY_SIZE
+            || private.is_empty()
+            || private.len() > u16::MAX as usize
+        {
             return Err(Error::CryptoRejected);
         }
         let mut value = Zeroizing::new(Vec::with_capacity(2 + private.len() + pair.public.len()));
@@ -266,25 +306,51 @@ impl Snapshot {
         value.extend_from_slice(private);
         value.extend_from_slice(&pair.public);
         {
-            let mut values = provider.storage().values.write().map_err(|_| Error::StateUnavailable)?;
+            let mut values = provider
+                .storage()
+                .values
+                .write()
+                .map_err(|_| Error::StateUnavailable)?;
             for old in versions.iter().filter(|old| **old + 1 < version) {
                 values.remove(&key_name(*old));
             }
             values.insert(key_name(version), value.to_vec().into());
         }
-        let access_key = Zeroizing::new(provider.rand().random_vec(SEALED_ACCESS_KEY_SIZE).map_err(|_| Error::CryptoRejected)?);
+        let access_key = Zeroizing::new(
+            provider
+                .rand()
+                .random_vec(SEALED_ACCESS_KEY_SIZE)
+                .map_err(|_| Error::CryptoRejected)?,
+        );
         if access_key.len() != SEALED_ACCESS_KEY_SIZE || access_key.iter().all(|byte| *byte == 0) {
             return Err(Error::CryptoRejected);
         }
-        let content = Zeroizing::new(sealed_key_content(&self.identity, version, mailbox_id, &access_key, &pair.public)?);
+        let content = Zeroizing::new(sealed_key_content(
+            &self.identity,
+            version,
+            mailbox_id,
+            &access_key,
+            &pair.public,
+        )?);
         let signature = self.sign_validated(&content)?;
         let mut next = self.clone();
         next.group_hint = group_hint::empty();
         next.signer_hint = signer_hint::empty();
         next.kv = export(provider)?;
-        next.revision = self.revision.checked_add(1).ok_or(Error::RevisionConflict)?;
+        next.revision = self
+            .revision
+            .checked_add(1)
+            .ok_or(Error::RevisionConflict)?;
         next.validate_encoded_size()?;
-        Ok((next, SealedKeyPublication { version, public_key: pair.public, access_key: access_key.to_vec(), signature }))
+        Ok((
+            next,
+            SealedKeyPublication {
+                version,
+                public_key: pair.public,
+                access_key: access_key.to_vec(),
+                signature,
+            },
+        ))
     }
 
     /// Opens an envelope sealed to one of this device's stored keys. The state is
@@ -293,22 +359,43 @@ impl Snapshot {
     pub fn open_envelope(&self, request: &OpenRequest) -> Result<Zeroizing<Vec<u8>>> {
         let mailbox_id = mailbox(&request.mailbox_id)?;
         let envelope = &request.envelope;
-        if envelope.len() > MAX_ENVELOPE || envelope.len() < HEADER + SEALED_ENC_SIZE + AEAD_TAG + 1 {
+        if envelope.len() > MAX_ENVELOPE || envelope.len() < HEADER + SEALED_ENC_SIZE + AEAD_TAG + 1
+        {
             return Err(Error::InvalidInput);
         }
-        if &envelope[..4] != MAGIC || envelope[4] != VERSION || envelope[5..7] != ENVELOPE_KEM.to_be_bytes() {
+        // The length was checked above (at least HEADER + SEALED_ENC_SIZE bytes), so these splits cannot fail.
+        let (header, body) = envelope
+            .split_at_checked(HEADER)
+            .ok_or(Error::InvalidInput)?;
+        let (magic, rest) = header.split_first_chunk::<4>().ok_or(Error::InvalidInput)?;
+        let (format, rest) = rest.split_first().ok_or(Error::InvalidInput)?;
+        let (kem, rest) = rest.split_first_chunk::<2>().ok_or(Error::InvalidInput)?;
+        let (version, _) = rest.split_first_chunk::<8>().ok_or(Error::InvalidInput)?;
+        if magic != MAGIC || *format != VERSION || *kem != ENVELOPE_KEM.to_be_bytes() {
             return Err(Error::CryptoRejected);
         }
-        let version = u64::from_be_bytes(envelope[7..HEADER].try_into().map_err(|_| Error::InvalidInput)?);
-        let stored = self.kv.get(&key_name(version)).ok_or(Error::StateUnavailable)?;
+        let version = u64::from_be_bytes(*version);
+        let (kem_output, ciphertext) = body
+            .split_at_checked(SEALED_ENC_SIZE)
+            .ok_or(Error::InvalidInput)?;
+        let stored = self
+            .kv
+            .get(&key_name(version))
+            .ok_or(Error::StateUnavailable)?;
         let (private, _) = split_key(stored)?;
         let input = HpkeCiphertext {
-            kem_output: envelope[HEADER..HEADER + SEALED_ENC_SIZE].to_vec().into(),
-            ciphertext: envelope[HEADER + SEALED_ENC_SIZE..].to_vec().into(),
+            kem_output: kem_output.to_vec().into(),
+            ciphertext: ciphertext.to_vec().into(),
         };
         let opened = crate::ProfileProvider::default()
             .crypto()
-            .hpke_open(SUITE.hpke_config(), &input, private, &info(mailbox_id), &envelope[..HEADER])
+            .hpke_open(
+                SUITE.hpke_config(),
+                &input,
+                private,
+                &info(mailbox_id),
+                header,
+            )
             .map_err(|_| Error::CryptoRejected)?;
         Ok(Zeroizing::new(opened))
     }
@@ -335,7 +422,8 @@ pub fn wire_routing(wire: &[u8]) -> Result<crate::binding::RoutingBinding> {
     };
     let aad = private.aad();
     let binding = crate::binding::RoutingBinding::decode(aad).map_err(|_| Error::CryptoRejected)?;
-    let routing = crate::binding::ValidatedRouting::new(&binding).map_err(|_| Error::CryptoRejected)?;
+    let routing =
+        crate::binding::ValidatedRouting::new(&binding).map_err(|_| Error::CryptoRejected)?;
     if routing.canonical() != aad
         || private.group_id().as_slice() != binding.group_id.as_slice()
         || private.epoch().as_u64() != binding.mls_epoch

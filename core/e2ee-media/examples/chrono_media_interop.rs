@@ -10,4 +10,6 @@
 //! Distinct probe name prevents cross-crate example output collisions.
 #[path = "mobile_interop.rs"]
 mod fixture;
-fn main() { fixture::main(); }
+fn main() {
+    fixture::main();
+}

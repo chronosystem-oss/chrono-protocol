@@ -8,14 +8,14 @@
  */
 
 //! Disposable authority/account keys; no secret response formatting.
-use openmls_basic_credential::SignatureKeyPair;
-use openmls_traits::{signatures::Signer, types::SignatureScheme};
-use chrono_protocol_mls_ffi::{st_mls_evaluate_separate, st_mls_free_separate};
 use chrono_protocol_mls::{
     binding::CredentialBinding,
     pairwise::{IdentityStatement, PairwiseIdentitySignRequest},
     Snapshot,
 };
+use chrono_protocol_mls_ffi::{st_mls_evaluate_separate, st_mls_free_separate};
+use openmls_basic_credential::SignatureKeyPair;
+use openmls_traits::{signatures::Signer, types::SignatureScheme};
 use serde_json::{json, Value};
 use zeroize::{Zeroize, Zeroizing};
 
@@ -38,8 +38,8 @@ fn invoke(meta: Value, state: &[u8]) -> (Value, bool) {
 fn binary_state_typed_authority_signs_without_returning_state_and_rejects_confusion() {
     let credential = CredentialBinding {
         environment: 1,
-        account: [1; 16],
-        device: [2; 16],
+        account: [1; 16].into(),
+        device: [2; 16].into(),
         identity_epoch: 1,
     }
     .encode()
@@ -48,8 +48,8 @@ fn binary_state_typed_authority_signs_without_returning_state_and_rejects_confus
     let account = SignatureKeyPair::new(SignatureScheme::ED25519).unwrap();
     let mut plan = PairwiseIdentitySignRequest {
         statement: IdentityStatement {
-            operation_id: [3; 16],
-            global_head_id: [4; 16],
+            operation_id: [3; 16].into(),
+            global_head_id: [4; 16].into(),
             credential,
             global_head_ed: head.public_identity().1.try_into().unwrap(),
             profile: "safetap.pairwise.olm.v2.fullmac.v1".into(),
@@ -58,8 +58,8 @@ fn binary_state_typed_authority_signs_without_returning_state_and_rejects_confus
             protocol_version: 1,
             sub_generation: 1,
             account_ed: account.public().try_into().unwrap(),
-            account_curve: [5; 32],
-            nonce: [6; 32],
+            account_curve: [5; 32].into(),
+            nonce: [6; 32].into(),
             expires_milliseconds: 1_800_000_300_000,
         },
         account_signature: vec![],
@@ -97,30 +97,56 @@ fn binary_state_typed_authority_signs_without_returning_state_and_rejects_confus
 
 #[test]
 fn transition_ffi_requires_full_valid_plan_own_actor_and_never_returns_state() {
-    use chrono_protocol_mls::pairwise_transition::{PairwiseTransitionSignRequest, TransitionConfirmation};
-    let value: Value = serde_json::from_str(include_str!("../../../../test-vectors/transition-public-vectors.json")).unwrap();
-    let mut confirmation: TransitionConfirmation = serde_json::from_value(value["confirmation"].clone()).unwrap();
+    use chrono_protocol_mls::pairwise_transition::{
+        PairwiseTransitionSignRequest, TransitionConfirmation,
+    };
+    let value: Value = serde_json::from_str(include_str!(
+        "../../../../test-vectors/transition-public-vectors.json"
+    ))
+    .unwrap();
+    let mut confirmation: TransitionConfirmation =
+        serde_json::from_value(value["confirmation"].clone()).unwrap();
     let head = Snapshot::bootstrap(&confirmation.plan.members[0].credential).unwrap();
     confirmation.plan.members[0].head_ed = head.public_identity().1.try_into().unwrap();
-    let mut request = PairwiseTransitionSignRequest { confirmation, now_milliseconds: 900_000 };
+    let mut request = PairwiseTransitionSignRequest {
+        confirmation,
+        now_milliseconds: 900_000,
+    };
     let state = Zeroizing::new(head.encode_compact_secret().unwrap());
     let body = serde_json::to_vec(&request).unwrap();
     assert!(body.len() < 16 * 1024);
-    let (output, returned_state) = invoke(json!({"operation":"sign_pairwise_transition","body":body}), &state);
+    let (output, returned_state) = invoke(
+        json!({"operation":"sign_pairwise_transition","body":body}),
+        &state,
+    );
     assert!(output["status"] == 0 && !returned_state && output.get("state").is_none());
     assert!(output["signature"].as_array().unwrap().len() == 64);
-    let (domain, _) = invoke(json!({"operation":"sign_pairwise_identity","body":body}), &state);
+    let (domain, _) = invoke(
+        json!({"operation":"sign_pairwise_identity","body":body}),
+        &state,
+    );
     assert!(domain["status"] != 0 && domain.get("signature").is_none());
     request.confirmation.actor_head_id = request.confirmation.plan.members[1].head_id;
-    let (other_actor, returned_state) = invoke(json!({"operation":"sign_pairwise_transition","body":serde_json::to_vec(&request).unwrap()}), &state);
-    assert!(other_actor["status"] != 0 && !returned_state && other_actor.get("signature").is_none());
+    let (other_actor, returned_state) = invoke(
+        json!({"operation":"sign_pairwise_transition","body":serde_json::to_vec(&request).unwrap()}),
+        &state,
+    );
+    assert!(
+        other_actor["status"] != 0 && !returned_state && other_actor.get("signature").is_none()
+    );
     request.confirmation.actor_head_id = request.confirmation.plan.members[0].head_id;
     request.now_milliseconds = request.confirmation.plan.expires_milliseconds;
-    let (expired, _) = invoke(json!({"operation":"sign_pairwise_transition","body":serde_json::to_vec(&request).unwrap()}), &state);
+    let (expired, _) = invoke(
+        json!({"operation":"sign_pairwise_transition","body":serde_json::to_vec(&request).unwrap()}),
+        &state,
+    );
     assert!(expired["status"] != 0 && expired.get("signature").is_none());
     let mut unknown = serde_json::to_value(request).unwrap();
     unknown["plan_digest"] = "caller-supplied".into();
-    let (unknown, _) = invoke(json!({"operation":"sign_pairwise_transition","body":serde_json::to_vec(&unknown).unwrap()}), &state);
+    let (unknown, _) = invoke(
+        json!({"operation":"sign_pairwise_transition","body":serde_json::to_vec(&unknown).unwrap()}),
+        &state,
+    );
     assert!(unknown["status"] != 0 && unknown.get("signature").is_none());
     assert!(*state == *Zeroizing::new(head.encode_compact_secret().unwrap()));
 }

@@ -10,11 +10,11 @@
 use prost::Message;
 #[path = "support/history_fixture.rs"]
 mod history_fixture;
-use chrono_protocol_media::{archive_key, Binding};
 use chrono_protocol_codec::{
     history::{Delivery, HistoryMessage, MessageKind, Protection, SenderState},
     AttachmentManifest,
 };
+use chrono_protocol_media::{archive_key, Binding};
 use std::{
     ffi::c_void,
     os::unix::fs::PermissionsExt,

@@ -8,7 +8,7 @@
  */
 
 let engine;
-// Same bounds as the Rust FFI (MAX_REQUEST, MAX_STATE in core/e2ee-mls/ffi/src/lib.rs),
+// Same bounds as the Rust FFI (MAX_REQUEST, MAX_STATE in core/e2ee-mls/ffi/src/limits.rs),
 // which enforces them; checked here before wasm-bindgen copies the input.
 // scripts/tests keeps the values in step.
 const MAX_REQUEST = 128 * 1024 * 1024;

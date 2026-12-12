@@ -7,12 +7,12 @@
  * SPDX-License-Identifier: MIT
  */
 
-use prost::Message;
 use chrono_protocol_media::{
     history_archive::{self, HistoryMessage},
     history_roster_archive::{self as roster, Builder, HistoryConversation},
     Result,
 };
+use prost::Message;
 fn conversation(thread: &str) -> HistoryConversation {
     HistoryConversation {
         version: 1,

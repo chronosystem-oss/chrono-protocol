@@ -50,16 +50,23 @@ impl CredentialBinding {
     }
 
     pub fn decode(bytes: &[u8]) -> Result<Self> {
-        if bytes.len() != CREDENTIAL_SIZE || &bytes[..8] != b"STIDENT1" {
+        if bytes.len() != CREDENTIAL_SIZE {
+            return Err(Error::InvalidInput);
+        }
+        // The length is exactly CREDENTIAL_SIZE (8 + 1 + 16 + 16 + 8), so none of the splits below can fail.
+        let (magic, rest) = bytes.split_first_chunk::<8>().ok_or(Error::InvalidInput)?;
+        let (environment, rest) = rest.split_first().ok_or(Error::InvalidInput)?;
+        let (account, rest) = rest.split_first_chunk::<16>().ok_or(Error::InvalidInput)?;
+        let (device, rest) = rest.split_first_chunk::<16>().ok_or(Error::InvalidInput)?;
+        let (identity_epoch, _) = rest.split_first_chunk::<8>().ok_or(Error::InvalidInput)?;
+        if magic != b"STIDENT1" {
             return Err(Error::InvalidInput);
         }
         let value = Self {
-            environment: bytes[8],
-            account: bytes[9..25].try_into().map_err(|_| Error::InvalidInput)?,
-            device: bytes[25..41].try_into().map_err(|_| Error::InvalidInput)?,
-            identity_epoch: u64::from_be_bytes(
-                bytes[41..49].try_into().map_err(|_| Error::InvalidInput)?,
-            ),
+            environment: *environment,
+            account: *account,
+            device: *device,
+            identity_epoch: u64::from_be_bytes(*identity_epoch),
         };
         value.validate()?;
         Ok(value)
@@ -129,7 +136,10 @@ impl RoutingBinding {
                 .blob_ids
                 .iter()
                 .any(|id| id.len() != 16 || id.iter().all(|b| *b == 0))
-            || self.blob_ids.windows(2).any(|ids| ids[0] >= ids[1])
+            || self
+                .blob_ids
+                .windows(2)
+                .any(|ids| matches!(ids, [a, b] if a >= b))
         {
             return Err(Error::InvalidInput);
         }
@@ -168,8 +178,8 @@ impl<'a> ValidatedRouting<'a> {
 }
 
 pub use chrono_protocol_codec::control::MessageControl;
-pub use chrono_protocol_codec::{AttachmentManifest, ThumbnailManifest};
 pub use chrono_protocol_codec::secret_bytes;
+pub use chrono_protocol_codec::{AttachmentManifest, ThumbnailManifest};
 
 #[derive(Clone, PartialEq, Message)]
 #[prost(skip_debug)]
@@ -419,16 +429,31 @@ pub fn validate_enrollment_content(
 ) -> Result<()> {
     CredentialBinding::decode(identity)?;
     let offset = ENROLLMENT_DOMAIN.len();
-    if public_key.len() != 32
-        || content.len() != offset + 16 + CREDENTIAL_SIZE + 32 + 32 + 8
-        || !content.starts_with(ENROLLMENT_DOMAIN)
-        || content[offset..offset + 16].iter().all(|b| *b == 0)
-        || &content[offset + 16..offset + 16 + CREDENTIAL_SIZE] != identity
-        || &content[offset + 16 + CREDENTIAL_SIZE..offset + 16 + CREDENTIAL_SIZE + 32] != public_key
-        || content[content.len() - 40..content.len() - 8]
-            .iter()
-            .all(|b| *b == 0)
-        || content[content.len() - 8..].iter().all(|b| *b == 0)
+    if public_key.len() != 32 || content.len() != offset + 16 + CREDENTIAL_SIZE + 32 + 32 + 8 {
+        return Err(Error::InvalidInput);
+    }
+    // The length is exactly the sum above, so none of the splits below can fail.
+    let Some((domain, rest)) = content.split_at_checked(offset) else {
+        return Err(Error::InvalidInput);
+    };
+    let Some((nonce, rest)) = rest.split_first_chunk::<16>() else {
+        return Err(Error::InvalidInput);
+    };
+    let Some((credential, rest)) = rest.split_at_checked(CREDENTIAL_SIZE) else {
+        return Err(Error::InvalidInput);
+    };
+    let Some((signed_key, rest)) = rest.split_first_chunk::<32>() else {
+        return Err(Error::InvalidInput);
+    };
+    let Some((digest, last)) = rest.split_first_chunk::<32>() else {
+        return Err(Error::InvalidInput);
+    };
+    if domain != ENROLLMENT_DOMAIN
+        || nonce.iter().all(|b| *b == 0)
+        || credential != identity
+        || signed_key.as_slice() != public_key
+        || digest.iter().all(|b| *b == 0)
+        || last.iter().all(|b| *b == 0)
     {
         return Err(Error::InvalidInput);
     }

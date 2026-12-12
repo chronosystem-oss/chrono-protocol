@@ -12,11 +12,11 @@ use crate::{
     archive::Presence, history_archive as old, history_export::Layout,
     history_roster_archive::HistoryConversation, Error, Result, SensitiveBuffer,
 };
-use prost::Message;
 use chrono_protocol_codec::{
     history06::{History06Message, LegacyLimits, LegacyRole, ARCHIVE_MAGIC, MAX_HISTORY06_RECORD},
     history_roster::{MAX_CONVERSATIONS, MAX_CONVERSATION_RECORD},
 };
+use prost::Message;
 use std::{
     collections::{HashMap, HashSet},
     io::{Read, Write},
@@ -328,9 +328,11 @@ impl Measurement {
             if count == 0 {
                 return Err(Error::Rejected);
             }
-            hash.update(&bytes.0[..count])?;
-            output.write_all(&bytes.0[..count])?;
-            crate::sodium::wipe(&mut bytes.0[..count]);
+            // count <= bytes.0.len() for an honest Read; a larger count is an I/O failure.
+            let filled = bytes.0.get_mut(..count).ok_or(Error::Io)?;
+            hash.update(filled)?;
+            output.write_all(filled)?;
+            crate::sodium::wipe(filled);
         }
         if !crate::sodium::digest_equal(&hash.finish()?, digest) {
             return Err(Error::Rejected);

@@ -7,7 +7,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-use chrono_protocol_ratchet_contract::{CredentialBinding, Error, IdentityStatement, PrekeyBatchStatement};
+use chrono_protocol_ratchet_contract::{
+    CredentialBinding, Error, IdentityStatement, PrekeyBatchStatement,
+};
 use serde_json::Value;
 
 fn vectors() -> Value {
@@ -66,7 +68,7 @@ fn reject_unknown_fields_profile_and_admission_replay() {
     id.sub_generation = 0;
     assert!(id.canonical_bytes().is_err());
     id = identity();
-    id.global_head_ed = [0; 32];
+    id.global_head_ed = [0; 32].into();
     assert!(id.canonical_bytes().is_err());
 }
 #[test]
@@ -89,7 +91,7 @@ fn batch_rejects_ambiguous_keys_and_time_bounds() {
     b.keys[1].curve_key = b.keys[0].curve_key;
     assert!(b.canonical_bytes().is_err());
     b = original.clone();
-    b.keys[0].curve_key = [0; 32];
+    b.keys[0].curve_key = [0; 32].into();
     assert!(b.canonical_bytes().is_err());
     b = original.clone();
     b.not_after_milliseconds = u64::MAX;
@@ -97,4 +99,17 @@ fn batch_rejects_ambiguous_keys_and_time_bounds() {
     b = original;
     b.keys.clear();
     assert!(b.canonical_bytes().is_err());
+}
+#[test]
+fn typed_fields_keep_the_json_form() {
+    // Identifiers, keys and profiles are newtypes; their JSON stays the plain value.
+    let all = vectors();
+    assert_eq!(
+        serde_json::to_value(identity()).unwrap(),
+        all["identity"]["input"]
+    );
+    assert_eq!(
+        serde_json::to_value(batch()).unwrap(),
+        all["prekey_batch"]["input"]
+    );
 }

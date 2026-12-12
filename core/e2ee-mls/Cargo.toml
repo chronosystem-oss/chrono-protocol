@@ -1,6 +1,6 @@
 [package]
 name = "chrono-protocol-mls"
-version = "1.0.0-rc.1"
+version = "1.1.0"
 edition = "2021"
 rust-version = "1.91.0"
 publish = false
@@ -48,3 +48,15 @@ openmls_memory_storage = { path = "vendor/memory_storage" }
 
 ed25519-dalek = { path = "vendor/ed25519_dalek" }
 curve25519-dalek = { path = "vendor/curve25519_dalek" }
+
+[lints.clippy]
+# Own code only: exhaustive matches on own enums, no panicking access or unwrap in
+# library code. clippy.toml allows unwrap, expect, panic and indexing in tests.
+# Vendored crates are not covered.
+all = { level = "deny", priority = -1 }
+wildcard_enum_match_arm = "deny"
+match_wildcard_for_single_variants = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"

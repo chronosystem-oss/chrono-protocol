@@ -39,15 +39,15 @@ def main():
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for platform in ('apple','android','web'):
             package = output / platform
-            sign(package, '1.0.0-rc.1', secret)
-            result = verify(package, public, expected_version='1.0.0-rc.1')
+            sign(package, '1.1.0', secret)
+            result = verify(package, public, expected_version='1.1.0')
             extra = package / 'unexpected-file'; extra.write_bytes(b'public dummy tamper')
             rejected = False
-            try: verify(package, public, expected_version='1.0.0-rc.1')
+            try: verify(package, public, expected_version='1.1.0')
             except ValueError: rejected = True
             finally: extra.unlink()
             if not rejected: raise ValueError('package tamper not rejected')
-            verify(package, public, expected_version='1.0.0-rc.1')
+            verify(package, public, expected_version='1.1.0')
             records[platform] = {'signedAndVerified': True, 'addedFileRejected': True,
                 'files':len(result['files']), 'manifestSHA256': hashlib.sha256((package/'ARTIFACTS.json').read_bytes()).hexdigest()}
         # Public dummy key allows later verification; private dummy key is destroyed.

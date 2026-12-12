@@ -17,8 +17,13 @@
 //! MGF1-SHA384, 48-byte salt), 2048-bit modulus and e = 65537, at most two at once.
 //! The pending state holds the blinding inverses and is secret.
 use crate::{Error, Result};
-use blind_rsa_signatures::{BlindSignature, BlindingResult, BlindMessage, DefaultRng, PublicKeySha384PSSDeterministic, Secret};
-use openmls_traits::{crypto::OpenMlsCrypto, random::OpenMlsRand, types::HashType, OpenMlsProvider};
+use blind_rsa_signatures::{
+    BlindMessage, BlindSignature, BlindingResult, DefaultRng, PublicKeySha384PSSDeterministic,
+    Secret,
+};
+use openmls_traits::{
+    crypto::OpenMlsCrypto, random::OpenMlsRand, types::HashType, OpenMlsProvider,
+};
 use serde::Deserialize;
 use zeroize::{Zeroize, Zeroizing};
 
@@ -90,7 +95,9 @@ impl Drop for TokenPending {
 }
 
 fn sha256(parts: &[&[u8]]) -> Result<[u8; 32]> {
-    let digest = crate::ProfileProvider::default().crypto().hash(HashType::Sha2_256, &parts.concat())
+    let digest = crate::ProfileProvider::default()
+        .crypto()
+        .hash(HashType::Sha2_256, &parts.concat())
         .map_err(|_| Error::CryptoRejected)?;
     digest.try_into().map_err(|_| Error::CryptoRejected)
 }
@@ -112,13 +119,18 @@ fn validated_key(spki: &[u8], bits: Option<usize>) -> Result<IssuerKey> {
     let components = key.components();
     let n = components.n();
     let e = components.e();
-    let leading = n.iter().position(|b| *b != 0).ok_or(Error::InvalidInput)?;
-    let n_bits = (n.len() - leading) * 8 - n[leading].leading_zeros() as usize;
+    let (leading, first) = n
+        .iter()
+        .enumerate()
+        .find(|(_, b)| **b != 0)
+        .ok_or(Error::InvalidInput)?;
+    let n_bits = (n.len() - leading) * 8 - first.leading_zeros() as usize;
     if bits.is_some_and(|b| b != n_bits) {
         return Err(Error::InvalidInput);
     }
     let e_start = e.iter().position(|b| *b != 0).ok_or(Error::InvalidInput)?;
-    if e[e_start..] != [0x01, 0x00, 0x01] {
+    // `e_start` came from `position` on `e`, so `get` always succeeds.
+    if e.get(e_start..).ok_or(Error::InvalidInput)? != [0x01, 0x00, 0x01] {
         return Err(Error::InvalidInput);
     }
     Ok(key)
@@ -126,7 +138,10 @@ fn validated_key(spki: &[u8], bits: Option<usize>) -> Result<IssuerKey> {
 
 /// `TokenChallenge` with empty redemption context and origin info (RFC 9577 §2.1.1).
 pub fn challenge_digest(issuer_name: &[u8]) -> Result<[u8; 32]> {
-    if issuer_name.is_empty() || issuer_name.len() > 255 || !issuer_name.iter().all(|b| b.is_ascii_graphic()) {
+    if issuer_name.is_empty()
+        || issuer_name.len() > 255
+        || !issuer_name.iter().all(|b| b.is_ascii_graphic())
+    {
         return Err(Error::InvalidInput);
     }
     let mut challenge = Vec::with_capacity(2 + 2 + issuer_name.len() + 1 + 2);
@@ -149,18 +164,25 @@ fn token_input(nonce: &[u8], challenge_digest: &[u8], key_id: &[u8]) -> Vec<u8> 
 
 /// Blinds `count` new tokens for the first of the issuer's active keys.
 pub fn token_request(keys: &[Vec<u8>], issuer_name: &[u8], count: usize) -> Result<TokenIssuance> {
-    if keys.is_empty() || keys.len() > MAX_ISSUER_KEYS || count == 0 || count > MAX_TOKENS_PER_REQUEST {
+    if keys.is_empty()
+        || keys.len() > MAX_ISSUER_KEYS
+        || count == 0
+        || count > MAX_TOKENS_PER_REQUEST
+    {
         return Err(Error::InvalidInput);
     }
     for spki in keys {
         issuer_key(spki)?;
     }
-    let spki = &keys[0];
+    // `keys` is non-empty (checked above), so `first` always succeeds.
+    let spki = keys.first().ok_or(Error::InvalidInput)?;
     let key = issuer_key(spki)?;
     let key_id = sha256(&[spki])?;
     let digest = challenge_digest(issuer_name)?;
     let mut requests = Vec::with_capacity(count * TOKEN_REQUEST_SIZE);
-    let mut pending = Zeroizing::new(Vec::with_capacity(4 + 1 + 2 + spki.len() + 32 + 1 + count * (TOKEN_NONCE_SIZE + TOKEN_NK)));
+    let mut pending = Zeroizing::new(Vec::with_capacity(
+        4 + 1 + 2 + spki.len() + 32 + 1 + count * (TOKEN_NONCE_SIZE + TOKEN_NK),
+    ));
     pending.extend_from_slice(PENDING_MAGIC);
     pending.push(PENDING_VERSION);
     pending.extend_from_slice(&(spki.len() as u16).to_be_bytes());
@@ -169,9 +191,14 @@ pub fn token_request(keys: &[Vec<u8>], issuer_name: &[u8], count: usize) -> Resu
     pending.push(count as u8);
     let mut rng = DefaultRng;
     for _ in 0..count {
-        let nonce: [u8; TOKEN_NONCE_SIZE] = crate::ProfileProvider::default().rand().random_array().map_err(|_| Error::CryptoRejected)?;
+        let nonce: [u8; TOKEN_NONCE_SIZE] = crate::ProfileProvider::default()
+            .rand()
+            .random_array()
+            .map_err(|_| Error::CryptoRejected)?;
         let input = token_input(&nonce, &digest, &key_id);
-        let mut blinded = key.blind(&mut rng, &input).map_err(|_| Error::CryptoRejected)?;
+        let mut blinded = key
+            .blind(&mut rng, &input)
+            .map_err(|_| Error::CryptoRejected)?;
         if blinded.blind_message.len() != TOKEN_NK || blinded.secret.len() != TOKEN_NK {
             blinded.secret.0.zeroize();
             return Err(Error::CryptoRejected);
@@ -183,19 +210,24 @@ pub fn token_request(keys: &[Vec<u8>], issuer_name: &[u8], count: usize) -> Resu
         pending.extend_from_slice(&blinded.secret);
         blinded.secret.0.zeroize();
     }
-    Ok(TokenIssuance { requests, pending: TokenPending(std::mem::take(&mut *pending)) })
+    Ok(TokenIssuance {
+        requests,
+        pending: TokenPending(std::mem::take(&mut *pending)),
+    })
 }
 
 /// Unblinds the issuer's responses into tokens; every token's signature is checked.
 pub fn token_finalize(pending: &TokenPending, responses: &[u8]) -> Result<Vec<u8>> {
     let bytes = pending.as_bytes();
-    let rest = bytes.strip_prefix(PENDING_MAGIC.as_slice()).ok_or(Error::InvalidInput)?;
+    let rest = bytes
+        .strip_prefix(PENDING_MAGIC.as_slice())
+        .ok_or(Error::InvalidInput)?;
     let (&version, rest) = rest.split_first().ok_or(Error::InvalidInput)?;
-    if version != PENDING_VERSION || rest.len() < 2 {
+    if version != PENDING_VERSION {
         return Err(Error::InvalidInput);
     }
-    let spki_len = u16::from_be_bytes([rest[0], rest[1]]) as usize;
-    let rest = &rest[2..];
+    let (spki_len, rest) = rest.split_first_chunk::<2>().ok_or(Error::InvalidInput)?;
+    let spki_len = u16::from_be_bytes(*spki_len) as usize;
     if rest.len() < spki_len + 32 + 1 {
         return Err(Error::InvalidInput);
     }
@@ -203,7 +235,10 @@ pub fn token_finalize(pending: &TokenPending, responses: &[u8]) -> Result<Vec<u8
     let (digest, rest) = rest.split_at(32);
     let (&count, items) = rest.split_first().ok_or(Error::InvalidInput)?;
     let count = count as usize;
-    if count == 0 || count > MAX_TOKENS_PER_REQUEST || items.len() != count * (TOKEN_NONCE_SIZE + TOKEN_NK) {
+    if count == 0
+        || count > MAX_TOKENS_PER_REQUEST
+        || items.len() != count * (TOKEN_NONCE_SIZE + TOKEN_NK)
+    {
         return Err(Error::InvalidInput);
     }
     if responses.len() != count * TOKEN_NK {
@@ -212,7 +247,12 @@ pub fn token_finalize(pending: &TokenPending, responses: &[u8]) -> Result<Vec<u8
     let key = issuer_key(spki)?;
     let key_id = sha256(&[spki])?;
     let mut tokens = Vec::with_capacity(count * TOKEN_SIZE);
-    for (item, response) in items.as_chunks::<{TOKEN_NONCE_SIZE + TOKEN_NK}>().0.iter().zip(responses.as_chunks::<TOKEN_NK>().0.iter()) {
+    for (item, response) in items
+        .as_chunks::<{ TOKEN_NONCE_SIZE + TOKEN_NK }>()
+        .0
+        .iter()
+        .zip(responses.as_chunks::<TOKEN_NK>().0.iter())
+    {
         let (nonce, inverse) = item.split_at(TOKEN_NONCE_SIZE);
         let input = token_input(nonce, digest, &key_id);
         let authenticator = unblind(&key, response, inverse, &input)?;
@@ -239,7 +279,12 @@ pub(crate) mod testing {
     use super::*;
 
     /// Unblind-and-verify with any modulus size, for the RFC 9474 A.3 (4096-bit) vector.
-    pub fn unblind_any(spki: &[u8], blind_sig: &[u8], inverse: &[u8], message: &[u8]) -> Result<Vec<u8>> {
+    pub fn unblind_any(
+        spki: &[u8],
+        blind_sig: &[u8],
+        inverse: &[u8],
+        message: &[u8],
+    ) -> Result<Vec<u8>> {
         let key = validated_key(spki, None)?;
         unblind(&key, blind_sig, inverse, message)
     }

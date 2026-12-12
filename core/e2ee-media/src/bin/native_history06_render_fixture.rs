@@ -8,7 +8,7 @@
  */
 
 //! Public dummy archive for actual recovered legacy UI rendering. No live data.
-use prost::Message;
+use chrono_protocol_codec::{history::HistoryMessage, history06::*};
 use chrono_protocol_media::{
     archive::Presence,
     history06_archive::{FileReference, Limits},
@@ -17,7 +17,7 @@ use chrono_protocol_media::{
     history_roster_archive::HistoryConversation,
     *,
 };
-use chrono_protocol_codec::{history::HistoryMessage, history06::*};
+use prost::Message;
 use std::{
     io::{Cursor, Read, Write},
     os::unix::fs::{OpenOptionsExt, PermissionsExt},

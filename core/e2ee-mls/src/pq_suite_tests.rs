@@ -14,9 +14,14 @@ use super::*;
 use openmls_rust_crypto::OpenMlsRustCrypto;
 
 fn identity(v: u8) -> Vec<u8> {
-    CredentialBinding { environment: 1, account: [v; 16], device: [v + 20; 16], identity_epoch: 1 }
-        .encode()
-        .unwrap()
+    CredentialBinding {
+        environment: 1,
+        account: [v; 16],
+        device: [v + 20; 16],
+        identity_epoch: 1,
+    }
+    .encode()
+    .unwrap()
 }
 
 #[test]
@@ -29,7 +34,10 @@ fn key_package_carries_suite_0x0010_and_verifies() {
     let (id, public) = bob.public_identity();
     assert!(verify_key_package(&wire, id, public).is_ok());
     // ML-KEM-768 + X25519 public keys are 1216 bytes (init key and leaf encryption key).
-    assert!(wire.len() > 2 * 1216 && wire.len() <= 16_384, "server KeyPackage limit");
+    assert!(
+        wire.len() > 2 * 1216 && wire.len() <= 16_384,
+        "server KeyPackage limit"
+    );
 }
 
 #[test]
@@ -42,7 +50,9 @@ fn classical_suite_key_package_is_rejected() {
         credential: BasicCredential::new(id.clone()).into(),
         signature_key: signer.to_public_vec().into(),
     };
-    let package = KeyPackage::builder().build(suite, &provider, &signer, credential).unwrap();
+    let package = KeyPackage::builder()
+        .build(suite, &provider, &signer, credential)
+        .unwrap();
     let wire = package.key_package().tls_serialize_detached().unwrap();
     assert_eq!(&wire[2..4], &[0x00, 0x01]);
     assert!(verify_key_package(&wire, &id, &signer.to_public_vec()).is_err());
@@ -55,7 +65,11 @@ fn open_join_update_and_message_sizes_fit_the_limits() {
     let package = evaluate(&bob, Operation::KeyPackage).unwrap();
     let open = evaluate_pinned(
         &alice,
-        Operation::Open { group_id: vec![7; 16], peer_identity: identity(2), key_package: package.wire.clone().unwrap() },
+        Operation::Open {
+            group_id: vec![7; 16],
+            peer_identity: identity(2),
+            key_package: package.wire.clone().unwrap(),
+        },
         bob.public_identity().1,
     )
     .unwrap();
@@ -63,18 +77,44 @@ fn open_join_update_and_message_sizes_fit_the_limits() {
     let welcome = open.welcome.clone().unwrap();
     let joined = evaluate_pinned(
         &package.next,
-        Operation::Join { group_id: vec![7; 16], peer_identity: identity(1), welcome: welcome.clone() },
+        Operation::Join {
+            group_id: vec![7; 16],
+            peer_identity: identity(1),
+            welcome: welcome.clone(),
+        },
         alice.public_identity().1,
     )
     .unwrap();
-    let alice = evaluate_in_group(&open.next, &[7; 16], Operation::MergeAcceptedCommit).unwrap().prepared.next;
+    let alice = evaluate_in_group(&open.next, &[7; 16], Operation::MergeAcceptedCommit)
+        .unwrap()
+        .prepared
+        .next;
     let update = evaluate_in_group(&alice, &[7; 16], Operation::Update).unwrap();
     let update_wire = update.prepared.wire.clone().unwrap();
-    let bob = evaluate_in_group(&joined.next, &[7; 16], Operation::ReceiveControl(update_wire.clone())).unwrap().prepared.next;
-    let alice = evaluate_in_group(&update.prepared.next, &[7; 16], Operation::MergeAcceptedCommit).unwrap().prepared.next;
-    let (sa, ea) = export_secret_in_group(&alice, &[7; 16], "Chrono test exporter v1", b"pq", 32).unwrap();
-    let (sb, eb) = export_secret_in_group(&bob, &[7; 16], "Chrono test exporter v1", b"pq", 32).unwrap();
-    assert!(sa == sb && ea == eb && ea == 2, "both members reach the same epoch after a PQ UpdatePath");
+    let bob = evaluate_in_group(
+        &joined.next,
+        &[7; 16],
+        Operation::ReceiveControl(update_wire.clone()),
+    )
+    .unwrap()
+    .prepared
+    .next;
+    let alice = evaluate_in_group(
+        &update.prepared.next,
+        &[7; 16],
+        Operation::MergeAcceptedCommit,
+    )
+    .unwrap()
+    .prepared
+    .next;
+    let (sa, ea) =
+        export_secret_in_group(&alice, &[7; 16], "Chrono test exporter v1", b"pq", 32).unwrap();
+    let (sb, eb) =
+        export_secret_in_group(&bob, &[7; 16], "Chrono test exporter v1", b"pq", 32).unwrap();
+    assert!(
+        sa == sb && ea == eb && ea == 2,
+        "both members reach the same epoch after a PQ UpdatePath"
+    );
     for (name, len) in [
         ("key_package", package.wire.as_ref().unwrap().len()),
         ("open_commit", commit.len()),

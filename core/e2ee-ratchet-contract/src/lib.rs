@@ -13,6 +13,12 @@
 use serde::{Deserialize, Serialize};
 
 pub mod transition;
+mod types;
+
+pub use types::{
+    AccountId, BatchId, Curve25519Public, DeviceId, Ed25519Public, HeadId, KeyId, Nonce,
+    OperationId, PlanId, Profile, ScopeId, Sha256Digest, SubidentityId, ThreadId,
+};
 
 pub const PROFILE: &str = "safetap.pairwise.olm.v2.fullmac.v1";
 pub const PROTOCOL_VERSION: u16 = 1;
@@ -34,37 +40,44 @@ pub type Result<T> = std::result::Result<T, Error>;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CredentialBinding {
     pub environment: u8,
-    pub account: [u8; 16],
-    pub device: [u8; 16],
+    pub account: AccountId,
+    pub device: DeviceId,
     pub identity_epoch: u64,
 }
 impl CredentialBinding {
     pub fn encode(&self) -> Result<Vec<u8>> {
         if !(1..=3).contains(&self.environment)
-            || self.account == [0; 16]
-            || self.device == [0; 16]
+            || self.account.is_zero()
+            || self.device.is_zero()
             || !positive_long(self.identity_epoch)
         {
             return Err(Error::InvalidInput);
         }
         let mut out = b"STIDENT1".to_vec();
         out.push(self.environment);
-        out.extend(self.account);
-        out.extend(self.device);
+        out.extend(self.account.0);
+        out.extend(self.device.0);
         out.extend(self.identity_epoch.to_be_bytes());
         Ok(out)
     }
     pub fn decode(input: &[u8]) -> Result<Self> {
-        if input.len() != 49 || !input.starts_with(b"STIDENT1") {
+        if input.len() != 49 {
             return Err(Error::InvalidInput);
         }
+        // The length is exactly 49 (8 + 1 + 16 + 16 + 8), so the splits succeed.
+        let (magic, rest) = input.split_first_chunk::<8>().ok_or(Error::InvalidInput)?;
+        let (environment, rest) = rest.split_first().ok_or(Error::InvalidInput)?;
+        if magic != b"STIDENT1" {
+            return Err(Error::InvalidInput);
+        }
+        let (account, rest) = rest.split_first_chunk::<16>().ok_or(Error::InvalidInput)?;
+        let (device, rest) = rest.split_first_chunk::<16>().ok_or(Error::InvalidInput)?;
+        let epoch = rest.first_chunk::<8>().ok_or(Error::InvalidInput)?;
         let value = Self {
-            environment: input[8],
-            account: input[9..25].try_into().map_err(|_| Error::InvalidInput)?,
-            device: input[25..41].try_into().map_err(|_| Error::InvalidInput)?,
-            identity_epoch: u64::from_be_bytes(
-                input[41..49].try_into().map_err(|_| Error::InvalidInput)?,
-            ),
+            environment: *environment,
+            account: AccountId(*account),
+            device: DeviceId(*device),
+            identity_epoch: u64::from_be_bytes(*epoch),
         };
         value.encode()?;
         Ok(value)
@@ -74,31 +87,31 @@ impl CredentialBinding {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct IdentityStatement {
-    pub operation_id: [u8; 16],
-    pub global_head_id: [u8; 16],
+    pub operation_id: OperationId,
+    pub global_head_id: HeadId,
     pub credential: Vec<u8>,
-    pub global_head_ed: [u8; 32],
-    pub profile: String,
-    pub minimum_profile: String,
+    pub global_head_ed: Ed25519Public,
+    pub profile: Profile,
+    pub minimum_profile: Profile,
     pub capability_revision: u64,
     pub protocol_version: u16,
     pub sub_generation: u64,
-    pub account_ed: [u8; 32],
-    pub account_curve: [u8; 32],
-    pub nonce: [u8; 32],
+    pub account_ed: Ed25519Public,
+    pub account_curve: Curve25519Public,
+    pub nonce: Nonce,
     pub expires_milliseconds: u64,
 }
 impl IdentityStatement {
     pub fn validate(&self) -> Result<()> {
         CredentialBinding::decode(&self.credential)?;
-        if self.operation_id == [0; 16]
-            || self.global_head_id == [0; 16]
-            || self.global_head_ed == [0; 32]
-            || self.account_ed == [0; 32]
-            || self.account_curve == [0; 32]
-            || self.nonce == [0; 32]
-            || self.profile != PROFILE
-            || self.minimum_profile != PROFILE
+        if self.operation_id.is_zero()
+            || self.global_head_id.is_zero()
+            || self.global_head_ed.is_zero()
+            || self.account_ed.is_zero()
+            || self.account_curve.is_zero()
+            || self.nonce.is_zero()
+            || !self.profile.is_current()
+            || !self.minimum_profile.is_current()
             || self.protocol_version != PROTOCOL_VERSION
             || self.capability_revision != 1
             || self.sub_generation != 1
@@ -126,18 +139,18 @@ impl IdentityStatement {
     pub fn canonical_bytes(&self) -> Result<Vec<u8>> {
         self.validate()?;
         let mut out = IDENTITY_DOMAIN.to_vec();
-        out.extend(self.operation_id);
-        out.extend(self.global_head_id);
+        out.extend(self.operation_id.0);
+        out.extend(self.global_head_id.0);
         out.extend(&self.credential);
-        out.extend(self.global_head_ed);
+        out.extend(self.global_head_ed.0);
         put_profile(&mut out, &self.profile);
         put_profile(&mut out, &self.minimum_profile);
         out.extend(self.capability_revision.to_be_bytes());
         out.extend(self.protocol_version.to_be_bytes());
         out.extend(self.sub_generation.to_be_bytes());
-        out.extend(self.account_ed);
-        out.extend(self.account_curve);
-        out.extend(self.nonce);
+        out.extend(self.account_ed.0);
+        out.extend(self.account_curve.0);
+        out.extend(self.nonce.0);
         out.extend(self.expires_milliseconds.to_be_bytes());
         Ok(out)
     }
@@ -146,17 +159,17 @@ impl IdentityStatement {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct PrekeyEntry {
-    pub key_id: [u8; 16],
-    pub curve_key: [u8; 32],
+    pub key_id: KeyId,
+    pub curve_key: Curve25519Public,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct PrekeyBatchStatement {
-    pub batch_id: [u8; 16],
-    pub subidentity_id: [u8; 16],
-    pub global_head_id: [u8; 16],
+    pub batch_id: BatchId,
+    pub subidentity_id: SubidentityId,
+    pub global_head_id: HeadId,
     pub credential: Vec<u8>,
-    pub profile: String,
+    pub profile: Profile,
     pub protocol_version: u16,
     pub not_before_milliseconds: u64,
     pub not_after_milliseconds: u64,
@@ -165,10 +178,10 @@ pub struct PrekeyBatchStatement {
 impl PrekeyBatchStatement {
     pub fn validate(&self) -> Result<()> {
         CredentialBinding::decode(&self.credential)?;
-        if self.batch_id == [0; 16]
-            || self.subidentity_id == [0; 16]
-            || self.global_head_id == [0; 16]
-            || self.profile != PROFILE
+        if self.batch_id.is_zero()
+            || self.subidentity_id.is_zero()
+            || self.global_head_id.is_zero()
+            || !self.profile.is_current()
             || self.protocol_version != PROTOCOL_VERSION
             || !positive_long(self.not_before_milliseconds)
             || !positive_long(self.not_after_milliseconds)
@@ -179,11 +192,11 @@ impl PrekeyBatchStatement {
             || self
                 .keys
                 .iter()
-                .any(|k| k.key_id == [0; 16] || k.curve_key == [0; 32])
+                .any(|k| k.key_id.is_zero() || k.curve_key.is_zero())
             || self
                 .keys
                 .windows(2)
-                .any(|pair| pair[0].key_id >= pair[1].key_id)
+                .any(|pair| matches!(pair, [a, b] if a.key_id >= b.key_id))
         {
             return Err(Error::InvalidInput);
         }
@@ -208,9 +221,9 @@ impl PrekeyBatchStatement {
     pub fn canonical_bytes(&self) -> Result<Vec<u8>> {
         self.validate()?;
         let mut out = PREKEY_DOMAIN.to_vec();
-        out.extend(self.batch_id);
-        out.extend(self.subidentity_id);
-        out.extend(self.global_head_id);
+        out.extend(self.batch_id.0);
+        out.extend(self.subidentity_id.0);
+        out.extend(self.global_head_id.0);
         out.extend(&self.credential);
         put_profile(&mut out, &self.profile);
         out.extend(self.protocol_version.to_be_bytes());
@@ -218,8 +231,8 @@ impl PrekeyBatchStatement {
         out.extend(self.not_after_milliseconds.to_be_bytes());
         out.extend((self.keys.len() as u16).to_be_bytes());
         for key in &self.keys {
-            out.extend(key.key_id);
-            out.extend(key.curve_key);
+            out.extend(key.key_id.0);
+            out.extend(key.curve_key.0);
         }
         Ok(out)
     }
@@ -227,8 +240,8 @@ impl PrekeyBatchStatement {
 fn positive_long(value: u64) -> bool {
     value > 0 && value <= i64::MAX as u64
 }
-fn put_profile(out: &mut Vec<u8>, profile: &str) {
+fn put_profile(out: &mut Vec<u8>, profile: &Profile) {
     // Both callers validate the sole fixed profile before reaching this helper.
-    out.extend((profile.len() as u16).to_be_bytes());
-    out.extend(profile.as_bytes());
+    out.extend((profile.as_str().len() as u16).to_be_bytes());
+    out.extend(profile.as_str().as_bytes());
 }

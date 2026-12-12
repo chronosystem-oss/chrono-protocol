@@ -8,8 +8,9 @@
  */
 
 //! Canonical private history bridge for platform Codable adapters.
-use prost::Message;
+use crate::ffi::Status;
 use chrono_protocol_codec::history::HistoryMessage;
+use prost::Message;
 #[repr(C)]
 pub struct HistoryBuffer {
     pub ptr: *mut u8,
@@ -17,7 +18,7 @@ pub struct HistoryBuffer {
     pub status: i32,
 }
 fn buffer(bytes: Vec<u8>, status: i32) -> HistoryBuffer {
-    if status != 0 {
+    if status != Status::Ok.code() {
         return HistoryBuffer {
             ptr: std::ptr::null_mut(),
             len: 0,
@@ -59,7 +60,7 @@ pub unsafe extern "C" fn st_e2ee_history_roster_transcode(
 }
 unsafe fn transcode(roster: bool, mode: u8, input: *const u8, len: usize) -> HistoryBuffer {
     if mode > 1 || input.is_null() || len == 0 || len > 128 * 1024 {
-        return buffer(Vec::new(), 1);
+        return buffer(Vec::new(), Status::Input.code());
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: caller guarantees live readable range; bounded length above.
@@ -91,8 +92,9 @@ unsafe fn transcode(roster: bool, mode: u8, input: *const u8, len: usize) -> His
         }
     });
     match result {
-        Ok(Ok(bytes)) => buffer(bytes, 0),
-        _ => buffer(Vec::new(), 2),
+        Ok(Ok(bytes)) => buffer(bytes, Status::Ok.code()),
+        // A rejected value and a caught panic both report 2 (since 1.0.0-rc.1).
+        Ok(Err(())) | Err(_) => buffer(Vec::new(), Status::Rejected.code()),
     }
 }
 /// # Safety
@@ -114,7 +116,7 @@ pub unsafe extern "C" fn st_e2ee_history_free(value: HistoryBuffer) {
 #[no_mangle]
 pub unsafe extern "C" fn st_e2ee_attachments_verify_json(input: *const u8, len: usize) -> i32 {
     if input.is_null() || len == 0 || len > 128 * 1024 {
-        return 1;
+        return Status::Input.code();
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: live input range is caller's contract; bounded above.
@@ -124,8 +126,8 @@ pub unsafe extern "C" fn st_e2ee_attachments_verify_json(input: *const u8, len: 
         chrono_protocol_codec::validate_attachments(&manifests).map_err(|_| ())
     });
     if matches!(result, Ok(Ok(()))) {
-        0
+        Status::Ok.code()
     } else {
-        2
+        Status::Rejected.code()
     }
 }

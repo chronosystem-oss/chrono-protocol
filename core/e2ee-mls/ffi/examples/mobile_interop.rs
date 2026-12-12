@@ -11,8 +11,8 @@
 //! All identities and content are dummy; newly generated secret state stays in
 //! each owner's private test directory. Never use this plaintext fixture store
 //! for real keys. No state, ciphertext or plaintext is printed.
-use chrono_protocol_mls_ffi::{st_mls_evaluate, st_mls_free};
 use chrono_protocol_mls::binding::CredentialBinding;
+use chrono_protocol_mls_ffi::{st_mls_evaluate, st_mls_free};
 use serde_json::{json, Value};
 use std::{fs::OpenOptions, io::Write, os::unix::fs::OpenOptionsExt, path::Path};
 use zeroize::Zeroize;

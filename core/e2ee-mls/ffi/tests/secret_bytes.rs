@@ -19,7 +19,10 @@ struct One {
 
 #[derive(Deserialize)]
 struct Maybe {
-    #[serde(default, deserialize_with = "chrono_protocol_mls::binding::secret_bytes::deserialize_option")]
+    #[serde(
+        default,
+        deserialize_with = "chrono_protocol_mls::binding::secret_bytes::deserialize_option"
+    )]
     value: Option<Vec<u8>>,
 }
 
@@ -31,15 +34,23 @@ fn accepts_the_same_values_as_plain_vec() {
         assert!(serde_json::from_str::<One>(&text).unwrap().value == value);
         assert!(serde_json::from_str::<Maybe>(&text).unwrap().value == Some(value));
     }
-    assert!(serde_json::from_str::<Maybe>(r#"{"value":null}"#).unwrap().value.is_none());
+    assert!(serde_json::from_str::<Maybe>(r#"{"value":null}"#)
+        .unwrap()
+        .value
+        .is_none());
     assert!(serde_json::from_str::<Maybe>("{}").unwrap().value.is_none());
 }
 
 #[test]
 fn rejects_what_plain_vec_rejects() {
-    for text in [r#"{"value":[256]}"#, r#"{"value":[-1]}"#, r#"{"value":"abc"}"#, r#"{"value":[1.5]}"#,
-        r#"{"value":{}}"#, r#"{"value":[1,"2"]}"#]
-    {
+    for text in [
+        r#"{"value":[256]}"#,
+        r#"{"value":[-1]}"#,
+        r#"{"value":"abc"}"#,
+        r#"{"value":[1.5]}"#,
+        r#"{"value":{}}"#,
+        r#"{"value":[1,"2"]}"#,
+    ] {
         assert!(serde_json::from_str::<One>(text).is_err());
         assert!(serde_json::from_str::<Maybe>(text).is_err());
     }

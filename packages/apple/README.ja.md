@@ -8,13 +8,13 @@
 
 > この言語版は意味を揃えた簡潔な案内です。詳細な経緯・測定表は英語正本を参照し、実行コードとコマンドは原文を保持します。
 
-[英語正本](README.md) · 2026-10-29
+[英語正本](README.md) · 2026-12-12
 
 arm64 iOS 17+／arm64シミュレーター用です。macOS・Intel simulator・公開URLは未対応です。`prepare_apple_package.py`の生成したパッケージを使い、ソースだけに無視対象Artifactsがあると仮定しません。
 
 `ChronoProtocol` actorは共通MLS C ABIを直列実行し、`evaluate(metadata:state:)`とarchive key導出を公開します。media／archiveの全高水準ラッパーは未実装で、native ChronoMediaを使います。要求はbinding付きJSON契約です。空stateは置換なし。Keychain設定・通信・復旧を自動実施しません。
 
-候補版は`1.0.0-rc.1`です。SPMのリリース準備では将来のGitタグ`v1.0.0-rc.1`を使用します。Package.swiftにパッケージ版フィールドはなく、今回タグ作成や公開は行いません。
+版は`1.1.0`です。SPMのリリース準備では将来のGitタグ`v1.1.0`を使用します。Package.swiftにパッケージ版フィールドはなく、今回タグ作成や公開は行いません。
 
 ## 必須の契約・注意
 

@@ -30,7 +30,10 @@ pub fn commitment(nonce: &[u8], body: &[u8]) -> Result<[u8; 32]> {
     }
     let digest = crate::ProfileProvider::default()
         .crypto()
-        .hash(HashType::Sha2_256, &[REPORT_COMMIT_DOMAIN, nonce, body].concat())
+        .hash(
+            HashType::Sha2_256,
+            &[REPORT_COMMIT_DOMAIN, nonce, body].concat(),
+        )
         .map_err(|_| Error::CryptoRejected)?;
     digest.try_into().map_err(|_| Error::CryptoRejected)
 }
@@ -48,7 +51,9 @@ pub fn signed_bytes(binding: &RoutingBinding, commitment: &[u8]) -> Result<Vec<u
     {
         return Err(Error::InvalidInput);
     }
-    let mut out = Vec::with_capacity(REPORT_TAG_DOMAIN.len() + 1 + ID_SIZE + 2 * CREDENTIAL_SIZE + ID_SIZE + 32);
+    let mut out = Vec::with_capacity(
+        REPORT_TAG_DOMAIN.len() + 1 + ID_SIZE + 2 * CREDENTIAL_SIZE + ID_SIZE + 32,
+    );
     out.extend_from_slice(REPORT_TAG_DOMAIN);
     out.push(environment);
     out.extend_from_slice(&binding.thread_id);
@@ -60,7 +65,13 @@ pub fn signed_bytes(binding: &RoutingBinding, commitment: &[u8]) -> Result<Vec<u
 }
 
 /// Checks a received tag against the sender's pinned identity signature key.
-pub fn verify(public_key: &[u8], binding: &RoutingBinding, nonce: &[u8], body: &[u8], signature: &[u8]) -> Result<()> {
+pub fn verify(
+    public_key: &[u8],
+    binding: &RoutingBinding,
+    nonce: &[u8],
+    body: &[u8],
+    signature: &[u8],
+) -> Result<()> {
     if public_key.len() != 32 || signature.len() != REPORT_SIGNATURE_SIZE {
         return Err(Error::CryptoRejected);
     }

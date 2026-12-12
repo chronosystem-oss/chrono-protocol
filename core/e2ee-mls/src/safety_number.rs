@@ -63,7 +63,7 @@ fn fingerprint(crypto: &impl OpenMlsCrypto, party: &Party) -> Result<Vec<u8>> {
     }
     let mut keys: Vec<&Vec<u8>> = party.keys.iter().collect();
     keys.sort();
-    if keys.windows(2).any(|pair| pair[0] == pair[1]) {
+    if keys.windows(2).any(|pair| matches!(pair, [a, b] if a == b)) {
         return Err(Error::InvalidInput);
     }
     let joined: Vec<u8> = keys.into_iter().flatten().copied().collect();
@@ -80,13 +80,18 @@ fn fingerprint(crypto: &impl OpenMlsCrypto, party: &Party) -> Result<Vec<u8>> {
     Ok(input)
 }
 
-fn digits(fingerprint: &[u8]) -> Vec<u8> {
+fn digits(fingerprint: &[u8]) -> Result<Vec<u8>> {
+    // The fingerprint is a SHA-512 output (64 bytes), so the first 30 bytes always exist; a hash that
+    // returned fewer is a crypto fault, reported as the error `compute` already uses for a failed hash.
+    let head = fingerprint
+        .first_chunk::<30>()
+        .ok_or(Error::CryptoRejected)?;
     let mut out = Vec::with_capacity(30);
-    for chunk in fingerprint[..30].chunks(5) {
+    for chunk in head.as_chunks::<5>().0 {
         let value = chunk.iter().fold(0u64, |acc, b| (acc << 8) | u64::from(*b)) % 100_000;
         out.extend_from_slice(format!("{value:05}").as_bytes());
     }
-    out
+    Ok(out)
 }
 
 fn equal_constant_time(a: &[u8], b: &[u8]) -> bool {
@@ -99,7 +104,7 @@ pub fn compute(crypto: &impl OpenMlsCrypto, input: &SafetyNumberInput) -> Result
     }
     let local = fingerprint(crypto, &input.local)?;
     let peer = fingerprint(crypto, &input.peer)?;
-    let (local_digits, peer_digits) = (digits(&local), digits(&peer));
+    let (local_digits, peer_digits) = (digits(&local)?, digits(&peer)?);
     let digits = if local_digits <= peer_digits {
         [local_digits, peer_digits].concat()
     } else {
@@ -107,8 +112,11 @@ pub fn compute(crypto: &impl OpenMlsCrypto, input: &SafetyNumberInput) -> Result
     };
     let mut qr = [0u8; QR_LEN];
     qr[0] = QR_VERSION;
-    qr[1..33].copy_from_slice(&local[..32]);
-    qr[33..65].copy_from_slice(&peer[..32]);
+    // Same reasoning as in `digits`: a SHA-512 output always has 32 bytes.
+    let local_head = local.first_chunk::<32>().ok_or(Error::CryptoRejected)?;
+    let peer_head = peer.first_chunk::<32>().ok_or(Error::CryptoRejected)?;
+    qr[1..33].copy_from_slice(local_head);
+    qr[33..65].copy_from_slice(peer_head);
     Ok(SafetyNumber { digits, qr })
 }
 
@@ -121,11 +129,19 @@ pub fn compute_default(input: &SafetyNumberInput) -> Result<SafetyNumber> {
 /// Whether a QR scanned from the peer's screen matches (crossed: their own is our peer).
 /// A wrong length or version is invalid input, not a mismatch.
 pub fn verify_scanned(computed: &SafetyNumber, scanned: &[u8]) -> Result<bool> {
-    if scanned.len() != QR_LEN || scanned[0] != QR_VERSION {
+    let Some((&version, rest)) = scanned.split_first() else {
+        return Err(Error::InvalidInput);
+    };
+    if scanned.len() != QR_LEN || version != QR_VERSION {
         return Err(Error::InvalidInput);
     }
-    let theirs_own = &scanned[1..33];
-    let theirs_peer = &scanned[33..65];
+    // The length is exactly QR_LEN (1 + 32 + 32), so both splits succeed.
+    let Some((theirs_own, rest)) = rest.split_first_chunk::<32>() else {
+        return Err(Error::InvalidInput);
+    };
+    let Some((theirs_peer, _)) = rest.split_first_chunk::<32>() else {
+        return Err(Error::InvalidInput);
+    };
     let ok_peer = equal_constant_time(theirs_own, &computed.qr[33..65]);
     let ok_local = equal_constant_time(theirs_peer, &computed.qr[1..33]);
     Ok(ok_peer & ok_local)

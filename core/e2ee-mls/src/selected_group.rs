@@ -34,7 +34,12 @@ pub fn evaluate_in_group(
         | Operation::Update
         | Operation::MergeAcceptedCommit
         | Operation::ClearClosedCommit => {}
-        _ => return Err(Error::UnsupportedControl),
+        Operation::KeyPackage
+        | Operation::Open { .. }
+        | Operation::Join { .. }
+        | Operation::Send(_)
+        | Operation::Receive(_)
+        | Operation::SelectGroup(_) => return Err(Error::UnsupportedControl),
     }
     // The existing SelectGroup path checks the stored signer even on receive.
     let provider = base.provider()?;
@@ -67,8 +72,17 @@ pub fn evaluate_in_group(
             Some(binding.clone())
         }
         // Receive binding is authenticated wire input, never an epoch template.
-        Operation::ReceiveBound { .. } => None,
-        _ => None,
+        Operation::ReceiveBound { .. }
+        | Operation::KeyPackage
+        | Operation::Open { .. }
+        | Operation::Join { .. }
+        | Operation::MergeAcceptedCommit
+        | Operation::ClearClosedCommit
+        | Operation::Send(_)
+        | Operation::Receive(_)
+        | Operation::ReceiveControl(_)
+        | Operation::Update
+        | Operation::SelectGroup(_) => None,
     };
     let prepared =
         evaluate_with_context(&selected, operation, provider, stored_signer, Some(group))?;
@@ -103,7 +117,11 @@ pub fn export_secret_in_group(
         return Err(Error::InvalidInput);
     }
     let provider = base.provider()?;
-    let Some(pin) = base.known_groups.iter().find(|pin| pin.group_id == group_id) else {
+    let Some(pin) = base
+        .known_groups
+        .iter()
+        .find(|pin| pin.group_id == group_id)
+    else {
         return crate::roster::roster_export(base, group_id, label, context, length);
     };
     let mut selected = base.clone();

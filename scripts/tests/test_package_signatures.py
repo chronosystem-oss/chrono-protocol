@@ -31,10 +31,10 @@ class PackageSignatureTests(unittest.TestCase):
         self.secret = self.root / 'dummy.key'; self.public = self.root / 'dummy.pub'
         subprocess.run(['minisign', '-G', '-W', '-s', str(self.secret), '-p', str(self.public)],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        S.sign(self.package, '1.0.0-rc.1', self.secret)
+        S.sign(self.package, '1.1.0', self.secret)
 
     def test_original_verifies_and_version_is_pinned(self):
-        self.assertEqual(len(S.verify(self.package, self.public, expected_version='1.0.0-rc.1')['files']), 1)
+        self.assertEqual(len(S.verify(self.package, self.public, expected_version='1.1.0')['files']), 1)
         with self.assertRaises(ValueError): S.verify(self.package, self.public, expected_version='1.0.0')
 
     def test_content_changes_and_extra_missing_files_are_rejected(self):
@@ -64,7 +64,7 @@ class PackageSignatureTests(unittest.TestCase):
         with self.assertRaises(ValueError): S.verify(self.package, bundled)
 
     def test_existing_signature_is_not_overwritten(self):
-        with self.assertRaises(ValueError): S.sign(self.package, '1.0.0-rc.1', self.secret)
+        with self.assertRaises(ValueError): S.sign(self.package, '1.1.0', self.secret)
 
     def test_local_build_state_cannot_enter_signed_payload(self):
         for name in ['.build', '.swiftpm', '.gradle']:
@@ -92,7 +92,7 @@ class PackageSignatureTests(unittest.TestCase):
             finally:manifest.write_bytes(unsigned)
         with mock.patch.object(S.subprocess,'run',side_effect=swap_during_verification):
             with self.assertRaises((ValueError,subprocess.CalledProcessError)):
-                S.verify(self.package,self.public,expected_version='1.0.0-rc.1')
+                S.verify(self.package,self.public,expected_version='1.1.0')
 
 
     def test_local_assistant_configuration_cannot_enter_signed_payload(self):
@@ -117,7 +117,7 @@ class PackageSignatureTests(unittest.TestCase):
             return real_run(command,**kwargs)
         with mock.patch.object(S.subprocess,'run',side_effect=replace_manifest_during_sign):
             with self.assertRaisesRegex(ValueError,'changed during signing'):
-                S.sign(package,'1.0.0-rc.1',self.secret)
+                S.sign(package,'1.1.0',self.secret)
         self.assertFalse((package/S.MANIFEST).exists())
         self.assertFalse((package/S.SIGNATURE).exists())
 
@@ -131,7 +131,7 @@ class PackageSignatureTests(unittest.TestCase):
             return real_run(command,**kwargs)
         with mock.patch.object(S.subprocess,'run',side_effect=inject_signature):
             with self.assertRaisesRegex(ValueError,'changed during signing'):
-                S.sign(package,'1.0.0-rc.1',self.secret)
+                S.sign(package,'1.1.0',self.secret)
         self.assertFalse((package/S.MANIFEST).exists())
         self.assertEqual((package/S.SIGNATURE).read_bytes(),b'unowned injected signature')
 
@@ -145,6 +145,6 @@ class PackageSignatureTests(unittest.TestCase):
             return result
         with mock.patch.object(S.subprocess,'run',side_effect=change_payload):
             with self.assertRaisesRegex(ValueError,'changed during signing'):
-                S.sign(package,'1.0.0-rc.1',self.secret)
+                S.sign(package,'1.1.0',self.secret)
         self.assertFalse((package/S.MANIFEST).exists())
         self.assertFalse((package/S.SIGNATURE).exists())

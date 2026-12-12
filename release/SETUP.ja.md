@@ -8,7 +8,7 @@
 
 > この言語版は意味を揃えた簡潔な案内です。詳細な経緯・測定表は英語正本を参照し、実行コードとコマンドは原文を保持します。
 
-[英語正本](SETUP.md) · 2026-12-08
+[英語正本](SETUP.md) · 2026-12-12
 
 対象のrepositoryは`chronosystem-oss/chrono-protocol`、npm名は`@chronosystem-oss/chrono-protocol`です。repositoryの作成は、保守者の権限・非公開脆弱性報告・npm/OIDC・Maven namespace・正式署名IDの確認を意味しません。公開にはオーナーの別の明示的な判断が要ります。ソースの公開に要るのは手順1〜3・7のソース部分・8で、手順4〜6はパッケージの配布だけに要ります。脆弱性報告の窓口は、repoを非公開で作って中身を確かめ、公開に切り替えた直後にrepoのAPIで有効にします（organizationで新しい公開repoに既定で有効にしてもよい）。公開後に設定と試しの報告で確かめ、そのあとで公知します。
 
@@ -23,7 +23,7 @@
 ## 共通の実行例・図（原文）
 
 ```sh
-python3 scripts/prepare_release.py --version 1.0.0-rc.1
+python3 scripts/prepare_release.py --version 1.1.0
 ```
 
 

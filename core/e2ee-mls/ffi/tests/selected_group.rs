@@ -8,11 +8,11 @@
  */
 
 //! Real C ABI, dynamic dummy state only. Never print secret responses.
-use chrono_protocol_mls_ffi::{st_mls_evaluate, st_mls_free};
 use chrono_protocol_mls::{
     binding::{CredentialBinding, RoutingBinding},
     Snapshot,
 };
+use chrono_protocol_mls_ffi::{st_mls_evaluate, st_mls_free};
 use serde_json::{json, Value};
 use zeroize::Zeroizing;
 
@@ -223,7 +223,12 @@ fn group_operation_fields_and_templates_are_fail_closed() {
 fn grouped_revision_overflow_and_compact_damage_return_status_only() {
     let (a, _) = fixture();
     // The fixture is compact now; re-encode it as the JSON an earlier version wrote.
-    let json_state = Zeroizing::new(Snapshot::decode_secret(&bytes(&a)).unwrap().encode_secret().unwrap());
+    let json_state = Zeroizing::new(
+        Snapshot::decode_secret(&bytes(&a))
+            .unwrap()
+            .encode_secret()
+            .unwrap(),
+    );
     let mut state: Value = serde_json::from_slice(&json_state).unwrap();
     state["revision"] = (u64::MAX - 1).into();
     let state = Zeroizing::new(serde_json::to_vec(&state).unwrap());
@@ -261,24 +266,46 @@ fn selected_group_operations_use_the_actual_binary_state_sidecar() {
 fn group_export_secret_crosses_both_abis_without_state_and_rejects_bad_fields() {
     let (a, b) = fixture();
     let export = json!({"label":"Chrono test exporter v1","context":[1,2,3],"length":32});
-    let ra = ok(json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],"export":export}));
-    let rb = separate(json!({"operation":"group_export_secret","state":b,"group_id":vec![56;16],"export":export}));
+    let ra = ok(
+        json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],"export":export}),
+    );
+    let rb = separate(
+        json!({"operation":"group_export_secret","state":b,"group_id":vec![56;16],"export":export}),
+    );
     assert!(rb["status"] == 0, "separate exporter rejected");
-    assert!(ra["secret"] == rb["secret"], "members derived different secrets");
+    assert!(
+        ra["secret"] == rb["secret"],
+        "members derived different secrets"
+    );
     assert!(bytes(&ra["secret"]).len() == 32 && ra["epoch"] == 1 && rb["epoch"] == 1);
     // Read-only: no state is returned by either ABI.
     assert!(ra.get("state").is_none() && rb.get("state").is_none());
-    let other = ok(json!({"operation":"group_export_secret","state":a,"group_id":vec![55;16],"export":export}));
-    assert!(other["secret"] != ra["secret"], "different groups exported the same secret");
+    let other = ok(
+        json!({"operation":"group_export_secret","state":a,"group_id":vec![55;16],"export":export}),
+    );
+    assert!(
+        other["secret"] != ra["secret"],
+        "different groups exported the same secret"
+    );
     // Missing or misplaced export fields, extra fields and bad ranges are rejected without partial output.
     reject(json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16]}));
     reject(json!({"operation":"group_update","state":a,"group_id":vec![56;16],"export":export}));
-    reject(json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],"export":export,"body":[1]}));
-    reject(json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],
-        "export":{"label":"x","context":[],"length":32,"extra":1}}));
-    reject(json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],
-        "export":{"label":"","context":[],"length":32}}));
-    reject(json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],
-        "export":{"label":"x","context":[],"length":65}}));
-    reject(json!({"operation":"group_export_secret","state":a,"group_id":vec![57;16],"export":export}));
+    reject(
+        json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],"export":export,"body":[1]}),
+    );
+    reject(
+        json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],
+        "export":{"label":"x","context":[],"length":32,"extra":1}}),
+    );
+    reject(
+        json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],
+        "export":{"label":"","context":[],"length":32}}),
+    );
+    reject(
+        json!({"operation":"group_export_secret","state":a,"group_id":vec![56;16],
+        "export":{"label":"x","context":[],"length":65}}),
+    );
+    reject(
+        json!({"operation":"group_export_secret","state":a,"group_id":vec![57;16],"export":export}),
+    );
 }

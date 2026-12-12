@@ -58,9 +58,11 @@ fn run(dir: &Path) -> std::result::Result<(), Box<dyn std::error::Error>> {
     let source = dir.join("safetap-e2ee-history04-source");
     std::fs::create_dir(&source)?;
     std::fs::set_permissions(&source, std::fs::Permissions::from_mode(0o700))?;
-    fixture04::write_with_images(&source,
+    fixture04::write_with_images(
+        &source,
         include_bytes!("../../tests/fixtures/opaque-red-one-pixel.png"),
-        include_bytes!("../../tests/fixtures/opaque-blue-one-pixel.png"))?;
+        include_bytes!("../../tests/fixtures/opaque-blue-one-pixel.png"),
+    )?;
     let cipher = std::fs::read(source.join("history.cipher"))?;
     let total = u64::from_be_bytes(
         std::fs::read(source.join("history.length"))?

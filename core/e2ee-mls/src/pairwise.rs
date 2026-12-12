@@ -10,8 +10,8 @@
 //! Head-authority co-signing of the one fixed pairwise registration statement.
 //! This is a signature operation; no pairwise secret is imported or exported.
 use crate::{Error, Result};
-use openmls_traits::{crypto::OpenMlsCrypto, OpenMlsProvider};
 pub use chrono_protocol_ratchet_contract::IdentityStatement;
+use openmls_traits::{crypto::OpenMlsCrypto, OpenMlsProvider};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]
@@ -32,7 +32,7 @@ pub(crate) fn validated_content(
         .validate_at(request.now_milliseconds)
         .map_err(|_| Error::InvalidInput)?;
     if request.statement.credential != credential
-        || request.statement.global_head_ed.as_slice() != head_ed
+        || request.statement.global_head_ed.as_bytes().as_slice() != head_ed
         || request.account_signature.len() != 64
     {
         return Err(Error::InvalidInput);
@@ -46,7 +46,7 @@ pub(crate) fn validated_content(
         .verify_signature(
             crate::SUITE.signature_algorithm(),
             &content,
-            &request.statement.account_ed,
+            request.statement.account_ed.as_bytes(),
             &request.account_signature,
         )
         .map_err(|_| Error::CryptoRejected)?;
@@ -57,16 +57,16 @@ pub(crate) fn validated_content(
 mod tests {
     use super::*;
     use crate::{binding::CredentialBinding, Snapshot};
+    use chrono_protocol_ratchet_contract::{PROFILE, PROTOCOL_VERSION};
     use openmls_basic_credential::SignatureKeyPair;
     use openmls_traits::signatures::Signer;
-    use chrono_protocol_ratchet_contract::{PROFILE, PROTOCOL_VERSION};
     use zeroize::Zeroizing;
 
     fn fixture() -> (Snapshot, SignatureKeyPair, PairwiseIdentitySignRequest) {
         let credential = CredentialBinding {
             environment: 1,
-            account: [1; 16],
-            device: [2; 16],
+            account: [1; 16].into(),
+            device: [2; 16].into(),
             identity_epoch: 1,
         }
         .encode()
@@ -75,8 +75,8 @@ mod tests {
         let account = SignatureKeyPair::new(crate::SUITE.signature_algorithm()).unwrap();
         let request = PairwiseIdentitySignRequest {
             statement: IdentityStatement {
-                operation_id: [3; 16],
-                global_head_id: [4; 16],
+                operation_id: [3; 16].into(),
+                global_head_id: [4; 16].into(),
                 credential,
                 global_head_ed: head.public_identity().1.try_into().unwrap(),
                 profile: PROFILE.into(),
@@ -85,8 +85,8 @@ mod tests {
                 protocol_version: PROTOCOL_VERSION,
                 sub_generation: 1,
                 account_ed: account.public().try_into().unwrap(),
-                account_curve: [5; 32],
-                nonce: [6; 32],
+                account_curve: [5; 32].into(),
+                nonce: [6; 32].into(),
                 expires_milliseconds: 1_800_000_300_000,
             },
             account_signature: vec![],
@@ -137,7 +137,7 @@ mod tests {
         sign_account(&account, &mut request);
         assert!(head.sign_pairwise_identity(&request).is_err());
         let (head, account, mut request) = fixture();
-        request.statement.global_head_ed[0] ^= 1;
+        request.statement.global_head_ed.0[0] ^= 1;
         sign_account(&account, &mut request);
         assert!(head.sign_pairwise_identity(&request).is_err());
     }

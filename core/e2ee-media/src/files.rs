@@ -472,8 +472,12 @@ struct DigestReader<R: Read> {
 impl<R: Read> Read for DigestReader<R> {
     fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
         let n = self.source.read(out)?;
+        // A Read that reports n > out.len() is broken; fail as an I/O error.
+        let filled = out
+            .get(..n)
+            .ok_or_else(|| std::io::Error::other("read overran buffer"))?;
         self.digest
-            .update(&out[..n])
+            .update(filled)
             .map_err(|_| std::io::Error::other("provider rejected"))?;
         Ok(n)
     }

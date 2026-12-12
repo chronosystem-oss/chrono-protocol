@@ -8,8 +8,8 @@
  */
 
 //! C ABI checks use disposable dummy keys and never format secret responses.
-use chrono_protocol_mls_ffi::{st_mls_evaluate, st_mls_free};
 use chrono_protocol_mls::binding::{CredentialBinding, ENROLLMENT_DOMAIN};
+use chrono_protocol_mls_ffi::{st_mls_evaluate, st_mls_free};
 use serde_json::{json, Value};
 use zeroize::Zeroize;
 
@@ -82,8 +82,8 @@ fn public_identity_enrollment_signature_and_package_reference_cross_abi() {
 
 #[test]
 fn activation_ownership_uses_separate_abi_without_returning_or_mutating_state() {
-    use chrono_protocol_mls_ffi::{st_mls_evaluate_separate, st_mls_free_separate};
     use chrono_protocol_mls::{activation::*, Snapshot};
+    use chrono_protocol_mls_ffi::{st_mls_evaluate_separate, st_mls_free_separate};
     let credential = CredentialBinding {
         environment: 1,
         account: [1; 16],

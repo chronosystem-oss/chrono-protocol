@@ -16,8 +16,8 @@ use crate::{
     history_roster_archive::HistoryConversation,
     Binding, Error, Purpose, Result, SensitiveBuffer,
 };
-use prost::Message;
 use chrono_protocol_codec::history06::History06Message;
+use prost::Message;
 use std::{
     io::{Read, Write},
     sync::atomic::{AtomicBool, Ordering},
@@ -151,7 +151,11 @@ impl<S: Source> Read for FileReader<'_, S> {
             return Err(std::io::Error::other("cancelled"));
         }
         let maximum = bytes.len().min(8192);
-        self.source.read_file(self.index, &mut bytes[..maximum])
+        // maximum <= bytes.len() by min() above, so this get_mut never fails.
+        let window = bytes
+            .get_mut(..maximum)
+            .ok_or_else(|| std::io::Error::other("read window out of range"))?;
+        self.source.read_file(self.index, window)
     }
 }
 /// Ciphertext staging only. Caller must still synchronize and verify its
@@ -173,7 +177,10 @@ pub fn seal_snapshot<S: Source, W: Write + Send>(
     binding.validate()?;
     let (reader, writer) = crate::stream_pipe::pair()?;
     let broken_pipe = AtomicBool::new(false);
-    let writer = crate::stream_pipe::Writer { pipe: writer, broken_pipe: &broken_pipe };
+    let writer = crate::stream_pipe::Writer {
+        pipe: writer,
+        broken_pipe: &broken_pipe,
+    };
     let (produced, sealed) = std::thread::scope(|scope| {
         let worker = scope.spawn(move || {
             let mut output = output;

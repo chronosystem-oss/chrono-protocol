@@ -65,7 +65,11 @@ static WATCH: Watch = Watch;
 
 /// Marker bytes as a JSON array; the test never holds them as raw bytes.
 fn secret(length: usize) -> Value {
-    Value::Array((0..length).map(|i| json!(MARKER[i % MARKER.len()])).collect())
+    Value::Array(
+        (0..length)
+            .map(|i| json!(MARKER[i % MARKER.len()]))
+            .collect(),
+    )
 }
 
 /// Runs one C ABI call while armed and returns the number of freed blocks that
@@ -83,7 +87,8 @@ fn residue(request: Value) -> (usize, Value) {
     let hits = HITS.load(Ordering::SeqCst);
     // SAFETY: output is an exact live buffer returned by this library.
     let response: Value =
-        serde_json::from_slice(unsafe { std::slice::from_raw_parts(buffer.ptr, buffer.len) }).unwrap();
+        serde_json::from_slice(unsafe { std::slice::from_raw_parts(buffer.ptr, buffer.len) })
+            .unwrap();
     // SAFETY: no borrowed output remains, and it is freed once unchanged.
     unsafe { st_mls_free(buffer) };
     encoded.zeroize();
@@ -109,7 +114,10 @@ fn the_watch_detects_a_freed_unwiped_marker() {
     wiped.zeroize();
     drop(wiped);
     ARMED.store(false, Ordering::SeqCst);
-    assert!(HITS.load(Ordering::SeqCst) == 1, "one unwiped and one wiped block");
+    assert!(
+        HITS.load(Ordering::SeqCst) == 1,
+        "one unwiped and one wiped block"
+    );
 }
 
 #[test]

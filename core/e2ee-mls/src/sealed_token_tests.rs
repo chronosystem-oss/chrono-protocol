@@ -12,8 +12,9 @@
 use crate::sealed_token::*;
 use crate::Error;
 use blind_rsa_signatures::{
-    BlindSignature, DefaultRng, KeyPairSha384PSSDeterministic, PublicKey, PublicKeySha384PSSDeterministic,
-    PublicKeySha384PSSZeroDeterministic, Signature, Deterministic, PSS, Sha256 as BrsaSha256,
+    BlindSignature, DefaultRng, Deterministic, KeyPairSha384PSSDeterministic, PublicKey,
+    PublicKeySha384PSSDeterministic, PublicKeySha384PSSZeroDeterministic, Sha256 as BrsaSha256,
+    Signature, PSS,
 };
 use std::sync::OnceLock;
 
@@ -75,7 +76,10 @@ const A3_SIG: &str = concat!(
 );
 
 fn hex(text: &str) -> Vec<u8> {
-    (0..text.len()).step_by(2).map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap()).collect()
+    (0..text.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap())
+        .collect()
 }
 
 /// DER INTEGER / SEQUENCE helpers, enough to build a PKCS#1 RSAPublicKey from n and e.
@@ -87,7 +91,10 @@ fn der_len(len: usize) -> Vec<u8> {
     }
 }
 fn der_integer(bytes: &[u8]) -> Vec<u8> {
-    let start = bytes.iter().position(|b| *b != 0).unwrap_or(bytes.len() - 1);
+    let start = bytes
+        .iter()
+        .position(|b| *b != 0)
+        .unwrap_or(bytes.len() - 1);
     let mut value = bytes[start..].to_vec();
     if value[0] & 0x80 != 0 {
         value.insert(0, 0);
@@ -99,7 +106,10 @@ fn pkcs1(n: &[u8], e: &[u8]) -> Vec<u8> {
     [vec![0x30], der_len(body.len()), body].concat()
 }
 fn spki_of(n: &[u8], e: &[u8]) -> Vec<u8> {
-    PublicKeySha384PSSDeterministic::from_der(&pkcs1(n, e)).unwrap().to_spki().unwrap()
+    PublicKeySha384PSSDeterministic::from_der(&pkcs1(n, e))
+        .unwrap()
+        .to_spki()
+        .unwrap()
 }
 
 /// One 2048-bit test issuer key for the whole module (generation is slow in debug builds).
@@ -111,7 +121,12 @@ fn issuer_spki() -> Vec<u8> {
     issuer().pk.to_spki().unwrap()
 }
 fn sign_all(requests: &[u8], key: &KeyPairSha384PSSDeterministic) -> Vec<u8> {
-    requests.as_chunks::<TOKEN_REQUEST_SIZE>().0.iter().flat_map(|r| key.sk.blind_sign(&r[3..]).unwrap().0).collect()
+    requests
+        .as_chunks::<TOKEN_REQUEST_SIZE>()
+        .0
+        .iter()
+        .flat_map(|r| key.sk.blind_sign(&r[3..]).unwrap().0)
+        .collect()
 }
 const ISSUER: &[u8] = b"safetap-sealed";
 
@@ -123,9 +138,15 @@ fn rfc9474_a3_unblinds_and_verifies() {
     // A changed message no longer verifies.
     let mut other = hex(A3_MSG);
     other[0] ^= 1;
-    assert_eq!(testing::unblind_any(&spki, &hex(A3_BLIND_SIG), &hex(A3_INV), &other).err(), Some(Error::CryptoRejected));
+    assert_eq!(
+        testing::unblind_any(&spki, &hex(A3_BLIND_SIG), &hex(A3_INV), &other).err(),
+        Some(Error::CryptoRejected)
+    );
     // The 4096-bit vector key is not a 0x0002 issuer key.
-    assert_eq!(token_request(&[spki], ISSUER, 1).err(), Some(Error::InvalidInput));
+    assert_eq!(
+        token_request(&[spki], ISSUER, 1).err(),
+        Some(Error::InvalidInput)
+    );
 }
 
 #[test]
@@ -140,9 +161,13 @@ fn issued_tokens_have_the_rfc9578_layout_and_verify() {
     };
     for request in issuance.requests.as_chunks::<TOKEN_REQUEST_SIZE>().0.iter() {
         assert_eq!(&request[..2], &[0, 2]);
-        assert_eq!(request[2], key_id[31], "truncated token key id is the last byte");
+        assert_eq!(
+            request[2], key_id[31],
+            "truncated token key id is the last byte"
+        );
     }
-    let tokens = token_finalize(&issuance.pending, &sign_all(&issuance.requests, issuer())).unwrap();
+    let tokens =
+        token_finalize(&issuance.pending, &sign_all(&issuance.requests, issuer())).unwrap();
     assert_eq!(tokens.len(), 3 * TOKEN_SIZE);
     let digest = challenge_digest(ISSUER).unwrap();
     let mut nonces = Vec::new();
@@ -151,7 +176,10 @@ fn issued_tokens_have_the_rfc9578_layout_and_verify() {
         assert_eq!(&token[34..66], &digest);
         assert_eq!(&token[66..98], key_id.as_slice());
         nonces.push(token[2..34].to_vec());
-        issuer().pk.verify(&Signature(token[98..].to_vec()), None, &token[..98]).unwrap();
+        issuer()
+            .pk
+            .verify(&Signature(token[98..].to_vec()), None, &token[..98])
+            .unwrap();
     }
     nonces.sort();
     nonces.dedup();
@@ -163,12 +191,18 @@ fn challenge_is_the_rfc9577_encoding_with_empty_context() {
     let digest = challenge_digest(b"ab").unwrap();
     let expected = {
         use openmls_traits::{crypto::OpenMlsCrypto, types::HashType, OpenMlsProvider};
-        crate::ProfileProvider::default().crypto().hash(HashType::Sha2_256, &[0, 2, 0, 2, b'a', b'b', 0, 0, 0]).unwrap()
+        crate::ProfileProvider::default()
+            .crypto()
+            .hash(HashType::Sha2_256, &[0, 2, 0, 2, b'a', b'b', 0, 0, 0])
+            .unwrap()
     };
     assert_eq!(digest.as_slice(), expected.as_slice());
     assert_eq!(challenge_digest(b"").err(), Some(Error::InvalidInput));
     assert_eq!(challenge_digest(b"a b").err(), Some(Error::InvalidInput));
-    assert_eq!(challenge_digest(&[b'a'; 256]).err(), Some(Error::InvalidInput));
+    assert_eq!(
+        challenge_digest(&[b'a'; 256]).err(),
+        Some(Error::InvalidInput)
+    );
 }
 
 #[test]
@@ -177,24 +211,56 @@ fn only_canonical_2048_bit_pss_sha384_keys_are_accepted() {
     let components = issuer().pk.components();
     let (n, e) = (components.n(), components.e());
     // Same modulus under other encodings: salt length 0, SHA-256 parameters, e = 3.
-    let pss_zero = PublicKeySha384PSSZeroDeterministic::from_der(&pkcs1(&n, &e)).unwrap().to_spki().unwrap();
-    let sha256 = PublicKey::<BrsaSha256, PSS, Deterministic>::from_der(&pkcs1(&n, &e)).unwrap().to_spki().unwrap();
+    let pss_zero = PublicKeySha384PSSZeroDeterministic::from_der(&pkcs1(&n, &e))
+        .unwrap()
+        .to_spki()
+        .unwrap();
+    let sha256 = PublicKey::<BrsaSha256, PSS, Deterministic>::from_der(&pkcs1(&n, &e))
+        .unwrap()
+        .to_spki()
+        .unwrap();
     let small_e = spki_of(&n, &[3]);
     let big = spki_of(&hex(A3_N), &hex(A3_E));
     for bad in [pss_zero, sha256, small_e, big, Vec::new(), vec![0u8; 900]] {
-        assert_eq!(token_request(std::slice::from_ref(&bad), ISSUER, 1).err(), Some(Error::InvalidInput));
+        assert_eq!(
+            token_request(std::slice::from_ref(&bad), ISSUER, 1).err(),
+            Some(Error::InvalidInput)
+        );
         // A bad second key also refuses the batch.
-        assert_eq!(token_request(&[spki.clone(), bad], ISSUER, 1).err(), Some(Error::InvalidInput));
+        assert_eq!(
+            token_request(&[spki.clone(), bad], ISSUER, 1).err(),
+            Some(Error::InvalidInput)
+        );
     }
     // A trailing byte makes the encoding non-canonical.
     let mut trailing = spki.clone();
     trailing.push(0);
-    assert_eq!(token_request(&[trailing], ISSUER, 1).err(), Some(Error::InvalidInput));
+    assert_eq!(
+        token_request(&[trailing], ISSUER, 1).err(),
+        Some(Error::InvalidInput)
+    );
     // Key count and batch size bounds.
-    assert_eq!(token_request(&[], ISSUER, 1).err(), Some(Error::InvalidInput));
-    assert_eq!(token_request(&[spki.clone(), spki.clone(), spki.clone()], ISSUER, 1).err(), Some(Error::InvalidInput));
-    assert_eq!(token_request(std::slice::from_ref(&spki), ISSUER, 0).err(), Some(Error::InvalidInput));
-    assert_eq!(token_request(std::slice::from_ref(&spki), ISSUER, MAX_TOKENS_PER_REQUEST + 1).err(), Some(Error::InvalidInput));
+    assert_eq!(
+        token_request(&[], ISSUER, 1).err(),
+        Some(Error::InvalidInput)
+    );
+    assert_eq!(
+        token_request(&[spki.clone(), spki.clone(), spki.clone()], ISSUER, 1).err(),
+        Some(Error::InvalidInput)
+    );
+    assert_eq!(
+        token_request(std::slice::from_ref(&spki), ISSUER, 0).err(),
+        Some(Error::InvalidInput)
+    );
+    assert_eq!(
+        token_request(
+            std::slice::from_ref(&spki),
+            ISSUER,
+            MAX_TOKENS_PER_REQUEST + 1
+        )
+        .err(),
+        Some(Error::InvalidInput)
+    );
     assert!(token_request(&[spki.clone(), spki], ISSUER, MAX_TOKENS_PER_REQUEST).is_ok());
 }
 
@@ -204,26 +270,56 @@ fn finalize_refuses_wrong_responses_and_pending_state() {
     let issuance = token_request(&[spki], ISSUER, 2).unwrap();
     let responses = sign_all(&issuance.requests, issuer());
     // Wrong count or length.
-    assert_eq!(token_finalize(&issuance.pending, &responses[..TOKEN_NK]).err(), Some(Error::InvalidInput));
-    assert_eq!(token_finalize(&issuance.pending, &[responses.clone(), vec![0]].concat()).err(), Some(Error::InvalidInput));
+    assert_eq!(
+        token_finalize(&issuance.pending, &responses[..TOKEN_NK]).err(),
+        Some(Error::InvalidInput)
+    );
+    assert_eq!(
+        token_finalize(&issuance.pending, &[responses.clone(), vec![0]].concat()).err(),
+        Some(Error::InvalidInput)
+    );
     // A response from another key does not unblind into a valid signature.
     // A signature from another key: the blinded value may not be below the other modulus, so its top byte is cleared
     // (any value below the modulus stands for "a response not made for this blinding").
     let other = KeyPairSha384PSSDeterministic::generate(&mut DefaultRng, 2048).unwrap();
-    let foreign: Vec<u8> = issuance.requests.as_chunks::<TOKEN_REQUEST_SIZE>().0.iter()
-        .flat_map(|r| { let mut m = r[3..].to_vec(); m[0] = 0; other.sk.blind_sign(&m).unwrap().0 }).collect();
-    assert_eq!(token_finalize(&issuance.pending, &foreign).err(), Some(Error::CryptoRejected));
+    let foreign: Vec<u8> = issuance
+        .requests
+        .as_chunks::<TOKEN_REQUEST_SIZE>()
+        .0
+        .iter()
+        .flat_map(|r| {
+            let mut m = r[3..].to_vec();
+            m[0] = 0;
+            other.sk.blind_sign(&m).unwrap().0
+        })
+        .collect();
+    assert_eq!(
+        token_finalize(&issuance.pending, &foreign).err(),
+        Some(Error::CryptoRejected)
+    );
     // Swapped responses do not verify either (each is bound to its own blinding).
     let swapped = [&responses[TOKEN_NK..], &responses[..TOKEN_NK]].concat();
-    assert_eq!(token_finalize(&issuance.pending, &swapped).err(), Some(Error::CryptoRejected));
+    assert_eq!(
+        token_finalize(&issuance.pending, &swapped).err(),
+        Some(Error::CryptoRejected)
+    );
     // Tampered pending state.
     let mut bytes = issuance.pending.as_bytes().to_vec();
     bytes[0] ^= 1;
-    assert_eq!(token_finalize(&TokenPending::from_bytes(bytes), &responses).err(), Some(Error::InvalidInput));
+    assert_eq!(
+        token_finalize(&TokenPending::from_bytes(bytes), &responses).err(),
+        Some(Error::InvalidInput)
+    );
     let mut truncated = issuance.pending.as_bytes().to_vec();
     truncated.pop();
-    assert_eq!(token_finalize(&TokenPending::from_bytes(truncated), &responses).err(), Some(Error::InvalidInput));
+    assert_eq!(
+        token_finalize(&TokenPending::from_bytes(truncated), &responses).err(),
+        Some(Error::InvalidInput)
+    );
     // The genuine responses still work.
-    assert_eq!(token_finalize(&issuance.pending, &responses).unwrap().len(), 2 * TOKEN_SIZE);
+    assert_eq!(
+        token_finalize(&issuance.pending, &responses).unwrap().len(),
+        2 * TOKEN_SIZE
+    );
     let _ = BlindSignature(Vec::new());
 }

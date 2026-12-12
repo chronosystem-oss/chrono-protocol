@@ -8,13 +8,13 @@
 
 > Cette édition localisée est concise. Le détail historique et les tableaux exhaustifs restent dans la référence anglaise ; code et commandes sont conservés à l’identique.
 
-[Référence anglaise](README.md) · 2026-10-29
+[Référence anglaise](README.md) · 2026-12-12
 
 Pour arm64 iOS 17+ et simulateur arm64 ; pas macOS, Intel ni URL publique. Utilisez le paquet généré par `prepare_apple_package.py`, pas un checkout supposé contenir les binaires ignorés.
 
 L’actor `ChronoProtocol` sérialise le C ABI MLS et expose `evaluate(metadata:state:)` ainsi que la dérivation de clé d’archive. Les autres transformations média/archive passent par ChronoMedia natif ; toutes n’ont pas de wrapper haut niveau. Les requêtes suivent le JSON lié au contexte. État vide signifie aucun remplacement. Aucun Keychain, réseau ou rétablissement automatique.
 
-La version candidate est `1.0.0-rc.1`. La préparation SwiftPM utilise le futur tag Git `v1.0.0-rc.1` ; Package.swift ne contient pas de champ de version du paquet. Cette mise à jour ne crée aucun tag ni publication.
+La version est `1.1.0`. La préparation SwiftPM utilise le futur tag Git `v1.1.0` ; Package.swift ne contient pas de champ de version du paquet. Cette mise à jour ne crée aucun tag ni publication.
 
 ## Contrats et précautions
 

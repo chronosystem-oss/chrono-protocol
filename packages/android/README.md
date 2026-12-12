@@ -27,7 +27,7 @@ notices, rejects unsafe/duplicate ZIP paths and replaces classes.jar with the
 current Java build. Generated AARs/Maven files stay in ignored `build/`.
 
 Consumer coordinates in the local Maven repository:
-`jp.co.chrono:chrono-protocol-android:1.0.0-rc.1`.
+`jp.co.chrono:chrono-protocol-android:1.1.0`.
 Use `implementation(...)` in the consuming Android application after adding the
 local repository. No remote Maven Central upload is configured. The built-in Gradle signing plugin
 can emit Central-compatible detached PGP signatures using external

@@ -8,11 +8,11 @@
  */
 
 //! Owned dummy data only; no snapshots, signatures or plaintext in diagnostics.
+use chrono_protocol_mls::{binding::CredentialBinding, Snapshot};
 use chrono_protocol_mls_ffi::{
     st_mls_evaluate, st_mls_evaluate_separate, st_mls_free, st_mls_free_separate, StMlsEvaluation,
     MAX_STATE,
 };
-use chrono_protocol_mls::{binding::CredentialBinding, Snapshot};
 use serde_json::{json, Value};
 use zeroize::Zeroizing;
 struct Output(StMlsEvaluation);

@@ -8,11 +8,11 @@
 
 > 此语言版为含义一致的简明指南。详细历史与完整测量表见英文正本；代码和命令保持原样。
 
-[英文正本](README.md) · 2026-10-29
+[英文正本](README.md) · 2026-12-12
 
 JNI/Java限定arm64-v8a、minSdk 26、Java 17，尚无其他ABI或Kotlin协程封装。Gradle使用标准Java/Maven插件，AGP属于应用。校验输入AAR的SHA256、ZIP安全、JNI和通知，并组装当前classes.jar。
 
-本地坐标`jp.co.chrono:chrono-protocol-android:1.0.0-rc.1`，未发布Central。PGP密钥通过外部`CHRONO_MAVEN_SIGNING_KEY`和`CHRONO_MAVEN_SIGNING_PASSWORD`提供。本地未签名测试需显式flag；正式密钥缺失则失败。NativeBridge在UI外调用，空sidecar保持原state。AAR不采用APK签名。
+本地坐标`jp.co.chrono:chrono-protocol-android:1.1.0`，未发布Central。PGP密钥通过外部`CHRONO_MAVEN_SIGNING_KEY`和`CHRONO_MAVEN_SIGNING_PASSWORD`提供。本地未签名测试需显式flag；正式密钥缺失则失败。NativeBridge在UI外调用，空sidecar保持原state。AAR不采用APK签名。
 
 ## 必要契约与注意事项
 

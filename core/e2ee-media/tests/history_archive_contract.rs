@@ -7,13 +7,13 @@
  * SPDX-License-Identifier: MIT
  */
 
+use chrono_protocol_codec::history::{
+    Delivery, DraftAttachment, MessageKind, Protection, SenderState,
+};
 use chrono_protocol_media::{
     archive::{AttachmentManifest, Presence},
     history_archive::{self, Builder, FileReference, HistoryMessage, HistorySink, Kind},
     *,
-};
-use chrono_protocol_codec::history::{
-    Delivery, DraftAttachment, MessageKind, Protection, SenderState,
 };
 fn message() -> HistoryMessage {
     let mut h = HistoryMessage::default();

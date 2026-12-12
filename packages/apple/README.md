@@ -6,8 +6,8 @@
 [Documentation](../../docs/README.md)
 <!-- doc-languages:end -->
 
-Candidate version: `1.0.0-rc.1`. The release preparation uses the future Git tag
-`v1.0.0-rc.1` for SwiftPM; `Package.swift` has no package-version field. No tag or
+Version: `1.1.0`. The release preparation uses the future Git tag
+`v1.1.0` for SwiftPM; `Package.swift` has no package-version field. No tag or
 remote release is created by this version update.
 
 Pre-release local SPM package for arm64 iOS 17+ and arm64 iOS Simulator.

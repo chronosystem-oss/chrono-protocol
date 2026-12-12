@@ -8,11 +8,11 @@
 
 > この言語版は意味を揃えた簡潔な案内です。詳細な経緯・測定表は英語正本を参照し、実行コードとコマンドは原文を保持します。
 
-[英語正本](README.md) · 2026-10-29
+[英語正本](README.md) · 2026-12-12
 
 arm64-v8a・minSdk 26・Java 17のJNI/Javaです。他ABIやKotlin coroutine wrapperは未提供です。GradleはJava/Maven標準pluginを使い、AGPは利用アプリ側です。入力AARのSHA256・ZIP安全性・JNI・通知を検査し、最新classes.jarと組み立てます。
 
-ローカル座標は`jp.co.chrono:chrono-protocol-android:1.0.0-rc.1`、Maven Central未公開です。署名鍵は外部変数`CHRONO_MAVEN_SIGNING_KEY`と`CHRONO_MAVEN_SIGNING_PASSWORD`から供給します。ローカル未署名には明示flagが必要で、正式鍵欠落は失敗します。NativeBridgeはUI外で呼び、空sidecarは既存stateを維持します。AARはAPK署名対象ではありません。
+ローカル座標は`jp.co.chrono:chrono-protocol-android:1.1.0`、Maven Central未公開です。署名鍵は外部変数`CHRONO_MAVEN_SIGNING_KEY`と`CHRONO_MAVEN_SIGNING_PASSWORD`から供給します。ローカル未署名には明示flagが必要で、正式鍵欠落は失敗します。NativeBridgeはUI外で呼び、空sidecarは既存stateを維持します。AARはAPK署名対象ではありません。
 
 ## 必須の契約・注意
 

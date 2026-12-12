@@ -58,14 +58,21 @@ pub(crate) enum Owner {
 
 fn json_group_id(value: &serde_json::Value) -> Option<Vec<u8>> {
     let bytes = value.get("value")?.get("vec")?.as_array()?;
-    let id: Option<Vec<u8>> = bytes.iter().map(|b| b.as_u64().and_then(|n| u8::try_from(n).ok())).collect();
+    let id: Option<Vec<u8>> = bytes
+        .iter()
+        .map(|b| b.as_u64().and_then(|n| u8::try_from(n).ok()))
+        .collect();
     id.filter(|id| !id.is_empty())
 }
 
 /// The owner of one storage key. Fails closed on anything unrecognised.
 pub(crate) fn classify(key: &[u8]) -> Result<Owner> {
     if let Some(rest) = key.strip_prefix(PAST_EPOCHS_LABEL) {
-        return if rest.is_empty() { Err(Error::StateUnavailable) } else { Ok(Owner::Group(rest.to_vec())) };
+        return if rest.is_empty() {
+            Err(Error::StateUnavailable)
+        } else {
+            Ok(Owner::Group(rest.to_vec()))
+        };
     }
     if key.starts_with(SEALED_KEY_LABEL) {
         return Ok(Owner::Core);
@@ -83,7 +90,9 @@ pub(crate) fn classify(key: &[u8]) -> Result<Owner> {
         return Ok(Owner::KeyPackages);
     }
     for label in GROUP_LABELS {
-        let Some(body) = versioned(label) else { continue };
+        let Some(body) = versioned(label) else {
+            continue;
+        };
         // Only the first JSON value names the group (EpochKeyPairs appends more).
         let first = serde_json::Deserializer::from_slice(body)
             .into_iter::<serde_json::Value>()
@@ -91,7 +100,10 @@ pub(crate) fn classify(key: &[u8]) -> Result<Owner> {
             .ok_or(Error::StateUnavailable)?
             .map_err(|_| Error::StateUnavailable)?;
         let group = if *label == b"QueuedProposal".as_slice() {
-            first.as_array().and_then(|pair| pair.first()).and_then(json_group_id)
+            first
+                .as_array()
+                .and_then(|pair| pair.first())
+                .and_then(json_group_id)
         } else {
             json_group_id(&first)
         };
@@ -112,10 +124,22 @@ fn encode_entries(entries: &[(&Vec<u8>, &SharedValue)]) -> Result<Zeroizing<Vec<
     }
     let mut out = Zeroizing::new(Vec::with_capacity(length));
     out.extend_from_slice(ENTRIES_MAGIC);
-    out.extend_from_slice(&u32::try_from(entries.len()).map_err(|_| Error::InvalidInput)?.to_be_bytes());
+    out.extend_from_slice(
+        &u32::try_from(entries.len())
+            .map_err(|_| Error::InvalidInput)?
+            .to_be_bytes(),
+    );
     for (key, value) in entries {
-        out.extend_from_slice(&u32::try_from(key.len()).map_err(|_| Error::InvalidInput)?.to_be_bytes());
-        out.extend_from_slice(&u32::try_from(value.len()).map_err(|_| Error::InvalidInput)?.to_be_bytes());
+        out.extend_from_slice(
+            &u32::try_from(key.len())
+                .map_err(|_| Error::InvalidInput)?
+                .to_be_bytes(),
+        );
+        out.extend_from_slice(
+            &u32::try_from(value.len())
+                .map_err(|_| Error::InvalidInput)?
+                .to_be_bytes(),
+        );
         out.extend_from_slice(key);
         out.extend_from_slice(value);
     }
@@ -138,14 +162,22 @@ impl<'a> Reader<'a> {
         usize::try_from(u32::from_be_bytes(bytes)).map_err(|_| Error::InvalidInput)
     }
     fn u8(&mut self) -> Result<u8> {
-        Ok(self.take(1)?[0])
+        let [byte] = self.take(1)? else {
+            // Unreachable: `take(1)` returns exactly one byte or an error.
+            return Err(Error::InvalidInput);
+        };
+        Ok(*byte)
     }
     fn bytes(&mut self) -> Result<&'a [u8]> {
         let n = self.u32()?;
         self.take(n)
     }
     fn end(&self) -> Result<()> {
-        if self.at == self.input.len() { Ok(()) } else { Err(Error::InvalidInput) }
+        if self.at == self.input.len() {
+            Ok(())
+        } else {
+            Err(Error::InvalidInput)
+        }
     }
 }
 
@@ -205,7 +237,10 @@ fn pinned_groups(state: &Snapshot) -> BTreeSet<Vec<u8>> {
         .collect()
 }
 
-fn core_snapshot(state: &Snapshot, core: Vec<(Vec<u8>, SharedValue)>) -> Result<Zeroizing<Vec<u8>>> {
+fn core_snapshot(
+    state: &Snapshot,
+    core: Vec<(Vec<u8>, SharedValue)>,
+) -> Result<Zeroizing<Vec<u8>>> {
     let mut metadata = state.clone();
     metadata.kv = SharedMap::try_from_iter(core).map_err(|_| Error::InvalidInput)?;
     Ok(Zeroizing::new(compact_snapshot::encode(&metadata)?))
@@ -221,17 +256,27 @@ fn encode_container(
     // One allocation of the exact length: a growing buffer would free earlier copies of secrets unwiped.
     let mut length: usize = 8 + 4 + core.len() + 1 + 4 + 4;
     if let Some(bytes) = key_packages {
-        length = length.checked_add(4 + bytes.len()).ok_or(Error::InvalidInput)?;
+        length = length
+            .checked_add(4 + bytes.len())
+            .ok_or(Error::InvalidInput)?;
     }
     for (id, bytes) in groups {
-        length = length.checked_add(8 + id.len() + bytes.len()).ok_or(Error::InvalidInput)?;
+        length = length
+            .checked_add(8 + id.len() + bytes.len())
+            .ok_or(Error::InvalidInput)?;
     }
     for id in deleted {
-        length = length.checked_add(4 + id.len()).ok_or(Error::InvalidInput)?;
+        length = length
+            .checked_add(4 + id.len())
+            .ok_or(Error::InvalidInput)?;
     }
     let mut out = Zeroizing::new(Vec::with_capacity(length));
     let put = |out: &mut Vec<u8>, bytes: &[u8]| -> Result<()> {
-        out.extend_from_slice(&u32::try_from(bytes.len()).map_err(|_| Error::InvalidInput)?.to_be_bytes());
+        out.extend_from_slice(
+            &u32::try_from(bytes.len())
+                .map_err(|_| Error::InvalidInput)?
+                .to_be_bytes(),
+        );
         out.extend_from_slice(bytes);
         Ok(())
     };
@@ -244,12 +289,20 @@ fn encode_container(
         }
         None => out.push(0),
     }
-    out.extend_from_slice(&u32::try_from(groups.len()).map_err(|_| Error::InvalidInput)?.to_be_bytes());
+    out.extend_from_slice(
+        &u32::try_from(groups.len())
+            .map_err(|_| Error::InvalidInput)?
+            .to_be_bytes(),
+    );
     for (id, bytes) in groups {
         put(&mut out, id)?;
         put(&mut out, bytes)?;
     }
-    out.extend_from_slice(&u32::try_from(deleted.len()).map_err(|_| Error::InvalidInput)?.to_be_bytes());
+    out.extend_from_slice(
+        &u32::try_from(deleted.len())
+            .map_err(|_| Error::InvalidInput)?
+            .to_be_bytes(),
+    );
     for id in deleted {
         put(&mut out, id)?;
     }
@@ -266,7 +319,11 @@ pub fn is_container(bytes: &[u8]) -> bool {
 /// Splits a whole state into a container with every part (migration and
 /// freshly bootstrapped states). Nothing is deleted.
 pub fn split_all(state: &Snapshot) -> Result<Vec<u8>> {
-    let shape = PartsShape { key_packages: true, groups: pinned_groups(state), pinned: pinned_groups(state) };
+    let shape = PartsShape {
+        key_packages: true,
+        groups: pinned_groups(state),
+        pinned: pinned_groups(state),
+    };
     split_output(state, &shape)
 }
 
@@ -302,7 +359,10 @@ pub fn split_output(next: &Snapshot, shape: &PartsShape) -> Result<Vec<u8>> {
         // Earlier versions kept a deleted group's past-epoch record (epoch numbers and
         // times, no secrets). Such a leftover alone is dropped; anything else of a group
         // that is not pinned would be unreachable for the host, so it fails closed.
-        if entries.iter().all(|(key, _)| key.starts_with(PAST_EPOCHS_LABEL)) {
+        if entries
+            .iter()
+            .all(|(key, _)| key.starts_with(PAST_EPOCHS_LABEL))
+        {
             orphans.push(id.clone());
         } else {
             return Err(Error::StateUnavailable);
@@ -312,13 +372,27 @@ pub fn split_output(next: &Snapshot, shape: &PartsShape) -> Result<Vec<u8>> {
         groups.remove(&id);
     }
     let core = core_snapshot(next, core)?;
-    let inventory = if shape.key_packages { Some(encode_entries(&inventory)?) } else { None };
+    let inventory = if shape.key_packages {
+        Some(encode_entries(&inventory)?)
+    } else {
+        None
+    };
     let mut encoded = BTreeMap::new();
     for (id, entries) in &groups {
         encoded.insert(id.clone(), encode_entries(entries)?);
     }
-    let deleted: BTreeSet<Vec<u8>> = shape.groups.iter().filter(|id| !groups.contains_key(*id)).cloned().collect();
-    encode_container(&core, inventory.as_deref().map(|v| v.as_slice()), &encoded, &deleted)
+    let deleted: BTreeSet<Vec<u8>> = shape
+        .groups
+        .iter()
+        .filter(|id| !groups.contains_key(*id))
+        .cloned()
+        .collect();
+    encode_container(
+        &core,
+        inventory.as_deref().map(|v| v.as_slice()),
+        &encoded,
+        &deleted,
+    )
 }
 
 /// Assembles a partial state from a container passed in by the host.
@@ -326,7 +400,10 @@ pub fn assemble(container: &[u8]) -> Result<(Snapshot, PartsShape)> {
     if container.len() > MAX_SNAPSHOT.saturating_mul(2) {
         return Err(Error::InvalidInput);
     }
-    let mut reader = Reader { input: container, at: 0 };
+    let mut reader = Reader {
+        input: container,
+        at: 0,
+    };
     if reader.take(8)? != CONTAINER_MAGIC {
         return Err(Error::InvalidInput);
     }
@@ -378,10 +455,20 @@ pub fn assemble(container: &[u8]) -> Result<(Snapshot, PartsShape)> {
     reader.end()?;
     state.kv = kv;
     state.partial_parts = true;
-    let load_selected = state.group_id.as_ref().is_some_and(|id| groups.contains(id));
+    let load_selected = state
+        .group_id
+        .as_ref()
+        .is_some_and(|id| groups.contains(id));
     let state = state.validate_decoded_loading(load_selected)?;
     state.validate_encoded_size()?;
-    Ok((state, PartsShape { key_packages, groups, pinned }))
+    Ok((
+        state,
+        PartsShape {
+            key_packages,
+            groups,
+            pinned,
+        },
+    ))
 }
 
 /// One part of a returned container, for hosts written in Rust and for tests.
@@ -394,7 +481,10 @@ pub struct ContainerParts {
 
 /// Reads a container's parts without assembling them.
 pub fn read_container(container: &[u8]) -> Result<ContainerParts> {
-    let mut reader = Reader { input: container, at: 0 };
+    let mut reader = Reader {
+        input: container,
+        at: 0,
+    };
     if reader.take(8)? != CONTAINER_MAGIC {
         return Err(Error::InvalidInput);
     }
@@ -414,13 +504,24 @@ pub fn read_container(container: &[u8]) -> Result<ContainerParts> {
         deleted.push(reader.bytes()?.to_vec());
     }
     reader.end()?;
-    Ok(ContainerParts { core, key_packages, groups, deleted })
+    Ok(ContainerParts {
+        core,
+        key_packages,
+        groups,
+        deleted,
+    })
 }
 
 /// Builds an input container from stored parts (hosts and tests).
-pub fn write_container(core: &[u8], key_packages: Option<&[u8]>, groups: &[(Vec<u8>, Vec<u8>)]) -> Result<Vec<u8>> {
-    let map: BTreeMap<Vec<u8>, Zeroizing<Vec<u8>>> =
-        groups.iter().map(|(id, bytes)| (id.clone(), Zeroizing::new(bytes.clone()))).collect();
+pub fn write_container(
+    core: &[u8],
+    key_packages: Option<&[u8]>,
+    groups: &[(Vec<u8>, Vec<u8>)],
+) -> Result<Vec<u8>> {
+    let map: BTreeMap<Vec<u8>, Zeroizing<Vec<u8>>> = groups
+        .iter()
+        .map(|(id, bytes)| (id.clone(), Zeroizing::new(bytes.clone())))
+        .collect();
     if map.len() != groups.len() {
         return Err(Error::InvalidInput);
     }

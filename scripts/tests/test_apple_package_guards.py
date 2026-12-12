@@ -51,7 +51,7 @@ def mib_constants(text,pattern):
 class SwiftBoundsTests(unittest.TestCase):
     """The Swift wrapper must not reject a response the Rust FFI may produce."""
     def test_swift_bounds_equal_rust_ffi_bounds(self):
-        rust=mib_constants((ROOT/'core/e2ee-mls/ffi/src/lib.rs').read_text(),
+        rust=mib_constants((ROOT/'core/e2ee-mls/ffi/src/limits.rs').read_text(),
                            r'const (MAX_REQUEST|MAX_STATE|MAX_RESULT): usize = (\d+) \* 1024 \* 1024;')
         swift=mib_constants((ROOT/'packages/apple/Sources/ChronoProtocol/ChronoProtocol.swift').read_text(),
                             r'static let (max\w+) = (\d+) \* 1024 \* 1024')
@@ -60,7 +60,7 @@ class SwiftBoundsTests(unittest.TestCase):
                                 'maxResult':rust['MAX_RESULT']})
     def test_android_jni_request_bounds_equal_rust_ffi_bounds(self):
         import re
-        rust=mib_constants((ROOT/'core/e2ee-mls/ffi/src/lib.rs').read_text(),
+        rust=mib_constants((ROOT/'core/e2ee-mls/ffi/src/limits.rs').read_text(),
                            r'const (MAX_REQUEST|MAX_STATE): usize = (\d+) \* 1024 \* 1024;')
         source=(ROOT/'packages/android/native_bridge.c').read_text()
         body=source.split('NativeBridge_evaluateSeparate',1)[1].split('st_mls_evaluate_separate',1)[0]
@@ -69,7 +69,7 @@ class SwiftBoundsTests(unittest.TestCase):
         self.assertEqual(int(meta.group(1))*1024*1024,rust['MAX_REQUEST'])
         self.assertEqual(int(state.group(1))*1024*1024,rust['MAX_STATE'])
     def test_web_request_bounds_equal_rust_ffi_bounds(self):
-        rust=mib_constants((ROOT/'core/e2ee-mls/ffi/src/lib.rs').read_text(),
+        rust=mib_constants((ROOT/'core/e2ee-mls/ffi/src/limits.rs').read_text(),
                            r'const (MAX_REQUEST|MAX_STATE): usize = (\d+) \* 1024 \* 1024;')
         adapter=(ROOT/'core/e2ee-mls/web-adapter/src/lib.rs').read_text()
         body=adapter.split('pub fn evaluate_separate',1)[1].split('st_mls_evaluate_separate(',1)[0]
@@ -83,7 +83,7 @@ class SwiftBoundsTests(unittest.TestCase):
         self.assertIn('metadata.length > MAX_REQUEST',body);self.assertIn('state.length > MAX_STATE',body)
     def test_java_bridge_documents_the_rust_ffi_bounds(self):
         import re
-        rust=mib_constants((ROOT/'core/e2ee-mls/ffi/src/lib.rs').read_text(),
+        rust=mib_constants((ROOT/'core/e2ee-mls/ffi/src/limits.rs').read_text(),
                            r'const (MAX_REQUEST|MAX_STATE): usize = (\d+) \* 1024 \* 1024;')
         java=(ROOT/'packages/android/java/jp/co/chrono/protocol/NativeBridge.java').read_text()
         stated=re.search(r'Metadata <=(\d+)MiB, state <=(\d+)MiB',java)

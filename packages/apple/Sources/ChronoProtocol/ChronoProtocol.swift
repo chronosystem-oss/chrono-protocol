@@ -29,7 +29,7 @@ public struct Evaluation: Sendable {
 /// outbox/history and expected revision before sending or publishing results.
 public actor ChronoProtocol {
     /// Same bounds as the Rust FFI (`MAX_REQUEST`, `MAX_STATE`, `MAX_RESULT` in
-    /// core/e2ee-mls/ffi/src/lib.rs), which enforces them; these checks only guard
+    /// core/e2ee-mls/ffi/src/limits.rs), which enforces them; these checks only guard
     /// against a corrupted length or pointer. A tighter Swift-only bound would reject
     /// valid responses that Rust produced. scripts/tests keeps the values in step.
     static let maxRequest = 128 * 1024 * 1024

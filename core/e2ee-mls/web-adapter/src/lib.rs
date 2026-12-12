@@ -8,7 +8,9 @@
  */
 
 //! Browser bridge over the same MLS evaluator. Caller owns secret output copies.
-use chrono_protocol_mls_ffi::{st_mls_evaluate_separate, st_mls_free_separate, MAX_REQUEST, MAX_STATE};
+use chrono_protocol_mls_ffi::{
+    st_mls_evaluate_separate, st_mls_free_separate, MAX_REQUEST, MAX_STATE,
+};
 use wasm_bindgen::prelude::*;
 use zeroize::Zeroizing;
 

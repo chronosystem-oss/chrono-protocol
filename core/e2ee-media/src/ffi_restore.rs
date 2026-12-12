@@ -8,6 +8,7 @@
  */
 
 //! Borrowed synchronous C callbacks; no platform exception crosses the ABI.
+use crate::ffi::{status_of, Status};
 use crate::{
     archive::{ArchiveSink, AttachmentManifest, Counts, Message, Presence},
     restore::StagingSink,
@@ -34,13 +35,22 @@ impl CallbackSink<'_> {
             self.flag.store(true, Ordering::Release);
             return Err(Error::Cancelled);
         }
-        match (self.event)(event, bytes.as_ptr(), bytes.len(), self.context) {
-            0 => Ok(()),
-            6 => {
+        match Status::from_callback((self.event)(
+            event,
+            bytes.as_ptr(),
+            bytes.len(),
+            self.context,
+        )) {
+            Status::Ok => Ok(()),
+            Status::Cancelled => {
                 self.flag.store(true, Ordering::Release);
                 Err(Error::Cancelled)
             }
-            _ => Err(Error::Io),
+            Status::Input
+            | Status::Rejected
+            | Status::Io
+            | Status::DestinationExists
+            | Status::Provider => Err(Error::Io),
         }
     }
 }
@@ -110,7 +120,7 @@ pub unsafe extern "C" fn st_e2ee_archive_restore_staged(
         || event.is_none()
         || cancel.is_none()
     {
-        return 1;
+        return Status::Input.code();
     }
     let outcome = std::panic::catch_unwind(|| {
         // SAFETY: documented live fixed-size and validated variable-length input ranges.
@@ -141,12 +151,5 @@ pub unsafe extern "C" fn st_e2ee_archive_restore_staged(
         )
         .map(|_| ())
     });
-    match outcome {
-        Ok(Ok(())) => 0,
-        Ok(Err(Error::Input)) => 1,
-        Ok(Err(Error::Rejected)) => 2,
-        Ok(Err(Error::Cancelled)) => 6,
-        Ok(Err(Error::Provider)) => 5,
-        _ => 3,
-    }
+    status_of(&outcome, Status::of_restore).code()
 }

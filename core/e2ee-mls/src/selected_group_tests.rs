@@ -451,13 +451,17 @@ fn selected_attachment_and_private_control_use_existing_inner_validators() {
 fn exporter_matches_between_members_and_is_bound_to_label_context_and_epoch() {
     let (alice, bob) = pair();
     let label = "Chrono test exporter v1";
-    let (a1, alice_epoch) = export_secret_in_group(&alice, &[55; 16], label, b"call-1", 32).unwrap();
+    let (a1, alice_epoch) =
+        export_secret_in_group(&alice, &[55; 16], label, b"call-1", 32).unwrap();
     let (b1, bob_epoch) = export_secret_in_group(&bob, &[55; 16], label, b"call-1", 32).unwrap();
     assert!(a1 == b1, "both members derive the same secret");
     assert!(alice_epoch == bob_epoch && alice_epoch == 1);
     assert!(a1.len() == 32);
-    let (other_context, _) = export_secret_in_group(&alice, &[55; 16], label, b"call-2", 32).unwrap();
-    let (other_label, _) = export_secret_in_group(&alice, &[55; 16], "Chrono test exporter v2", b"call-1", 32).unwrap();
+    let (other_context, _) =
+        export_secret_in_group(&alice, &[55; 16], label, b"call-2", 32).unwrap();
+    let (other_label, _) =
+        export_secret_in_group(&alice, &[55; 16], "Chrono test exporter v2", b"call-1", 32)
+            .unwrap();
     assert!(other_context != a1 && other_label != a1);
     // Read-only: exporting twice gives the same value and never changes the state.
     let before = encoded(&alice);
@@ -472,9 +476,20 @@ fn exporter_matches_between_members_and_is_bound_to_label_context_and_epoch() {
     ));
     // After both members process the Commit, both derive a new, matching epoch secret.
     let wire = update.prepared.wire.clone().unwrap();
-    let alice2 = evaluate_in_group(&update.prepared.next, &[55; 16], Operation::MergeAcceptedCommit).unwrap().prepared.next;
-    let bob2 = evaluate_in_group(&bob, &[55; 16], Operation::ReceiveControl(wire)).unwrap().prepared.next;
-    let (a2, alice_epoch2) = export_secret_in_group(&alice2, &[55; 16], label, b"call-1", 32).unwrap();
+    let alice2 = evaluate_in_group(
+        &update.prepared.next,
+        &[55; 16],
+        Operation::MergeAcceptedCommit,
+    )
+    .unwrap()
+    .prepared
+    .next;
+    let bob2 = evaluate_in_group(&bob, &[55; 16], Operation::ReceiveControl(wire))
+        .unwrap()
+        .prepared
+        .next;
+    let (a2, alice_epoch2) =
+        export_secret_in_group(&alice2, &[55; 16], label, b"call-1", 32).unwrap();
     let (b2, bob_epoch2) = export_secret_in_group(&bob2, &[55; 16], label, b"call-1", 32).unwrap();
     assert!(a2 == b2 && alice_epoch2 == 2 && bob_epoch2 == 2);
     assert!(a2 != a1, "a new epoch exports a new secret");
@@ -493,11 +508,17 @@ fn exporter_rejects_out_of_range_inputs_and_unknown_groups() {
         (ok, b"c".to_vec(), 15),
         (ok, b"c".to_vec(), 65),
     ] {
-        assert!(matches!(export_secret_in_group(&alice, &[55; 16], label, &context, length), Err(Error::InvalidInput)));
+        assert!(matches!(
+            export_secret_in_group(&alice, &[55; 16], label, &context, length),
+            Err(Error::InvalidInput)
+        ));
     }
     assert!(export_secret_in_group(&alice, &[55; 16], &"x".repeat(64), &[0; 256], 64).is_ok());
     assert!(export_secret_in_group(&alice, &[55; 16], ok, b"", 16).is_ok());
-    assert!(matches!(export_secret_in_group(&alice, &[66; 16], ok, b"c", 32), Err(Error::StateUnavailable)));
+    assert!(matches!(
+        export_secret_in_group(&alice, &[66; 16], ok, b"c", 32),
+        Err(Error::StateUnavailable)
+    ));
 }
 
 /// A retired pairwise group no longer exports call keys; the other group still does.
@@ -508,10 +529,20 @@ fn exporter_refuses_a_retired_group() {
     let label = "Chrono test exporter v1";
     assert!(export_secret_in_group(&alice, &[56; 16], label, b"call", 32).is_ok());
     let retired = alice
-        .retire_group(&GroupRetirementRequest { group_id: vec![56; 16], replacement_group_id: vec![55; 16], expected_epoch: 1 })
+        .retire_group(&GroupRetirementRequest {
+            group_id: vec![56; 16],
+            replacement_group_id: vec![55; 16],
+            expected_epoch: 1,
+        })
         .unwrap();
-    assert!(matches!(export_secret_in_group(&retired, &[56; 16], label, b"call", 32), Err(Error::StateUnavailable)));
+    assert!(matches!(
+        export_secret_in_group(&retired, &[56; 16], label, b"call", 32),
+        Err(Error::StateUnavailable)
+    ));
     let decoded = Snapshot::decode_secret(&encoded(&retired)).unwrap();
-    assert!(matches!(export_secret_in_group(&decoded, &[56; 16], label, b"call", 32), Err(Error::StateUnavailable)));
+    assert!(matches!(
+        export_secret_in_group(&decoded, &[56; 16], label, b"call", 32),
+        Err(Error::StateUnavailable)
+    ));
     assert!(export_secret_in_group(&retired, &[55; 16], label, b"call", 32).is_ok());
 }

@@ -13,23 +13,23 @@ pub mod archive;
 mod cancel;
 mod ffi;
 mod ffi_history;
-mod ffi_history_restore;
+mod ffi_history06;
 mod ffi_history_export;
-mod ffi_restore;
+mod ffi_history_restore;
 mod ffi_prepared;
+mod ffi_restore;
 mod files;
-pub mod history_archive;
 pub mod history06_archive;
 pub mod history06_export;
-mod ffi_history06;
 mod history06_json;
-pub mod history_roster_archive;
+pub mod history_archive;
 pub mod history_export;
-pub mod restore;
+pub mod history_roster_archive;
 pub mod prepared_archive;
+pub mod restore;
+mod sensitive_json;
 mod sodium;
 mod stream_pipe;
-mod sensitive_json;
 pub use files::{transform_file, transform_file_cancellable, transform_file_verified};
 pub use sodium::{archive_key, random};
 use std::io::{Read, Write};
@@ -84,7 +84,9 @@ impl Binding {
     pub fn validate(&self) -> Result<()> {
         if !(1..=3).contains(&self.0[0])
             || self.0[1..]
-                .chunks_exact(16)
+                .as_chunks::<16>()
+                .0
+                .iter()
                 .any(|id| id.iter().all(|b| *b == 0))
         {
             return Err(Error::Input);
@@ -139,17 +141,20 @@ pub fn seal<R: Read, W: Write>(
     let mut index = 0;
     loop {
         let size = remaining.min(CHUNK as u64) as usize;
-        input.read_exact(&mut plain.0[..size])?;
+        // size <= CHUNK == plain.0.len(), so this get_mut never fails.
+        let plain_chunk = plain.0.get_mut(..size).ok_or(Error::Input)?;
+        input.read_exact(plain_chunk)?;
         remaining -= size as u64;
         let len = state.push(
-            &plain.0[..size],
+            plain_chunk,
             &aad(&header, binding, index),
             remaining == 0,
             &mut cipher,
         )?;
         output.write_all(&(len as u32).to_be_bytes())?;
-        output.write_all(&cipher[..len])?;
-        sodium::wipe(&mut plain.0[..size]);
+        // push returns at most cipher.len(); a larger value is not an honest provider result.
+        output.write_all(cipher.get(..len).ok_or(Error::Provider)?)?;
+        sodium::wipe(plain_chunk);
         if remaining == 0 {
             break;
         }
@@ -195,15 +200,19 @@ pub fn open<R: Read, W: Write>(
         if len != expected_size + 17 {
             return Err(Error::Rejected);
         }
-        read_frame(&mut input, &mut cipher[..len])?;
+        // len == expected_size + 17 <= CHUNK + 17 == cipher.len() was checked just above.
+        let cipher_frame = cipher.get_mut(..len).ok_or(Error::Rejected)?;
+        read_frame(&mut input, cipher_frame)?;
         let (size, final_record) =
-            state.pull(&cipher[..len], &aad(&header, binding, index), &mut plain.0)?;
+            state.pull(cipher_frame, &aad(&header, binding, index), &mut plain.0)?;
         remaining -= size as u64;
         if final_record != (remaining == 0) {
             return Err(Error::Rejected);
         }
-        output.write_all(&plain.0[..size])?;
-        sodium::wipe(&mut plain.0[..size]);
+        // pull returns at most plain.0.len(); a larger value is not an honest provider result.
+        let plain_chunk = plain.0.get_mut(..size).ok_or(Error::Provider)?;
+        output.write_all(plain_chunk)?;
+        sodium::wipe(plain_chunk);
         if final_record {
             break;
         }
@@ -227,7 +236,8 @@ pub fn ciphertext_digest<R: Read>(mut input: R) -> Result<[u8; 32]> {
         if n == 0 {
             break;
         }
-        hash.update(&buffer.0[..n])?;
+        // A Read that reports n > buffer length is broken; treat as an I/O failure.
+        hash.update(buffer.0.get(..n).ok_or(Error::Io)?)?;
     }
     hash.finish()
 }
@@ -235,6 +245,10 @@ pub fn ciphertext_digest<R: Read>(mut input: R) -> Result<[u8; 32]> {
 // Truncation is a framing rejection; a genuine device/read failure stays IO.
 fn read_frame(input: &mut impl Read, bytes: &mut [u8]) -> Result<()> {
     input.read_exact(bytes).map_err(|error| {
-        if error.kind() == std::io::ErrorKind::UnexpectedEof { Error::Rejected } else { Error::Io }
+        if error.kind() == std::io::ErrorKind::UnexpectedEof {
+            Error::Rejected
+        } else {
+            Error::Io
+        }
     })
 }

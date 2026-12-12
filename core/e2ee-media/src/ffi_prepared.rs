@@ -7,6 +7,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+use crate::ffi::{status_of, Status};
 use crate::{Binding, Error};
 use std::{ffi::c_void, os::unix::ffi::OsStrExt, path::Path, sync::atomic::AtomicBool};
 type Cancel = extern "C" fn(*mut c_void) -> u8;
@@ -38,7 +39,7 @@ pub unsafe extern "C" fn st_e2ee_history05_verify_prepared(
         || owner_len != 32
         || cancel.is_none()
     {
-        return 1;
+        return Status::Input.code();
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: caller provides documented fixed lengths; variable ranges checked above.
@@ -65,12 +66,5 @@ pub unsafe extern "C" fn st_e2ee_history05_verify_prepared(
         )
         .map(|_| ())
     });
-    match result {
-        Ok(Ok(())) => 0,
-        Ok(Err(Error::Input)) => 1,
-        Ok(Err(Error::Rejected)) => 2,
-        Ok(Err(Error::Provider)) => 5,
-        Ok(Err(Error::Cancelled)) => 6,
-        _ => 3,
-    }
+    status_of(&result, Status::of_restore).code()
 }

@@ -164,7 +164,17 @@ fn expected_size_is_authoritative() {
 fn every_truncated_position_rejected() {
     let cipher = encode(b"dummy", Purpose::Media);
     for position in 0..cipher.len() {
-        assert_eq!(open(&cipher[..position], std::io::sink(), &[7;32], &binding(), Purpose::Media, 5), Err(Error::Rejected));
+        assert_eq!(
+            open(
+                &cipher[..position],
+                std::io::sink(),
+                &[7; 32],
+                &binding(),
+                Purpose::Media,
+                5
+            ),
+            Err(Error::Rejected)
+        );
     }
 }
 #[test]
@@ -506,24 +516,56 @@ fn genuine_read_failure_stays_io_instead_of_framing_rejection() {
             Err(std::io::Error::other("public dummy read failure"))
         }
     }
-    assert_eq!(open(Broken, std::io::sink(), &[7;32], &binding(), Purpose::Media, 5), Err(Error::Io));
+    assert_eq!(
+        open(
+            Broken,
+            std::io::sink(),
+            &[7; 32],
+            &binding(),
+            Purpose::Media,
+            5
+        ),
+        Err(Error::Io)
+    );
 }
 #[test]
 fn truncated_c_abi_cipher_is_status_two_without_published_plaintext() {
     use std::os::unix::ffi::OsStrExt;
     unsafe extern "C" {
-        fn st_e2ee_media_transform(mode:u8,purpose:u8,key:*const u8,binding:*const u8,
-            input:*const u8,input_len:usize,output:*const u8,output_len:usize,total:u64)->i32;
+        fn st_e2ee_media_transform(
+            mode: u8,
+            purpose: u8,
+            key: *const u8,
+            binding: *const u8,
+            input: *const u8,
+            input_len: usize,
+            output: *const u8,
+            output_len: usize,
+            total: u64,
+        ) -> i32;
     }
     let dir = Dir::new();
-    let cipher=encode(b"dummy",Purpose::Media);
-    for length in [0,1,43,44,cipher.len()-1] {
-        std::fs::write(dir.p("cipher"),&cipher[..length]).unwrap();
-        let input=dir.p("cipher");let output=dir.p("plain");
-        let (input,output)=(input.as_os_str().as_bytes(),output.as_os_str().as_bytes());
-        let status=unsafe { st_e2ee_media_transform(1,0,[7u8;32].as_ptr(),binding().0.as_ptr(),input.as_ptr(),input.len(),output.as_ptr(),output.len(),5) };
-        assert_eq!(status,2);
+    let cipher = encode(b"dummy", Purpose::Media);
+    for length in [0, 1, 43, 44, cipher.len() - 1] {
+        std::fs::write(dir.p("cipher"), &cipher[..length]).unwrap();
+        let input = dir.p("cipher");
+        let output = dir.p("plain");
+        let (input, output) = (input.as_os_str().as_bytes(), output.as_os_str().as_bytes());
+        let status = unsafe {
+            st_e2ee_media_transform(
+                1,
+                0,
+                [7u8; 32].as_ptr(),
+                binding().0.as_ptr(),
+                input.as_ptr(),
+                input.len(),
+                output.as_ptr(),
+                output.len(),
+                5,
+            )
+        };
+        assert_eq!(status, 2);
         assert!(!dir.p("plain").exists());
-        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(),1);
+        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
     }
 }

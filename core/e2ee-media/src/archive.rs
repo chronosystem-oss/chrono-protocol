@@ -10,9 +10,9 @@
 //! Portable typed experiment schema. No raw DB, live MLS state, identity keys or auth tokens.
 //! Parsing is for a staging import only. Publish only after full authentication AND schema validation.
 use crate::{Error, Result};
-use prost::Message as ProtoMessage;
 pub use chrono_protocol_codec::AttachmentManifest;
 use chrono_protocol_codec::AttachmentSetValidator;
+use prost::Message as ProtoMessage;
 use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
 pub const MAX_MESSAGES: u32 = 100_000;
@@ -63,9 +63,11 @@ fn copy_exact<R: Read, W: Write>(input: &mut R, output: &mut W, total: u64) -> R
     let mut buffer = crate::SensitiveBuffer(vec![0; 8192]);
     while remaining > 0 {
         let n = remaining.min(buffer.0.len() as u64) as usize;
-        input.read_exact(&mut buffer.0[..n])?;
-        output.write_all(&buffer.0[..n])?;
-        crate::sodium::wipe(&mut buffer.0[..n]);
+        // n <= buffer.0.len() by min() above, so this get_mut never fails.
+        let chunk = buffer.0.get_mut(..n).ok_or(Error::Input)?;
+        input.read_exact(chunk)?;
+        output.write_all(chunk)?;
+        crate::sodium::wipe(chunk);
         remaining -= n as u64;
     }
     Ok(())
@@ -289,16 +291,18 @@ pub(crate) fn parse_into<R: Read, S: ArchiveSink>(mut input: R, sink: &mut S) ->
         {
             return Err(Error::Rejected);
         }
-        input.read_exact(&mut body.0[..len])?;
-        if std::str::from_utf8(&body.0[..len]).is_err() {
+        // len <= MAX_BODY == body.0.len() was checked above, so this get_mut never fails.
+        let body_bytes = body.0.get_mut(..len).ok_or(Error::Rejected)?;
+        input.read_exact(body_bytes)?;
+        let Ok(text) = std::str::from_utf8(body_bytes) else {
             crate::sodium::wipe(&mut body.0);
             return Err(Error::Rejected);
-        }
+        };
         sink.message(&Message {
             thread,
             logical,
             utc_micros: utc,
-            body: std::str::from_utf8(&body.0[..len]).map_err(|_| Error::Rejected)?,
+            body: text,
         })?;
         crate::sodium::wipe(&mut body.0);
     }
@@ -403,9 +407,11 @@ fn copy_to_sink<R: Read, S: ArchiveSink>(
     let mut buffer = crate::SensitiveBuffer(vec![0; 8192]);
     while total > 0 {
         let n = total.min(buffer.0.len() as u64) as usize;
-        input.read_exact(&mut buffer.0[..n])?;
-        sink.content(preview, &buffer.0[..n])?;
-        crate::sodium::wipe(&mut buffer.0[..n]);
+        // n <= buffer.0.len() by min() above, so this get_mut never fails.
+        let chunk = buffer.0.get_mut(..n).ok_or(Error::Input)?;
+        input.read_exact(chunk)?;
+        sink.content(preview, chunk)?;
+        crate::sodium::wipe(chunk);
         total -= n as u64;
     }
     Ok(())

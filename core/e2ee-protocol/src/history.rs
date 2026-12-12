@@ -192,16 +192,20 @@ impl HistoryMessage {
             return Err(InvalidManifest);
         }
         if let Some(context) = &self.media_binding_context {
-            if context.len() != 49
-                || !(1..=3).contains(&context[0])
-                || context[1..]
-                    .chunks_exact(16)
-                    .any(|id| id.iter().all(|b| *b == 0))
-                || self
-                    .e2ee_logical_id
-                    .as_ref()
-                    .is_none_or(|id| id.as_slice() != &context[33..49])
-            {
+            // Exactly 49 bytes: environment(1) then three 16-byte IDs (owner, thread, logical).
+            let context_ok = match <&[u8; 49]>::try_from(context.as_slice()) {
+                Ok([environment, ids @ ..]) => {
+                    let (ids, _) = ids.as_chunks::<16>();
+                    (1..=3).contains(environment)
+                        && !ids.iter().any(|id| id.iter().all(|b| *b == 0))
+                        && self.e2ee_logical_id.as_ref().is_some_and(|logical| {
+                            ids.get(2)
+                                .is_some_and(|last| logical.as_slice() == last.as_slice())
+                        })
+                }
+                Err(_) => false,
+            };
+            if !context_ok {
                 return Err(InvalidManifest);
             }
         }

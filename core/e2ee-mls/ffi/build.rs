@@ -12,6 +12,8 @@ fn main() {
     // so the dylib bytes and SHA-256 would change with the build location.
     let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if os == "macos" || os == "ios" {
-        println!("cargo:rustc-link-arg-cdylib=-Wl,-install_name,@rpath/libchrono_protocol_mls_ffi.dylib");
+        println!(
+            "cargo:rustc-link-arg-cdylib=-Wl,-install_name,@rpath/libchrono_protocol_mls_ffi.dylib"
+        );
     }
 }

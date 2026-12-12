@@ -7,8 +7,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-use prost::Message as ProtoMessage;
 use chrono_protocol_media::archive::{self, Attachment, Builder, Message, Presence};
+use prost::Message as ProtoMessage;
 fn id(n: u128) -> [u8; 16] {
     n.to_be_bytes()
 }

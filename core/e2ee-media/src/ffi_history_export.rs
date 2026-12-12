@@ -8,6 +8,7 @@
  */
 
 //! Caller-worker pull callbacks, borrowed buffers, app-private ciphertext only.
+use crate::ffi::Status;
 use crate::{
     archive::Presence,
     history_archive::{FileReference, HistoryMessage, Kind},
@@ -27,13 +28,17 @@ type FileRead = extern "C" fn(u32, *mut u8, usize, *mut usize, *mut c_void) -> i
 type Cancel = extern "C" fn(*mut c_void) -> u8;
 type Permit = extern "C" fn(*mut c_void) -> i32;
 fn callback_result(code: i32, flag: &AtomicBool) -> Result<()> {
-    match code {
-        0 => Ok(()),
-        6 => {
+    match Status::from_callback(code) {
+        Status::Ok => Ok(()),
+        Status::Cancelled => {
             flag.store(true, Ordering::Release);
             Err(Error::Cancelled)
         }
-        _ => Err(Error::Io),
+        Status::Input
+        | Status::Rejected
+        | Status::Io
+        | Status::DestinationExists
+        | Status::Provider => Err(Error::Io),
     }
 }
 #[repr(C)]
@@ -43,14 +48,7 @@ pub struct ExportPlan {
     pub status: i32,
 }
 fn status(error: Error) -> i32 {
-    match error {
-        Error::Input => 1,
-        Error::Rejected => 2,
-        Error::DestinationExists => 4,
-        Error::Provider => 5,
-        Error::Cancelled => 6,
-        _ => 3,
-    }
+    Status::of(error).code()
 }
 struct BorrowedSource<'a> {
     metadata: Metadata,
@@ -188,7 +186,7 @@ pub unsafe extern "C" fn st_e2ee_history05_measure(
         || read.is_none()
         || cancel.is_none()
     {
-        return failed(1);
+        return failed(Status::Input.code());
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: caller guarantees the checked live owner range.
@@ -209,10 +207,10 @@ pub unsafe extern "C" fn st_e2ee_history05_measure(
         Ok(Ok(value)) => ExportPlan {
             plaintext_length: value.plaintext_length,
             metadata_digest: value.metadata_digest(),
-            status: 0,
+            status: Status::Ok.code(),
         },
         Ok(Err(error)) => failed(status(error)),
-        _ => failed(3),
+        Err(_) => failed(Status::Io.code()),
     }
 }
 /// # Safety
@@ -255,7 +253,7 @@ pub unsafe extern "C" fn st_e2ee_history05_seal(
         || permit.is_none()
         || digest.is_null()
     {
-        return 1;
+        return Status::Input.code();
     }
     let result = std::panic::catch_unwind(|| {
         // SAFETY: caller guarantees all fixed-size and bounded live ranges.
@@ -309,9 +307,9 @@ pub unsafe extern "C" fn st_e2ee_history05_seal(
             unsafe {
                 std::ptr::copy_nonoverlapping(value.as_ptr(), digest, 32);
             }
-            0
+            Status::Ok.code()
         }
         Ok(Err(error)) => status(error),
-        _ => 3,
+        Err(_) => Status::Io.code(),
     }
 }

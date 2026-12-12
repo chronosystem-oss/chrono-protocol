@@ -12,7 +12,7 @@ use std::{io, os::unix::net::UnixStream};
 
 pub(crate) fn pair() -> io::Result<(UnixStream, UnixStream)> {
     #[cfg(test)]
-    PAIR_ATTEMPTS.with(|count|count.set(count.get()+1));
+    PAIR_ATTEMPTS.with(|count| count.set(count.get() + 1));
     let (reader, writer) = UnixStream::pair()?;
     #[cfg(target_vendor = "apple")]
     {
@@ -122,8 +122,12 @@ pub(crate) struct Writer<'a> {
 }
 impl Writer<'_> {
     fn record<T>(&self, result: io::Result<T>) -> io::Result<T> {
-        if result.as_ref().is_err_and(|error| error.kind() == io::ErrorKind::BrokenPipe) {
-            self.broken_pipe.store(true, std::sync::atomic::Ordering::Relaxed);
+        if result
+            .as_ref()
+            .is_err_and(|error| error.kind() == io::ErrorKind::BrokenPipe)
+        {
+            self.broken_pipe
+                .store(true, std::sync::atomic::Ordering::Relaxed);
         }
         result
     }
@@ -143,7 +147,9 @@ impl io::Write for Writer<'_> {
 /// upstream IO. Other upstream errors (including genuine read IO) win.
 /// Read the flag after the producer has returned/joined; it is not a fence.
 pub(crate) fn finish<T>(
-    upstream: crate::Result<()>, downstream: crate::Result<T>, broken_pipe: bool,
+    upstream: crate::Result<()>,
+    downstream: crate::Result<T>,
+    broken_pipe: bool,
 ) -> crate::Result<T> {
     match (upstream, downstream) {
         (Err(crate::Error::Io), Err(error)) if broken_pipe => Err(error),
@@ -157,32 +163,57 @@ mod result_tests {
     use crate::Error;
     #[test]
     fn only_recorded_pipe_io_can_yield_to_downstream_failure() {
-        let errors = [Error::Input, Error::Provider, Error::Rejected, Error::Io,
-            Error::DestinationExists, Error::Cancelled];
+        let errors = [
+            Error::Input,
+            Error::Provider,
+            Error::Rejected,
+            Error::Io,
+            Error::DestinationExists,
+            Error::Cancelled,
+        ];
         for broken in [false, true] {
             for upstream in errors {
                 for downstream in errors {
-                    let expected = if upstream == Error::Io && broken { downstream } else { upstream };
-                    assert_eq!(super::finish(Err(upstream), Err::<(),_>(downstream), broken), Err(expected));
+                    let expected = if upstream == Error::Io && broken {
+                        downstream
+                    } else {
+                        upstream
+                    };
+                    assert_eq!(
+                        super::finish(Err(upstream), Err::<(), _>(downstream), broken),
+                        Err(expected)
+                    );
                 }
                 assert_eq!(super::finish(Err(upstream), Ok(()), broken), Err(upstream));
-                assert_eq!(super::finish(Ok(()), Err::<(),_>(upstream), broken), Err(upstream));
+                assert_eq!(
+                    super::finish(Ok(()), Err::<(), _>(upstream), broken),
+                    Err(upstream)
+                );
             }
             assert_eq!(super::finish(Ok(()), Ok(7), broken), Ok(7));
         }
     }
     #[test]
     fn writer_records_actual_broken_pipe_only() {
-        use std::{io::Write, sync::atomic::{AtomicBool, Ordering}};
+        use std::{
+            io::Write,
+            sync::atomic::{AtomicBool, Ordering},
+        };
         let (mut reader, pipe) = super::pair().unwrap();
         let flag = AtomicBool::new(false);
-        let mut writer = super::Writer { pipe, broken_pipe: &flag };
+        let mut writer = super::Writer {
+            pipe,
+            broken_pipe: &flag,
+        };
         writer.write_all(b"x").unwrap();
         let mut byte = [0];
         std::io::Read::read_exact(&mut reader, &mut byte).unwrap();
         assert!(!flag.load(Ordering::Relaxed));
         drop(reader);
-        assert_eq!(writer.write(b"x").unwrap_err().kind(), std::io::ErrorKind::BrokenPipe);
+        assert_eq!(
+            writer.write(b"x").unwrap_err().kind(),
+            std::io::ErrorKind::BrokenPipe
+        );
         assert!(flag.load(Ordering::Relaxed));
     }
 }
@@ -194,29 +225,81 @@ mod export_entry_tests {
     use crate::*;
     struct NoSource;
     impl history_export::Source for NoSource {
-        fn conversation(&mut self,_:u32)->Result<history_roster_archive::HistoryConversation>{panic!("unexpected producer callback")}
-        fn message(&mut self,_:u32)->Result<history_archive::HistoryMessage>{panic!("unexpected producer callback")}
-        fn file(&mut self,_:u32)->Result<(history_archive::FileReference,archive::Presence)>{panic!("unexpected producer callback")}
-        fn read_file(&mut self,_:u32,_:&mut [u8])->std::io::Result<usize>{panic!("unexpected file IO")}
+        fn conversation(&mut self, _: u32) -> Result<history_roster_archive::HistoryConversation> {
+            panic!("unexpected producer callback")
+        }
+        fn message(&mut self, _: u32) -> Result<history_archive::HistoryMessage> {
+            panic!("unexpected producer callback")
+        }
+        fn file(&mut self, _: u32) -> Result<(history_archive::FileReference, archive::Presence)> {
+            panic!("unexpected producer callback")
+        }
+        fn read_file(&mut self, _: u32, _: &mut [u8]) -> std::io::Result<usize> {
+            panic!("unexpected file IO")
+        }
     }
     impl history06_export::Source for NoSource {
-        fn conversation(&mut self,_:u32)->Result<history_roster_archive::HistoryConversation>{panic!("unexpected producer callback")}
-        fn message(&mut self,_:u32)->Result<chrono_protocol_codec::history06::History06Message>{panic!("unexpected producer callback")}
-        fn file(&mut self,_:u32)->Result<(history06_archive::FileReference,archive::Presence)>{panic!("unexpected producer callback")}
-        fn read_file(&mut self,_:u32,_:&mut [u8])->std::io::Result<usize>{panic!("unexpected file IO")}
+        fn conversation(&mut self, _: u32) -> Result<history_roster_archive::HistoryConversation> {
+            panic!("unexpected producer callback")
+        }
+        fn message(
+            &mut self,
+            _: u32,
+        ) -> Result<chrono_protocol_codec::history06::History06Message> {
+            panic!("unexpected producer callback")
+        }
+        fn file(
+            &mut self,
+            _: u32,
+        ) -> Result<(history06_archive::FileReference, archive::Presence)> {
+            panic!("unexpected producer callback")
+        }
+        fn read_file(&mut self, _: u32, _: &mut [u8]) -> std::io::Result<usize> {
+            panic!("unexpected file IO")
+        }
     }
     #[test]
     fn invalid05_and06_binding_create_no_pipe_or_worker() {
-        super::PAIR_ATTEMPTS.with(|count|count.set(0));
-        let layout=history_export::Layout {conversations:1,messages:1,files:1};
-        let cancel=std::sync::atomic::AtomicBool::new(false);
-        let plan=history_export::Measurement::from_parts(20,[0;32]).unwrap();
-        assert!(matches!(history_export::seal_snapshot(&mut NoSource,Vec::new(),layout,"owner",&plan,
-            &[7;32],&Binding([0;65]),&cancel),Err(Error::Input)));
-        let plan06=history06_export::Measurement::from_parts(36,[0;32]).unwrap();
-        assert!(matches!(history06_export::seal_snapshot(&mut NoSource,Vec::new(),layout,[1;16],
-            history06_archive::Limits {original_bytes:1024,preview_bytes:1024},"owner",&plan06,
-            &[7;32],&Binding([0;65]),&cancel),Err(Error::Input)));
-        super::PAIR_ATTEMPTS.with(|count|assert_eq!(count.get(),0));
+        super::PAIR_ATTEMPTS.with(|count| count.set(0));
+        let layout = history_export::Layout {
+            conversations: 1,
+            messages: 1,
+            files: 1,
+        };
+        let cancel = std::sync::atomic::AtomicBool::new(false);
+        let plan = history_export::Measurement::from_parts(20, [0; 32]).unwrap();
+        assert!(matches!(
+            history_export::seal_snapshot(
+                &mut NoSource,
+                Vec::new(),
+                layout,
+                "owner",
+                &plan,
+                &[7; 32],
+                &Binding([0; 65]),
+                &cancel
+            ),
+            Err(Error::Input)
+        ));
+        let plan06 = history06_export::Measurement::from_parts(36, [0; 32]).unwrap();
+        assert!(matches!(
+            history06_export::seal_snapshot(
+                &mut NoSource,
+                Vec::new(),
+                layout,
+                [1; 16],
+                history06_archive::Limits {
+                    original_bytes: 1024,
+                    preview_bytes: 1024
+                },
+                "owner",
+                &plan06,
+                &[7; 32],
+                &Binding([0; 65]),
+                &cancel
+            ),
+            Err(Error::Input)
+        ));
+        super::PAIR_ATTEMPTS.with(|count| assert_eq!(count.get(), 0));
     }
 }

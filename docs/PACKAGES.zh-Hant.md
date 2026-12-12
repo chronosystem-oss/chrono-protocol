@@ -8,7 +8,7 @@
 
 > 此語言版為含義一致的簡明指南。詳細歷史與完整測量表見英文正本；程式碼和命令保持原樣。
 
-[英文正本](PACKAGES.md) · 2026-10-29
+[英文正本](PACKAGES.md) · 2026-12-12
 
 Apple使用產生的本機SPM，包含Swift actor與兩個XCFramework。Android將驗證後的AAR與POM輸出至本機Maven。Web npm tarball包含ESM、型別、WASM與固定sodium相依套件。尚未向登錄服務發布。
 
@@ -18,7 +18,7 @@ minisign簽署版本、精確檔案列表和雜湊；透過獨立可信管道固
 
 最終限定檢查修正了簽章期間manifest替換、封裝混入本機設定、Web讀取失敗／頁面復原、Android測試輸入與清理界限。針對改動做重現與回歸，不重跑未變的密碼／實機效能測試。散布包含7種locale的README，跨文件連結指向未來對應原始碼標籤，不宣稱URL已公開。
 
-候選版本為`1.0.0-rc.1`。SwiftPM發布準備使用未來的Git標籤`v1.0.0-rc.1`；Package.swift沒有套件版本欄位。本次更新不建立標籤或發布。
+版本為`1.1.0`。SwiftPM發布準備使用未來的Git標籤`v1.1.0`；Package.swift沒有套件版本欄位。本次更新不建立標籤或發布。
 
 ## 必要契約與注意事項
 
@@ -54,8 +54,8 @@ python3 scripts/build_web_package.py --notices "$NOTICE_INVENTORY"
 ```sh
 # Secret key file comes from external local/CI secret storage. Never commit it.
 CHRONO_SIGNING_KEY_FILE="$EXTERNAL_SECRET_KEY" \
-  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.0.0-rc.1
-python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.0.0-rc.1 \
+  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.1.0
+python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.1.0 \
   --public-key "$PINNED_PUBLIC_KEY"
 ```
 

@@ -8,7 +8,7 @@
 
 > 此语言版为含义一致的简明指南。详细历史与完整测量表见英文正本；代码和命令保持原样。
 
-[英文正本](SETUP.md) · 2026-12-08
+[英文正本](SETUP.md) · 2026-12-12
 
 目标仓库为`chronosystem-oss/chrono-protocol`，npm名称为`@chronosystem-oss/chrono-protocol`。创建仓库并不代表已验证维护者权限、私密漏洞报告、npm/OIDC、Maven命名空间或正式签名身份。公开需要所有者另行明确决定。源码公开需要步骤1–3、步骤7的源码部分与步骤8；步骤4–6仅用于软件包。漏洞报告渠道：先以私有方式创建仓库并检查内容，切换为公开后立即通过仓库API启用（也可在组织中为新公开仓库默认启用），公开后检查设置并提交测试报告，之后再宣布。
 
@@ -23,7 +23,7 @@
 ## 共用运行示例与图（原文）
 
 ```sh
-python3 scripts/prepare_release.py --version 1.0.0-rc.1
+python3 scripts/prepare_release.py --version 1.1.0
 ```
 
 

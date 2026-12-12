@@ -73,6 +73,33 @@ pub fn cipher_length(total: u64) -> Result<u64> {
         .and_then(|n| n.checked_add(21 * chunks.max(1)))
         .ok_or(Error::Input)
 }
+/// The owner is the binding's owner ID (bytes 1..17) as 32 lowercase hex digits.
+/// A malformed owner is `Input`; a well-formed owner of another binding is `Rejected`.
+pub(crate) fn check_owner(owner: &str, binding: &[u8; 65]) -> Result<()> {
+    if owner.len() != 32
+        || !owner
+            .bytes()
+            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
+    {
+        return Err(Error::Input);
+    }
+    // owner is exactly 32 ASCII hex bytes (checked above): 16 pairs against binding bytes 1..17.
+    for (pair, expected) in owner
+        .as_bytes()
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .zip(binding.iter().skip(1))
+    {
+        let text = std::str::from_utf8(pair).map_err(|_| Error::Input)?;
+        let byte = u8::from_str_radix(text, 16).map_err(|_| Error::Input)?;
+        if byte != *expected {
+            return Err(Error::Rejected);
+        }
+    }
+    Ok(())
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn verify(
     input: &Path,
@@ -85,20 +112,7 @@ pub fn verify(
     should_cancel: &dyn Fn() -> bool,
 ) -> Result<history_roster_archive::Counts> {
     binding.validate()?;
-    if owner.len() != 32
-        || !owner
-            .bytes()
-            .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
-    {
-        return Err(Error::Input);
-    }
-    for index in 0..16 {
-        let byte =
-            u8::from_str_radix(&owner[index * 2..index * 2 + 2], 16).map_err(|_| Error::Input)?;
-        if byte != binding.0[index + 1] {
-            return Err(Error::Rejected);
-        }
-    }
+    check_owner(owner, &binding.0)?;
     let mut sink = Discard {
         flag,
         probe: should_cancel,
@@ -125,4 +139,44 @@ pub fn verify(
     crate::restore::restore_roster_history_stream(
         source, &mut sink, key, binding, total, digest, flag, owner,
     )
+}
+
+#[cfg(test)]
+mod owner_tests {
+    use super::check_owner;
+    use crate::Error;
+
+    fn binding() -> [u8; 65] {
+        let mut binding = [0u8; 65];
+        binding[0] = 1;
+        for (index, byte) in binding[1..17].iter_mut().enumerate() {
+            *byte = 0xa0 + index as u8;
+        }
+        binding
+    }
+
+    #[test]
+    fn owner_is_the_binding_owner_in_lowercase_hex() {
+        assert_eq!(
+            check_owner("a0a1a2a3a4a5a6a7a8a9aaabacadaeaf", &binding()),
+            Ok(())
+        );
+        assert_eq!(
+            check_owner("a0a1a2a3a4a5a6a7a8a9aaabacadaeae", &binding()),
+            Err(Error::Rejected)
+        );
+        for malformed in [
+            "A0A1A2A3A4A5A6A7A8A9AAABACADAEAF",
+            "a0a1a2a3a4a5a6a7a8a9aaabacadae",
+            "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf00",
+            "g0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+            "",
+        ] {
+            assert_eq!(
+                check_owner(malformed, &binding()),
+                Err(Error::Input),
+                "{malformed}"
+            );
+        }
+    }
 }

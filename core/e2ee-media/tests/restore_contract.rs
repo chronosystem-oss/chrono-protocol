@@ -314,7 +314,10 @@ fn c_callback_borrowed_records_and_atomic_commit_contract() {
     }
     let (cipher, total, digest, binding) = fixture();
     let parent = std::env::temp_dir().canonicalize().unwrap();
-    let dir = parent.join(format!("chrono-protocol-media-restore-{}", std::process::id()));
+    let dir = parent.join(format!(
+        "chrono-protocol-media-restore-{}",
+        std::process::id()
+    ));
     std::fs::create_dir(&dir).unwrap();
     let path = dir.join("cipher");
     for response in [0, 3, 6] {
@@ -383,7 +386,8 @@ fn c_callback_borrowed_records_and_atomic_commit_contract() {
 
 #[test]
 fn parser_failure_unblocks_large_crypto_producer_without_plaintext_file() {
-    if !sigpipe::child_case("parser_failure_unblocks_large_crypto_producer_without_plaintext_file") {
+    if !sigpipe::child_case("parser_failure_unblocks_large_crypto_producer_without_plaintext_file")
+    {
         return;
     }
     let (_, _, _, binding) = fixture();
@@ -429,34 +433,85 @@ fn parser_failure_unblocks_large_crypto_producer_without_plaintext_file() {
 
 #[test]
 fn schema_rejection_is_status_two_for_small_and_blocked_large_archives() {
-    if !sigpipe::child_case("schema_rejection_is_status_two_for_small_and_blocked_large_archives") {return;}
-    use std::{ffi::c_void,os::unix::ffi::OsStrExt};
+    if !sigpipe::child_case("schema_rejection_is_status_two_for_small_and_blocked_large_archives") {
+        return;
+    }
+    use std::{ffi::c_void, os::unix::ffi::OsStrExt};
     unsafe extern "C" {
-        fn st_e2ee_archive_restore_staged(key:*const u8,binding:*const u8,input:*const u8,len:usize,
-            total:u64,digest:*const u8,event:Option<extern "C" fn(u8,*const u8,usize,*mut c_void)->i32>,
-            cancel:Option<extern "C" fn(*mut c_void)->u8>,context:*mut c_void)->i32;
+        fn st_e2ee_archive_restore_staged(
+            key: *const u8,
+            binding: *const u8,
+            input: *const u8,
+            len: usize,
+            total: u64,
+            digest: *const u8,
+            event: Option<extern "C" fn(u8, *const u8, usize, *mut c_void) -> i32>,
+            cancel: Option<extern "C" fn(*mut c_void) -> u8>,
+            context: *mut c_void,
+        ) -> i32;
     }
-    extern "C" fn event(kind:u8,_:*const u8,_:usize,context:*mut c_void)->i32 {
-        unsafe {&mut *context.cast::<Vec<u8>>()}.push(kind);0
+    extern "C" fn event(kind: u8, _: *const u8, _: usize, context: *mut c_void) -> i32 {
+        unsafe { &mut *context.cast::<Vec<u8>>() }.push(kind);
+        0
     }
-    extern "C" fn cancel(_: *mut c_void)->u8 {0}
+    extern "C" fn cancel(_: *mut c_void) -> u8 {
+        0
+    }
     struct Temp(std::path::PathBuf);
-    impl Drop for Temp {fn drop(&mut self){let _=std::fs::remove_dir_all(&self.0);}}
-    let path=std::env::temp_dir().canonicalize().unwrap().join(format!("chrono-schema-rejection-{}",std::process::id()));
-    std::fs::create_dir(&path).unwrap();let dir=Temp(path);
-    let binding=Binding([3;65]);
-    for extra in [16,2*CHUNK] {
-        let mut builder=archive::Builder::new(Vec::new(),1,0).unwrap();
-        builder.message(&archive::Message {thread:[1;16],logical:[2;16],utc_micros:1,body:"public dummy"}).unwrap();
-        let mut plain=builder.finish().unwrap();plain.resize(plain.len()+extra,0x44);
-        let mut cipher=Vec::new();
-        seal(plain.as_slice(),&mut cipher,&[9;32],&binding,Purpose::Archive,plain.len() as u64).unwrap();
-        let digest=ciphertext_digest(cipher.as_slice()).unwrap();
-        let input=dir.0.join("input");std::fs::write(&input,cipher).unwrap();
-        let input=input.as_os_str().as_bytes();let mut events=Vec::<u8>::new();
-        let status=unsafe {st_e2ee_archive_restore_staged([9u8;32].as_ptr(),binding.0.as_ptr(),input.as_ptr(),input.len(),
-            plain.len() as u64,digest.as_ptr(),Some(event),Some(cancel),(&mut events as *mut Vec<u8>).cast())};
-        assert_eq!(status,2);assert_eq!(events,vec![0,1,6]);
-        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(),1);
+    impl Drop for Temp {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    let path = std::env::temp_dir()
+        .canonicalize()
+        .unwrap()
+        .join(format!("chrono-schema-rejection-{}", std::process::id()));
+    std::fs::create_dir(&path).unwrap();
+    let dir = Temp(path);
+    let binding = Binding([3; 65]);
+    for extra in [16, 2 * CHUNK] {
+        let mut builder = archive::Builder::new(Vec::new(), 1, 0).unwrap();
+        builder
+            .message(&archive::Message {
+                thread: [1; 16],
+                logical: [2; 16],
+                utc_micros: 1,
+                body: "public dummy",
+            })
+            .unwrap();
+        let mut plain = builder.finish().unwrap();
+        plain.resize(plain.len() + extra, 0x44);
+        let mut cipher = Vec::new();
+        seal(
+            plain.as_slice(),
+            &mut cipher,
+            &[9; 32],
+            &binding,
+            Purpose::Archive,
+            plain.len() as u64,
+        )
+        .unwrap();
+        let digest = ciphertext_digest(cipher.as_slice()).unwrap();
+        let input = dir.0.join("input");
+        std::fs::write(&input, cipher).unwrap();
+        let input = input.as_os_str().as_bytes();
+        let mut events = Vec::<u8>::new();
+        let status = unsafe {
+            st_e2ee_archive_restore_staged(
+                [9u8; 32].as_ptr(),
+                binding.0.as_ptr(),
+                input.as_ptr(),
+                input.len(),
+                plain.len() as u64,
+                digest.as_ptr(),
+                Some(event),
+                Some(cancel),
+                (&mut events as *mut Vec<u8>).cast(),
+            )
+        };
+        assert_eq!(status, 2);
+        assert_eq!(events, vec![0, 1, 6]);
+        assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
     }
 }

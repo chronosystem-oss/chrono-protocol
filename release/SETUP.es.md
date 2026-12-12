@@ -8,7 +8,7 @@
 
 > Esta edición localizada es concisa. El contexto histórico y las tablas exhaustivas están en la referencia inglesa; código y comandos se conservan sin cambios.
 
-[Referencia inglesa](SETUP.md) · 2026-12-08
+[Referencia inglesa](SETUP.md) · 2026-12-12
 
 Repositorio previsto: `chronosystem-oss/chrono-protocol`; nombre npm: `@chronosystem-oss/chrono-protocol`. Crear el repositorio no verifica permisos de mantenedores, canal privado, npm/OIDC, namespace de Maven ni firmas reales. Publicar requiere una decisión explícita y separada del propietario. Publicar el código requiere los pasos 1–3, la parte de código del paso 7 y el paso 8; los pasos 4–6 solo afectan a los paquetes. Canal de reporte: cree el repositorio privado, revise su contenido, hágalo público y active de inmediato el reporte privado mediante la API del repositorio (o por defecto para los nuevos repositorios públicos de la organización), verifique tras publicar la configuración y un reporte de prueba, y solo entonces anuncie.
 
@@ -23,7 +23,7 @@ Compruebe versión esperada y lista exacta; fije clave pública por vía indepen
 ## Ejemplos y diagramas comunes (originales)
 
 ```sh
-python3 scripts/prepare_release.py --version 1.0.0-rc.1
+python3 scripts/prepare_release.py --version 1.1.0
 ```
 
 

@@ -8,7 +8,7 @@
 
 > Cette édition localisée est concise. Le détail historique et les tableaux exhaustifs restent dans la référence anglaise ; code et commandes sont conservés à l’identique.
 
-[Référence anglaise](SETUP.md) · 2026-12-08
+[Référence anglaise](SETUP.md) · 2026-12-12
 
 Dépôt cible : `chronosystem-oss/chrono-protocol` ; nom npm : `@chronosystem-oss/chrono-protocol`. Créer le dépôt ne vérifie ni droits des mainteneurs, signalement privé, npm/OIDC, namespace Maven ni signatures réelles. La publication exige une décision explicite et distincte du propriétaire. Publier le code requiert les étapes 1–3, la partie source de l’étape 7 et l’étape 8 ; les étapes 4–6 ne concernent que les paquets. Canal de signalement : créez le dépôt privé, vérifiez son contenu, rendez-le public et activez aussitôt le signalement privé via l’API du dépôt (ou par défaut pour les nouveaux dépôts publics de l’organisation), vérifiez après publication le réglage et un signalement de test, puis seulement annoncez.
 
@@ -23,7 +23,7 @@ Vérifiez version attendue et liste exacte ; épinglez la clé publique par une 
 ## Exemples et diagrammes communs (originaux)
 
 ```sh
-python3 scripts/prepare_release.py --version 1.0.0-rc.1
+python3 scripts/prepare_release.py --version 1.1.0
 ```
 
 

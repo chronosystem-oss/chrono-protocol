@@ -8,7 +8,7 @@
 
 > 此語言版為含義一致的簡明指南。詳細歷史與完整測量表見英文正本；程式碼和命令保持原樣。
 
-[英文正本](SETUP.md) · 2026-12-08
+[英文正本](SETUP.md) · 2026-12-12
 
 目標儲存庫為`chronosystem-oss/chrono-protocol`，npm名稱為`@chronosystem-oss/chrono-protocol`。建立儲存庫並不代表已驗證維護者權限、私密弱點回報、npm/OIDC、Maven命名空間或正式簽章身分。公開需要擁有者另行明確決定。原始碼公開需要步驟1–3、步驟7的原始碼部分與步驟8；步驟4–6僅用於套件。弱點回報管道：先以私有方式建立儲存庫並檢查內容，切換為公開後立即透過儲存庫API啟用（也可在組織中為新公開儲存庫預設啟用），公開後檢查設定並提交測試回報，之後再宣布。
 
@@ -23,7 +23,7 @@
 ## 共用執行範例與圖（原文）
 
 ```sh
-python3 scripts/prepare_release.py --version 1.0.0-rc.1
+python3 scripts/prepare_release.py --version 1.1.0
 ```
 
 

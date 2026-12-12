@@ -24,18 +24,18 @@ mod group_hint;
 mod group_hint_tests;
 pub mod pairwise;
 pub mod pairwise_transition;
+pub mod partition;
+#[cfg(test)]
+mod partition_tests;
 mod profile_provider;
+pub mod report_tag;
 pub mod roster;
 pub mod safety_number;
 pub mod sealed;
 pub mod sealed_token;
-pub mod report_tag;
 mod selected_group;
 #[cfg(test)]
 mod selected_group_tests;
-pub mod partition;
-#[cfg(test)]
-mod partition_tests;
 mod signer_hint;
 #[cfg(test)]
 mod signer_hint_tests;
@@ -185,14 +185,25 @@ impl Drop for Operation {
     fn drop(&mut self) {
         use zeroize::Zeroize;
         let body = match self {
-            Self::Send(body) | Self::SendBound { body, .. } |
-            Self::SendBoundAttachments { body, .. } | Self::SendBoundControl { body, .. } => body,
-            _ => return,
+            Self::Send(body)
+            | Self::SendBound { body, .. }
+            | Self::SendBoundAttachments { body, .. }
+            | Self::SendBoundControl { body, .. } => body,
+            Self::KeyPackage
+            | Self::Open { .. }
+            | Self::Join { .. }
+            | Self::MergeAcceptedCommit
+            | Self::ClearClosedCommit
+            | Self::Receive(_)
+            | Self::ReceiveControl(_)
+            | Self::ReceiveBound { .. }
+            | Self::Update
+            | Self::SelectGroup(_) => return,
         };
         body.as_mut_slice().zeroize();
         body.spare_capacity_mut().zeroize();
         #[cfg(test)]
-        OPERATION_WIPE.with(|probe| probe.set((probe.get().0+1, body.iter().all(|b| *b==0))));
+        OPERATION_WIPE.with(|probe| probe.set((probe.get().0 + 1, body.iter().all(|b| *b == 0))));
     }
 }
 #[cfg(test)]
@@ -322,7 +333,10 @@ impl Snapshot {
         struct ByteCount(usize);
         impl std::io::Write for ByteCount {
             fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
-                self.0 = self.0.checked_add(bytes.len()).ok_or(std::io::ErrorKind::OutOfMemory)?;
+                self.0 = self
+                    .0
+                    .checked_add(bytes.len())
+                    .ok_or(std::io::ErrorKind::OutOfMemory)?;
                 Ok(bytes.len())
             }
             fn flush(&mut self) -> std::io::Result<()> {
@@ -509,7 +523,7 @@ impl Snapshot {
         groups.sort_by(|left, right| left.group_id.cmp(&right.group_id));
         if groups
             .windows(2)
-            .any(|pair| pair[0].group_id == pair[1].group_id)
+            .any(|pair| matches!(pair, [a, b] if a.group_id == b.group_id))
         {
             return Err(Error::InvalidInput);
         }
@@ -523,13 +537,13 @@ impl Snapshot {
         let provider = self.provider()?;
         let mut packages = Vec::new();
         for reference in self.stored_key_package_refs()? {
-            let bundle: KeyPackageBundle =
-                StorageProvider::<{ openmls_traits::storage::CURRENT_VERSION }>::key_package(
-                    provider.storage(),
-                    &reference,
-                )
-                .map_err(|_| Error::StateUnavailable)?
-                .ok_or(Error::StateUnavailable)?;
+            let bundle: KeyPackageBundle = StorageProvider::<
+                { openmls_traits::storage::CURRENT_VERSION },
+            >::key_package(
+                provider.storage(), &reference
+            )
+            .map_err(|_| Error::StateUnavailable)?
+            .ok_or(Error::StateUnavailable)?;
             let lifetime = bundle.key_package().life_time();
             packages.push(KeyPackageInspection {
                 key_package_ref: reference.as_slice().to_vec(),
@@ -556,7 +570,10 @@ impl Snapshot {
         }
         let mut sorted: Vec<&Vec<u8>> = refs.iter().collect();
         sorted.sort();
-        if sorted.windows(2).any(|pair| pair[0] == pair[1]) {
+        if sorted
+            .windows(2)
+            .any(|pair| matches!(pair, [a, b] if a == b))
+        {
             return Err(Error::InvalidInput);
         }
         if request.expected_revision != self.revision {
@@ -597,7 +614,10 @@ impl Snapshot {
                 continue;
             };
             let json = rest.strip_suffix(&version).ok_or(Error::StateUnavailable)?;
-            refs.push(serde_json::from_slice::<KeyPackageRef>(json).map_err(|_| Error::StateUnavailable)?);
+            refs.push(
+                serde_json::from_slice::<KeyPackageRef>(json)
+                    .map_err(|_| Error::StateUnavailable)?,
+            );
         }
         Ok(refs)
     }
@@ -696,9 +716,11 @@ impl Snapshot {
         let members: Vec<_> = group.members().collect();
         if group.epoch().as_u64() != 0
             || group.pending_commit().is_none()
-            || members.len() != 1
-            || members[0].credential.serialized_content() != self.identity
-            || members[0].signature_key != self.signature_public
+            || !matches!(
+                members.as_slice(),
+                [member] if member.credential.serialized_content() == self.identity
+                    && member.signature_key == self.signature_public
+            )
         {
             return Err(Error::RevisionConflict);
         }
@@ -855,7 +877,18 @@ pub fn evaluate_pinned(
             peer_identity,
             ..
         } => (group_id, peer_identity),
-        _ => return Err(Error::InvalidInput),
+        Operation::KeyPackage
+        | Operation::MergeAcceptedCommit
+        | Operation::ClearClosedCommit
+        | Operation::Send(_)
+        | Operation::Receive(_)
+        | Operation::ReceiveControl(_)
+        | Operation::SendBound { .. }
+        | Operation::SendBoundAttachments { .. }
+        | Operation::SendBoundControl { .. }
+        | Operation::ReceiveBound { .. }
+        | Operation::Update
+        | Operation::SelectGroup(_) => return Err(Error::InvalidInput),
     };
     let peer = CredentialBinding::decode(peer_identity)?;
     if own.environment != peer.environment
@@ -923,16 +956,23 @@ fn check_binding(
 /// after a newer Commit, so the message secrets of up to three past epochs are kept,
 /// and none longer than seven days. Without this only the current epoch decrypts.
 pub(crate) const MAX_PAST_EPOCHS: usize = 3;
-pub(crate) const PAST_EPOCH_SECRET_LIFETIME: std::time::Duration = std::time::Duration::from_secs(7 * 24 * 60 * 60);
+pub(crate) const PAST_EPOCH_SECRET_LIFETIME: std::time::Duration =
+    std::time::Duration::from_secs(7 * 24 * 60 * 60);
 
 /// Applies the past-epoch policy after a Commit is merged: upgrades a group stored by an earlier version (other join
 /// settings are kept), records when the previous epoch became past and drops past epochs past their lifetime.
 pub(crate) fn keep_past_epochs(group: &mut MlsGroup, provider: &ProfileProvider) -> Result<()> {
     let policy = openmls::group::PastEpochDeletionPolicy::MaxEpochs(MAX_PAST_EPOCHS);
     if group.past_epoch_deletion_policy() != &policy {
-        group.set_past_epoch_deletion_policy(provider, policy).map_err(|_| Error::StateUnavailable)?;
+        group
+            .set_past_epoch_deletion_policy(provider, policy)
+            .map_err(|_| Error::StateUnavailable)?;
     }
-    let previous = group.epoch().as_u64().checked_sub(1).ok_or(Error::StateUnavailable)?;
+    let previous = group
+        .epoch()
+        .as_u64()
+        .checked_sub(1)
+        .ok_or(Error::StateUnavailable)?;
     let mut record = load_past_epochs(group, provider)?;
     record.retain(|(epoch, _)| *epoch < previous);
     record.push((previous, unix_now()));
@@ -944,7 +984,10 @@ pub(crate) fn keep_past_epochs(group: &mut MlsGroup, provider: &ProfileProvider)
 /// only knows when an epoch began, so when each epoch became past is recorded here, and OpenMLS is told how many of the
 /// newest past epochs to keep. A past epoch without a record (written by an earlier version) is dropped. Called after a
 /// merged Commit and before every state-writing group operation. The current epoch is never dropped.
-pub(crate) fn prune_expired_past_epochs(group: &mut MlsGroup, provider: &ProfileProvider) -> Result<()> {
+pub(crate) fn prune_expired_past_epochs(
+    group: &mut MlsGroup,
+    provider: &ProfileProvider,
+) -> Result<()> {
     let current = group.epoch().as_u64();
     let now = unix_now();
     let lifetime = PAST_EPOCH_SECRET_LIFETIME.as_secs();
@@ -952,14 +995,17 @@ pub(crate) fn prune_expired_past_epochs(group: &mut MlsGroup, provider: &Profile
     let mut keep = Vec::new();
     for epoch in (current.saturating_sub(MAX_PAST_EPOCHS as u64)..current).rev() {
         match record.iter().find(|(e, _)| *e == epoch) {
-            Some(&(e, became_past)) if now < became_past.saturating_add(lifetime) => keep.insert(0, (e, became_past)),
+            Some(&(e, became_past)) if now < became_past.saturating_add(lifetime) => {
+                keep.insert(0, (e, became_past))
+            }
             _ => break,
         }
     }
     group
         .delete_past_epoch_secrets(
             provider,
-            openmls::group::PastEpochDeletion::before_timestamp(CLOCK_EPOCH).max_past_epochs(keep.len()),
+            openmls::group::PastEpochDeletion::before_timestamp(CLOCK_EPOCH)
+                .max_past_epochs(keep.len()),
         )
         .map_err(|_| Error::StateUnavailable)?;
     if keep != record {
@@ -978,7 +1024,11 @@ fn past_epochs_key(group: &MlsGroup) -> Vec<u8> {
 /// secrets themselves live under the group's labels and go with `MlsGroup::delete`).
 /// Every path that deletes a group calls this so no record outlives its group.
 pub(crate) fn remove_past_epochs(provider: &ProfileProvider, group_id: &[u8]) -> Result<()> {
-    let mut values = provider.storage().values.write().map_err(|_| Error::StateUnavailable)?;
+    let mut values = provider
+        .storage()
+        .values
+        .write()
+        .map_err(|_| Error::StateUnavailable)?;
     values.remove([PAST_EPOCHS_LABEL, group_id].concat().as_slice());
     Ok(())
 }
@@ -986,31 +1036,53 @@ pub(crate) fn remove_past_epochs(provider: &ProfileProvider, group_id: &[u8]) ->
 /// `(epoch, became past at, UNIX seconds)`, oldest first, at most [`MAX_PAST_EPOCHS`], epochs strictly increasing.
 /// A malformed record fails closed.
 fn load_past_epochs(group: &MlsGroup, provider: &ProfileProvider) -> Result<Vec<(u64, u64)>> {
-    let values = provider.storage().values.read().map_err(|_| Error::StateUnavailable)?;
-    let Some(bytes) = values.get(past_epochs_key(group).as_slice()) else { return Ok(Vec::new()) };
+    let values = provider
+        .storage()
+        .values
+        .read()
+        .map_err(|_| Error::StateUnavailable)?;
+    let Some(bytes) = values.get(past_epochs_key(group).as_slice()) else {
+        return Ok(Vec::new());
+    };
     if bytes.is_empty() || bytes.len() % 16 != 0 || bytes.len() / 16 > MAX_PAST_EPOCHS {
         return Err(Error::StateUnavailable);
     }
     let record: Vec<(u64, u64)> = bytes
-        .as_chunks::<16>()
+        .as_chunks::<8>()
+        .0
+        .as_chunks::<2>()
         .0
         .iter()
-        .map(|c| (u64::from_be_bytes(c[..8].try_into().unwrap()), u64::from_be_bytes(c[8..].try_into().unwrap())))
+        .map(|[epoch, became_past]| (u64::from_be_bytes(*epoch), u64::from_be_bytes(*became_past)))
         .collect();
-    if record.windows(2).any(|w| w[0].0 >= w[1].0) {
+    if record.windows(2).any(|w| matches!(w, [a, b] if a.0 >= b.0)) {
         return Err(Error::StateUnavailable);
     }
     Ok(record)
 }
 
-fn store_past_epochs(group: &MlsGroup, provider: &ProfileProvider, record: &[(u64, u64)]) -> Result<()> {
-    let record = &record[record.len().saturating_sub(MAX_PAST_EPOCHS)..];
-    let mut values = provider.storage().values.write().map_err(|_| Error::StateUnavailable)?;
+fn store_past_epochs(
+    group: &MlsGroup,
+    provider: &ProfileProvider,
+    record: &[(u64, u64)],
+) -> Result<()> {
+    // `saturating_sub` keeps the start at most `record.len()`, so `get` never fails here.
+    let record = record
+        .get(record.len().saturating_sub(MAX_PAST_EPOCHS)..)
+        .ok_or(Error::StateUnavailable)?;
+    let mut values = provider
+        .storage()
+        .values
+        .write()
+        .map_err(|_| Error::StateUnavailable)?;
     let key = past_epochs_key(group);
     if record.is_empty() {
         values.remove(key.as_slice());
     } else {
-        let bytes: Vec<u8> = record.iter().flat_map(|(e, t)| [e.to_be_bytes(), t.to_be_bytes()].concat()).collect();
+        let bytes: Vec<u8> = record
+            .iter()
+            .flat_map(|(e, t)| [e.to_be_bytes(), t.to_be_bytes()].concat())
+            .collect();
         values.insert(key, bytes.into());
     }
     Ok(())
@@ -1020,7 +1092,9 @@ fn unix_now() -> u64 {
     let now = ClockTime::now();
     #[cfg(test)]
     let now = now + CLOCK_AHEAD.with(std::cell::Cell::get);
-    now.duration_since(CLOCK_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+    now.duration_since(CLOCK_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -1267,6 +1341,10 @@ fn evaluate_with_context(
             }
             let incoming =
                 MlsMessageIn::tls_deserialize_exact(&bytes).map_err(|_| Error::InvalidInput)?;
+            #[allow(
+                clippy::wildcard_enum_match_arm,
+                reason = "MlsMessageBodyIn is an openmls enum; only a Welcome is accepted and any variant openmls adds must stay rejected"
+            )]
             let invitation = match incoming.extract() {
                 MlsMessageBodyIn::Welcome(w) => w,
                 _ => return Err(Error::InvalidInput),
@@ -1288,7 +1366,16 @@ fn evaluate_with_context(
             check_members(&group, &mut next)?;
             reported_epoch = Some(group.epoch().as_u64());
         }
-        op => {
+        op @ (Operation::MergeAcceptedCommit
+        | Operation::ClearClosedCommit
+        | Operation::Send(_)
+        | Operation::Receive(_)
+        | Operation::ReceiveControl(_)
+        | Operation::SendBound { .. }
+        | Operation::SendBoundAttachments { .. }
+        | Operation::SendBoundControl { .. }
+        | Operation::ReceiveBound { .. }
+        | Operation::Update) => {
             let mut group = match loaded_group {
                 Some(group) => group,
                 None => base.group_for_operation(&provider)?,
@@ -1329,8 +1416,12 @@ fn evaluate_with_context(
                     let routing = binding::ValidatedRouting::new(binding)?;
                     let aad = check_binding(base, &routing, true, group.epoch().as_u64())?;
                     // Report tag (report_tag.rs): identity signature over the routing and a body commitment.
-                    let nonce = provider.rand().random_vec(report_tag::REPORT_NONCE_SIZE).map_err(|_| Error::CryptoRejected)?;
-                    let signed = report_tag::signed_bytes(binding, &report_tag::commitment(&nonce, body)?)?;
+                    let nonce = provider
+                        .rand()
+                        .random_vec(report_tag::REPORT_NONCE_SIZE)
+                        .map_err(|_| Error::CryptoRejected)?;
+                    let signed =
+                        report_tag::signed_bytes(binding, &report_tag::commitment(&nonce, body)?)?;
                     #[allow(unused_mut)]
                     let mut signature = base.sign_validated(&signed)?;
                     #[cfg(test)]
@@ -1338,9 +1429,14 @@ fn evaluate_with_context(
                         signature[0] ^= 1;
                     }
                     let tag = binding::ReportTag { nonce, signature };
-                    let payload = zeroize::Zeroizing::new(binding::encode_application_tagged_validated(
-                        &routing, body, &[], None, Some(tag),
-                    )?);
+                    let payload =
+                        zeroize::Zeroizing::new(binding::encode_application_tagged_validated(
+                            &routing,
+                            body,
+                            &[],
+                            None,
+                            Some(tag),
+                        )?);
                     group.set_aad(aad);
                     let message = group
                         .create_message(&provider, &signer, &payload)
@@ -1428,8 +1524,17 @@ fn evaluate_with_context(
                         binding::decode_application_content_validated(&payload, &routing)?;
                     if let Some(tag) = &content.report {
                         // The sender's pinned identity key must have signed this routing and body.
-                        let key = base.peer_signature.as_deref().ok_or(Error::CryptoRejected)?;
-                        report_tag::verify(key, binding, &tag.nonce, &content.body, &tag.signature)?;
+                        let key = base
+                            .peer_signature
+                            .as_deref()
+                            .ok_or(Error::CryptoRejected)?;
+                        report_tag::verify(
+                            key,
+                            binding,
+                            &tag.nonce,
+                            &content.body,
+                            &tag.signature,
+                        )?;
                     }
                     report = content.report.map(|tag| (tag.nonce, tag.signature));
                     plaintext = Some(content.body);
@@ -1452,6 +1557,10 @@ fn evaluate_with_context(
                     {
                         return Err(Error::UnexpectedMembers);
                     }
+                    #[allow(
+                        clippy::wildcard_enum_match_arm,
+                        reason = "ProcessedMessageContent is an openmls enum; proposals and any variant openmls adds must stay rejected"
+                    )]
                     match processed.into_content() {
                         ProcessedMessageContent::ApplicationMessage(body) => {
                             if control_only || CredentialBinding::decode(&base.identity).is_ok() {
@@ -1485,7 +1594,11 @@ fn evaluate_with_context(
                             .map_err(|_| Error::InvalidInput)?,
                     );
                 }
-                _ => unreachable!(),
+                // Unreachable: the outer match arm admits only the operations listed above.
+                Operation::KeyPackage
+                | Operation::Open { .. }
+                | Operation::Join { .. }
+                | Operation::SelectGroup(_) => return Err(Error::InvalidInput),
             }
             reported_epoch = Some(group.epoch().as_u64());
             completed_group = Some(group);
@@ -1502,7 +1615,9 @@ fn evaluate_with_context(
         // KeyPackage may retain a previously selected group without loading it.
         // From parts, that group's part may not have been passed: no epoch then.
         if base.partial_parts {
-            next.group(&provider).ok().map(|group| group.epoch().as_u64())
+            next.group(&provider)
+                .ok()
+                .map(|group| group.epoch().as_u64())
         } else {
             Some(next.group(&provider)?.epoch().as_u64())
         }
@@ -1549,11 +1664,11 @@ mod roster_tests;
 #[cfg(test)]
 mod key_package_tests;
 #[cfg(test)]
+mod report_tag_tests;
+#[cfg(test)]
 mod sealed_tests;
 #[cfg(test)]
 mod sealed_token_tests;
-#[cfg(test)]
-mod report_tag_tests;
 
 #[cfg(test)]
 mod snapshot_performance_tests;
@@ -1566,18 +1681,32 @@ mod operation_wipe_tests {
     use super::*;
     #[test]
     fn plaintext_is_wiped_on_drop_and_on_pre_dispatch_failures() {
-        OPERATION_WIPE.with(|p| p.set((0,false)));
+        OPERATION_WIPE.with(|p| p.set((0, false)));
         for operation in [
-            Operation::Send(vec![7;1024]),
-            Operation::SendBound {binding:RoutingBinding::default(),body:vec![7;1024]},
-            Operation::SendBoundAttachments {binding:RoutingBinding::default(),body:vec![7;1024],attachments:Vec::new()},
-            Operation::SendBoundControl {binding:RoutingBinding::default(),body:vec![7;1024],attachments:Vec::new(),control:MessageControl::default()},
-        ] {drop(operation);}
-        OPERATION_WIPE.with(|p| assert_eq!(p.get(),(4,true)));
-        let base=Snapshot::bootstrap(b"public dummy").unwrap();
-        assert!(evaluate_in_group(&base, &[3;16], Operation::Send(vec![8;1024])).is_err());
-        OPERATION_WIPE.with(|p| assert_eq!(p.get(),(5,true)));
-        assert!(evaluate_pinned(&base, Operation::Send(vec![9;1024]), &[0;32]).is_err());
-        OPERATION_WIPE.with(|p| assert_eq!(p.get(),(6,true)));
+            Operation::Send(vec![7; 1024]),
+            Operation::SendBound {
+                binding: RoutingBinding::default(),
+                body: vec![7; 1024],
+            },
+            Operation::SendBoundAttachments {
+                binding: RoutingBinding::default(),
+                body: vec![7; 1024],
+                attachments: Vec::new(),
+            },
+            Operation::SendBoundControl {
+                binding: RoutingBinding::default(),
+                body: vec![7; 1024],
+                attachments: Vec::new(),
+                control: MessageControl::default(),
+            },
+        ] {
+            drop(operation);
+        }
+        OPERATION_WIPE.with(|p| assert_eq!(p.get(), (4, true)));
+        let base = Snapshot::bootstrap(b"public dummy").unwrap();
+        assert!(evaluate_in_group(&base, &[3; 16], Operation::Send(vec![8; 1024])).is_err());
+        OPERATION_WIPE.with(|p| assert_eq!(p.get(), (5, true)));
+        assert!(evaluate_pinned(&base, Operation::Send(vec![9; 1024]), &[0; 32]).is_err());
+        OPERATION_WIPE.with(|p| assert_eq!(p.get(), (6, true)));
     }
 }

@@ -11,15 +11,21 @@
 //! Caller must atomically save returned state/history/outbox before dispatch.
 #![deny(unsafe_op_in_unsafe_fn)]
 
-use chrono_protocol_mls::{
-    binding::{CredentialBinding, RoutingBinding},
-    evaluate_pinned, verify_key_package_metadata,
-};
-use chrono_protocol_mls::{evaluate, Error, Operation, Snapshot};
+mod account;
+mod evaluated;
+mod limits;
+mod operation;
+mod roster;
+mod stateless;
+
+use chrono_protocol_mls::binding::RoutingBinding;
+use chrono_protocol_mls::partition;
+use chrono_protocol_mls::{Error, Snapshot};
+use limits::{MAX_GROUP_ID, MAX_RESULT};
+use operation::OperationName;
 use serde::{Deserialize, Serialize};
 use std::panic::catch_unwind;
 use zeroize::{Zeroize, Zeroizing};
-use chrono_protocol_mls::partition;
 
 thread_local! {
     /// Parts given to the current synchronous separate evaluation .
@@ -42,31 +48,26 @@ fn encode_state(next: &Snapshot) -> Result<Vec<u8>, Error> {
 /// Operations that read or write the KeyPackage inventory, and those that read
 /// every group, refuse a container without those parts instead of answering
 /// from a partial view.
-fn require_parts(operation: &str, base: &Snapshot, shape: &partition::PartsShape) -> Result<(), Error> {
-    let inventory = matches!(
-        operation,
-        "key_package" | "join" | "join_pinned" | "inspect_key_packages" | "discard_key_packages" | "roster_join" | "inspect"
-    );
-    let all_groups = matches!(operation, "inspect_groups" | "inspect");
-    let selected = matches!(
-        operation,
-        "send" | "receive" | "receive_control" | "send_bound" | "send_bound_attachments" | "send_bound_control"
-            | "receive_bound" | "merge" | "clear" | "update"
-    );
-    if (inventory && !shape.has_key_packages())
-        || (all_groups && !shape.has_all_groups())
-        || (selected && !base.selected_group_id().is_some_and(|id| shape.has_group(id)))
-        || operation == "state_split"
+fn require_parts(
+    operation: OperationName,
+    base: &Snapshot,
+    shape: &partition::PartsShape,
+) -> Result<(), Error> {
+    let need = operation.parts_need();
+    if (need.key_packages && !shape.has_key_packages())
+        || (need.all_groups && !shape.has_all_groups())
+        || (need.selected_group
+            && !base
+                .selected_group_id()
+                .is_some_and(|id| shape.has_group(id)))
+        || need.refused
     {
         return Err(Error::InvalidInput);
     }
     Ok(())
 }
 
-pub const MAX_REQUEST: usize = 128 * 1024 * 1024;
-pub const MAX_STATE: usize = 32 * 1024 * 1024;
-const MAX_WIRE: usize = 1024 * 1024;
-const MAX_RESULT: usize = 160 * 1024 * 1024;
+pub use limits::{MAX_REQUEST, MAX_STATE};
 
 /// No allocator capacity crosses the ABI. The allocation is an exact boxed slice.
 #[repr(C)]
@@ -81,14 +82,20 @@ struct Request {
     attachments: Option<Vec<chrono_protocol_mls::binding::AttachmentManifest>>,
     control: Option<chrono_protocol_mls::binding::MessageControl>,
     operation: String,
-    #[serde(default, deserialize_with = "chrono_protocol_mls::binding::secret_bytes::deserialize_option")]
+    #[serde(
+        default,
+        deserialize_with = "chrono_protocol_mls::binding::secret_bytes::deserialize_option"
+    )]
     state: Option<Vec<u8>>,
     identity: Option<Vec<u8>>,
     group_id: Option<Vec<u8>>,
     peer_identity: Option<Vec<u8>>,
     key_package: Option<Vec<u8>>,
     welcome: Option<Vec<u8>>,
-    #[serde(default, deserialize_with = "chrono_protocol_mls::binding::secret_bytes::deserialize_option")]
+    #[serde(
+        default,
+        deserialize_with = "chrono_protocol_mls::binding::secret_bytes::deserialize_option"
+    )]
     body: Option<Vec<u8>>,
     wire: Option<Vec<u8>>,
     public_key: Option<Vec<u8>>,
@@ -302,31 +309,23 @@ impl Zeroize for OwnedEncodedState {
     }
 }
 
-fn validate_fields(request: &Request, borrowed_state_present: bool) -> Result<(), Error> {
+fn validate_fields(
+    request: &Request,
+    operation: OperationName,
+    borrowed_state_present: bool,
+) -> Result<(), Error> {
     if request.state.is_some() && borrowed_state_present {
         return Err(Error::InvalidInput);
     }
-
-    if matches!(
-        request.operation.as_str(),
-        "send_bound_attachments"
-            | "send_bound_control"
-            | "group_send_bound_attachments"
-            | "group_send_bound_control"
-    ) != request.attachments.is_some()
-        || matches!(
-            request.operation.as_str(),
-            "send_bound_control" | "group_send_bound_control"
-        ) != request.control.is_some()
-        || (request.operation == "group_export_secret") != request.export.is_some()
-        || matches!(
-            request.operation.as_str(),
-            "roster_open" | "roster_join" | "roster_add" | "roster_remove" | "roster_receive_control"
-        ) != request.roster.is_some()
+    if operation.takes_attachments() != request.attachments.is_some()
+        || operation.takes_control() != request.control.is_some()
+        || operation.takes_export() != request.export.is_some()
+        || operation.takes_roster() != request.roster.is_some()
     {
         return Err(Error::InvalidInput);
     }
-    let optional = [
+    // In `operation::Field` order.
+    let present: operation::Presence = [
         request.state.is_some() || borrowed_state_present,
         request.identity.is_some(),
         request.group_id.is_some(),
@@ -338,91 +337,7 @@ fn validate_fields(request: &Request, borrowed_state_present: bool) -> Result<()
         request.public_key.is_some(),
         request.binding.is_some(),
     ];
-    let expected = match request.operation.as_str() {
-        "bootstrap" | "bootstrap_bound" => [
-            false, true, false, false, false, false, false, false, false, false,
-        ],
-        "open" => [
-            true, false, true, true, true, false, false, false, false, false,
-        ],
-        "join" => [
-            true, false, true, true, false, true, false, false, false, false,
-        ],
-        "open_pinned" => [
-            true, false, true, true, true, false, false, false, true, false,
-        ],
-        "join_pinned" => [
-            true, false, true, true, false, true, false, false, true, false,
-        ],
-        "send"
-        | "sign_enrollment"
-        | "sign_pairwise_identity"
-        | "sign_pairwise_transition"
-        | "sign_activation_ownership"
-        | "sign_activation_finalize"
-        | "sign_key_confirmation"
-        | "sign_history_blob_grant"
-        | "retire_group"
-        | "discard_unopened_group"
-        | "discard_key_packages"
-        | "open_envelope"
-        | "sealed_key_rotate" => [
-            true, false, false, false, false, false, true, false, false, false,
-        ],
-        "key_change_roster" | "verify_key_confirmation" | "safety_number" | "verify_safety_qr"
-        | "sealed_key_verify" | "seal_envelope" | "sealed_token_request" | "sealed_token_finalize" => [
-            false, false, false, false, false, false, true, false, false, false,
-        ],
-        "receive" | "receive_control" => [
-            true, false, false, false, false, false, false, true, false, false,
-        ],
-        "wire_routing" => [
-            false, false, false, false, false, false, false, true, false, false,
-        ],
-        "select_group" => [
-            true, false, true, false, false, false, false, false, false, false,
-        ],
-        "send_bound" | "send_bound_attachments" | "send_bound_control" => [
-            true, false, false, false, false, false, true, false, false, true,
-        ],
-        "receive_bound" => [
-            true, false, false, false, false, false, false, true, false, true,
-        ],
-        "group_send_bound" | "group_send_bound_attachments" | "group_send_bound_control" => [
-            true, false, true, false, false, false, true, false, false, true,
-        ],
-        "group_receive_bound" => [
-            true, false, true, false, false, false, false, true, false, true,
-        ],
-        "group_receive_control" => [
-            true, false, true, false, false, false, false, true, false, false,
-        ],
-        "group_update" | "group_merge" | "group_clear" | "group_export_secret" => [
-            true, false, true, false, false, false, false, false, false, false,
-        ],
-        "roster_open" | "roster_add" | "roster_remove" | "roster_update" | "roster_merge"
-        | "roster_clear" | "roster_retire" => [
-            true, false, true, false, false, false, false, false, false, false,
-        ],
-        "roster_join" => [
-            true, false, true, false, false, true, false, false, false, false,
-        ],
-        "roster_send" => [
-            true, false, true, false, false, false, true, false, false, false,
-        ],
-        "roster_receive" | "roster_receive_control" => [
-            true, false, true, false, false, false, false, true, false, false,
-        ],
-        "verify_key_package" => [
-            false, true, false, false, true, false, false, false, true, false,
-        ],
-        "key_package" | "merge" | "clear" | "update" | "inspect" | "inspect_groups"
-        | "inspect_key_packages" | "public_identity" | "state_split" => [
-            true, false, false, false, false, false, false, false, false, false,
-        ],
-        _ => return Err(Error::InvalidInput),
-    };
-    if optional != expected {
+    if present != operation.fields() {
         return Err(Error::InvalidInput);
     }
     Ok(())
@@ -432,142 +347,14 @@ fn process(request: Request) -> Result<Response, Error> {
     process_with_state(request, None)
 }
 
-fn process_with_state(
-    mut request: Request,
+/// Decodes the request's state (owned JSON bytes or the borrowed sidecar). A parts
+/// container is accepted on the separate entry only and must hold what the
+/// operation needs.
+fn decode_state(
+    request: &mut Request,
+    operation: OperationName,
     borrowed_state: Option<&[u8]>,
-) -> Result<Response, Error> {
-    validate_fields(&request, borrowed_state.is_some())?;
-    if request.operation == "bootstrap" || request.operation == "bootstrap_bound" {
-        let identity = take(&mut request.identity, 256, true)?;
-        if request.operation == "bootstrap_bound" {
-            CredentialBinding::decode(&identity)?;
-        }
-        let state = Snapshot::bootstrap(&identity)?.encode_compact_secret()?;
-        return Ok(Response {
-            status: 0,
-            attachments: None,
-            control: None,
-            state: Some(state),
-            wire: None,
-            welcome: None,
-            plaintext: None,
-            epoch: None,
-            authenticator: None,
-            identity: None,
-            public_key: None,
-            signature: None,
-            key_package_ref: None,
-            not_before: None,
-            not_after: None,
-            groups: None,
-            revision: None,
-            effective_binding: None,
-        secret: None,
-        members: None,
-        removed: None,
-        key_packages: None,
-        key_version: None,
-        report_nonce: None,
-        report_signature: None,
-        });
-    }
-    if request.operation == "verify_key_package" {
-        let verified = verify_key_package_metadata(
-            &take(&mut request.key_package, MAX_WIRE, true)?,
-            &take(&mut request.identity, 256, true)?,
-            &take(&mut request.public_key, 32, true)?,
-        )?;
-        let mut response = failure(0);
-        response.key_package_ref = Some(verified.reference);
-        response.not_before = Some(verified.not_before);
-        response.not_after = Some(verified.not_after);
-        return Ok(response);
-    }
-    if request.operation == "verify_key_confirmation" {
-        let bytes = take(&mut request.body, 4096, true)?;
-        let plan =
-            serde_json::from_slice::<chrono_protocol_mls::activation::KeyConfirmationVerification>(
-                &bytes,
-            )
-            .map_err(|_| Error::InvalidInput)?;
-        chrono_protocol_mls::activation::verify_key_confirmation(&plan)?;
-        return Ok(failure(0));
-    }
-    if request.operation == "safety_number" || request.operation == "verify_safety_qr" {
-        // Safety numbers (src/safety_number.rs). No state is read.
-        let bytes = take(&mut request.body, 8192, true)?;
-        let input =
-            serde_json::from_slice::<chrono_protocol_mls::safety_number::SafetyNumberInput>(&bytes)
-                .map_err(|_| Error::InvalidInput)?;
-        let computed = chrono_protocol_mls::safety_number::compute_default(&input)?;
-        let mut response = failure(0);
-        if request.operation == "safety_number" {
-            response.wire = Some(computed.digits);
-            response.authenticator = Some(computed.qr.to_vec());
-        } else {
-            let scanned = input.scanned.as_deref().ok_or(Error::InvalidInput)?;
-            let matched = chrono_protocol_mls::safety_number::verify_scanned(&computed, scanned)?;
-            response.wire = Some(vec![u8::from(matched)]);
-        }
-        return Ok(response);
-    }
-    if request.operation == "sealed_key_verify" {
-        // Sender hiding: envelope keys and envelopes (src/sealed.rs). No state is read.
-        let bytes = take(&mut request.body, 16 * 1024, true)?;
-        let plan = serde_json::from_slice::<chrono_protocol_mls::sealed::SealedKeyVerification>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        chrono_protocol_mls::sealed::verify_sealed_key(&plan)?;
-        return Ok(failure(0));
-    }
-    if request.operation == "sealed_token_request" {
-        // Sender hiding: Privacy Pass tokens (src/sealed_token.rs). No state is read; the blinding
-        // inverses come back in `secret` and must stay on the device until finalize.
-        let bytes = Zeroizing::new(take(&mut request.body, 16 * 1024, true)?);
-        let plan = serde_json::from_slice::<chrono_protocol_mls::sealed_token::TokenRequestPlan>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let mut issuance =
-            chrono_protocol_mls::sealed_token::token_request(&plan.keys, plan.issuer_name.as_bytes(), plan.count)?;
-        let mut response = failure(0);
-        response.wire = Some(std::mem::take(&mut issuance.requests));
-        response.secret = Some(issuance.pending.as_bytes().to_vec());
-        return Ok(response);
-    }
-    if request.operation == "sealed_token_finalize" {
-        // The pending secret (≤ 4 + 1 + 2 + 800 + 32 + 1 + 20 × 288 bytes) and 20
-        // responses of 256 bytes, as JSON byte arrays, stay below this bound.
-        let bytes = Zeroizing::new(take(&mut request.body, 64 * 1024, true)?);
-        let mut plan = serde_json::from_slice::<chrono_protocol_mls::sealed_token::TokenFinalizePlan>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let pending = chrono_protocol_mls::sealed_token::TokenPending::from_bytes(std::mem::take(&mut plan.pending));
-        let mut response = failure(0);
-        response.wire = Some(chrono_protocol_mls::sealed_token::token_finalize(&pending, &plan.responses)?);
-        return Ok(response);
-    }
-    if request.operation == "wire_routing" {
-        // Sender hiding: routing binding of an opened envelope. No state is read;
-        // the binding is an unauthenticated hint that receive_bound then authenticates.
-        let bytes = take(&mut request.wire, 1024 * 1024, true)?;
-        let mut response = failure(0);
-        response.effective_binding = Some(chrono_protocol_mls::sealed::wire_routing(&bytes)?);
-        return Ok(response);
-    }
-    if request.operation == "seal_envelope" {
-        // A 256 KiB payload as a JSON byte array, plus the 1,216-byte key, stays below this bound.
-        let bytes = take(&mut request.body, 2 * 1024 * 1024, true)?;
-        let plan = serde_json::from_slice::<chrono_protocol_mls::sealed::SealRequest>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let mut response = failure(0);
-        response.wire = Some(chrono_protocol_mls::sealed::seal_envelope(&plan)?);
-        return Ok(response);
-    }
-    if request.operation == "key_change_roster" {
-        let bytes = take(&mut request.body, 4096, true)?;
-        let plan = serde_json::from_slice::<chrono_protocol_mls::activation::KeyChangeRoster>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let mut response = failure(0);
-        response.wire = Some(plan.canonical_bytes()?);
-        return Ok(response);
-    }
+) -> Result<Snapshot, Error> {
     let owned_state = request
         .state
         .take()
@@ -587,7 +374,7 @@ fn process_with_state(
                 return Err(Error::InvalidInput);
             }
             let (state, shape) = partition::assemble(encoded)?;
-            require_parts(&request.operation, &state, &shape)?;
+            require_parts(operation, &state, &shape)?;
             PARTS.with(|parts| *parts.borrow_mut() = Some(shape));
             return Ok(state);
         }
@@ -595,296 +382,45 @@ fn process_with_state(
     })();
     // Preserve the old immediate wipe point, also on decoder error/unwind.
     drop(owned_state);
-    let base = decoded?;
-    if request.operation == "state_split" {
-        // Whole state in (JSON or compact), every part out: migration to parts.
-        // Separate entry only, like parts themselves (no JSON copy of every secret).
-        if borrowed_state.is_none() {
-            return Err(Error::InvalidInput);
+    decoded
+}
+
+fn process_with_state(
+    mut request: Request,
+    borrowed_state: Option<&[u8]>,
+) -> Result<Response, Error> {
+    let operation = OperationName::parse(&request.operation).ok_or(Error::InvalidInput)?;
+    validate_fields(&request, operation, borrowed_state.is_some())?;
+    match operation {
+        OperationName::Stateless(name) => stateless::run(name, &mut request),
+        OperationName::Account(name) => {
+            let base = decode_state(&mut request, operation, borrowed_state)?;
+            account::run(name, &base, &mut request, borrowed_state.is_some())
         }
-        let mut response = failure(0);
-        response.state = Some(partition::split_all(&base)?);
-        return Ok(response);
+        OperationName::Roster(name) => {
+            let base = decode_state(&mut request, operation, borrowed_state)?;
+            roster::run(name, &base, &mut request)
+        }
+        OperationName::Evaluated(name) => {
+            let base = decode_state(&mut request, operation, borrowed_state)?;
+            evaluated::run(name, &base, &mut request, None)
+        }
+        OperationName::InGroup(name) => {
+            let base = decode_state(&mut request, operation, borrowed_state)?;
+            let group = take(&mut request.group_id, MAX_GROUP_ID, true)?;
+            evaluated::run(name.evaluated(), &base, &mut request, Some(group))
+        }
     }
-    if request.operation == "group_export_secret" {
-        let group_id = take(&mut request.group_id, 16, true)?;
-        let export = request.export.take().ok_or(Error::InvalidInput)?;
-        let (secret, epoch) = chrono_protocol_mls::export_secret_in_group(
-            &base,
-            &group_id,
-            &export.label,
-            &export.context,
-            export.length,
-        )?;
-        let mut response = failure(0);
-        response.secret = Some(secret);
-        response.epoch = Some(epoch);
-        return Ok(response);
-    }
-    if request.operation.starts_with("roster_") {
-        return roster(&base, &mut request);
-    }
-    if request.operation == "inspect_groups" {
-        let (revision, groups) = base.inspect_groups()?;
-        let mut response = failure(0);
-        response.groups = Some(groups);
-        response.revision = Some(revision);
-        return Ok(response);
-    }
-    if request.operation == "inspect_key_packages" {
-        let (revision, packages) = base.inspect_key_packages()?;
-        let mut response = failure(0);
-        response.key_packages = Some(packages);
-        response.revision = Some(revision);
-        return Ok(response);
-    }
-    if request.operation == "public_identity" {
-        let (identity, public_key) = base.public_identity();
-        CredentialBinding::decode(identity)?;
-        let mut response = failure(0);
-        response.identity = Some(identity.to_vec());
-        response.public_key = Some(public_key.to_vec());
-        return Ok(response);
-    }
-    if request.operation == "sign_enrollment" {
-        let signature = base.sign_enrollment(&take(&mut request.body, 256, true)?)?;
-        let mut response = failure(0);
-        response.signature = Some(signature);
-        return Ok(response);
-    }
-    if request.operation == "sign_pairwise_identity" {
-        let bytes = take(&mut request.body, 4096, true)?;
-        let plan =
-            serde_json::from_slice::<chrono_protocol_mls::pairwise::PairwiseIdentitySignRequest>(
-                &bytes,
-            )
-            .map_err(|_| Error::InvalidInput)?;
-        let mut response = failure(0);
-        response.signature = Some(base.sign_pairwise_identity(&plan)?);
-        return Ok(response);
-    }
-    if request.operation == "sign_pairwise_transition" {
-        let bytes = take(&mut request.body, 16 * 1024, true)?;
-        let plan = serde_json::from_slice::<chrono_protocol_mls::pairwise_transition::PairwiseTransitionSignRequest>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let mut response = failure(0);
-        response.signature = Some(base.sign_pairwise_transition(&plan)?);
-        return Ok(response);
-    }
-    if request.operation == "retire_group" {
-        let bytes = take(&mut request.body, 4096, true)?;
-        let plan = serde_json::from_slice::<chrono_protocol_mls::GroupRetirementRequest>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let mut response = failure(0);
-        response.state = Some(encode_state(&base.retire_group(&plan)?)?);
-        return Ok(response);
-    }
-    if request.operation == "sealed_key_rotate" {
-        // Mailbox access key: the body names this device's
-        // mailbox; the access key comes back in `secret` and is not kept in the state.
-        let bytes = take(&mut request.body, 1024, true)?;
-        let plan = serde_json::from_slice::<chrono_protocol_mls::sealed::SealedKeyRotateRequest>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let (next, mut publication) = base.rotate_sealed_key(&plan.mailbox_id)?;
-        let mut response = failure(0);
-        response.state = Some(encode_state(&next)?);
-        response.public_key = Some(std::mem::take(&mut publication.public_key));
-        response.signature = Some(std::mem::take(&mut publication.signature));
-        response.secret = Some(std::mem::take(&mut publication.access_key));
-        response.key_version = Some(publication.version);
-        return Ok(response);
-    }
-    if request.operation == "open_envelope" {
-        let bytes = take(&mut request.body, 2 * 1024 * 1024, true)?;
-        let plan = serde_json::from_slice::<chrono_protocol_mls::sealed::OpenRequest>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let opened = base.open_envelope(&plan)?;
-        let mut response = failure(0);
-        response.plaintext = Some(opened.to_vec());
-        return Ok(response);
-    }
-    if request.operation == "discard_key_packages" {
-        // 1,024 references of 32 bytes as JSON stay well below this bound.
-        let bytes = take(&mut request.body, 256 * 1024, true)?;
-        let plan = serde_json::from_slice::<chrono_protocol_mls::KeyPackageDiscardRequest>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let mut response = failure(0);
-        response.state = Some(encode_state(&base.discard_key_packages(&plan)?)?);
-        return Ok(response);
-    }
-    if request.operation == "discard_unopened_group" {
-        let bytes = take(&mut request.body, 4096, true)?;
-        let plan = serde_json::from_slice::<chrono_protocol_mls::UnopenedGroupDiscardRequest>(&bytes)
-            .map_err(|_| Error::InvalidInput)?;
-        let mut response = failure(0);
-        response.state = Some(encode_state(&base.discard_unopened_group(&plan)?)?);
-        return Ok(response);
-    }
-    if request.operation == "sign_history_blob_grant" {
-        let bytes = take(&mut request.body, 4096, true)?;
-        let plan =
-            serde_json::from_slice::<chrono_protocol_mls::activation::HistoryBlobGrantRequest>(&bytes)
-                .map_err(|_| Error::InvalidInput)?;
-        let mut response = failure(0);
-        response.signature = Some(base.sign_history_blob_grant(&plan)?);
-        return Ok(response);
-    }
-    if request.operation == "sign_key_confirmation" {
-        let bytes = take(&mut request.body, 4096, true)?;
-        let plan =
-            serde_json::from_slice::<chrono_protocol_mls::activation::KeyConfirmationRequest>(&bytes)
-                .map_err(|_| Error::InvalidInput)?;
-        let mut response = failure(0);
-        response.signature = Some(base.sign_key_confirmation(&plan)?);
-        return Ok(response);
-    }
-    if request.operation == "sign_activation_ownership"
-        || request.operation == "sign_activation_finalize"
-    {
-        let bytes = take(&mut request.body, 4096, true)?;
-        let signature = if request.operation == "sign_activation_ownership" {
-            let plan =
-                serde_json::from_slice::<chrono_protocol_mls::activation::OwnershipSignRequest>(&bytes)
-                    .map_err(|_| Error::InvalidInput)?;
-            base.sign_activation_ownership(&plan)?
-        } else {
-            let plan =
-                serde_json::from_slice::<chrono_protocol_mls::activation::FinalizeSignRequest>(&bytes)
-                    .map_err(|_| Error::InvalidInput)?;
-            base.sign_activation_finalize(&plan)?
-        };
-        let mut response = failure(0);
-        response.signature = Some(signature);
-        return Ok(response);
-    }
-    if request.operation == "inspect" {
-        return Ok(Response {
-            status: 0,
-            attachments: None,
-            control: None,
-            state: None,
-            wire: None,
-            welcome: None,
-            plaintext: None,
-            epoch: Some(base.epoch()?),
-            authenticator: Some(base.epoch_authenticator()?),
-            identity: None,
-            public_key: None,
-            signature: None,
-            key_package_ref: None,
-            not_before: None,
-            not_after: None,
-            groups: None,
-            revision: None,
-            effective_binding: None,
-        secret: None,
-        members: None,
-        removed: None,
-        key_packages: None,
-        key_version: None,
-        report_nonce: None,
-        report_signature: None,
-        });
-    }
-    let selected_group = if request.operation.starts_with("group_") {
-        Some(take(&mut request.group_id, 16, true)?)
-    } else {
-        None
-    };
-    // Field validation above only permits the exact group-scoped allowlist.
-    let operation_name = request
-        .operation
-        .strip_prefix("group_")
-        .unwrap_or(request.operation.as_str());
-    let operation = match operation_name {
-        "key_package" => Operation::KeyPackage,
-        "open" | "open_pinned" => Operation::Open {
-            group_id: take(&mut request.group_id, 256, true)?,
-            peer_identity: take(&mut request.peer_identity, 256, true)?,
-            key_package: take(&mut request.key_package, MAX_WIRE, true)?,
-        },
-        "join" | "join_pinned" => Operation::Join {
-            group_id: take(&mut request.group_id, 256, true)?,
-            peer_identity: take(&mut request.peer_identity, 256, true)?,
-            welcome: take(&mut request.welcome, MAX_WIRE, true)?,
-        },
-        "merge" => Operation::MergeAcceptedCommit,
-        "clear" => Operation::ClearClosedCommit,
-        "send" => Operation::Send(take(&mut request.body, MAX_WIRE, false)?),
-        "receive" => Operation::Receive(take(&mut request.wire, MAX_WIRE, true)?),
-        "receive_control" => Operation::ReceiveControl(take(&mut request.wire, MAX_WIRE, true)?),
-        "send_bound" => Operation::SendBound {
-            binding: request.binding.take().ok_or(Error::InvalidInput)?,
-            body: take(&mut request.body, MAX_WIRE, false)?,
-        },
-        "send_bound_attachments" => Operation::SendBoundAttachments {
-            binding: request.binding.take().ok_or(Error::InvalidInput)?,
-            body: take(&mut request.body, MAX_WIRE, false)?,
-            attachments: request.attachments.take().ok_or(Error::InvalidInput)?,
-        },
-        "send_bound_control" => Operation::SendBoundControl {
-            binding: request.binding.take().ok_or(Error::InvalidInput)?,
-            body: take(&mut request.body, 8000, false)?,
-            attachments: request.attachments.take().ok_or(Error::InvalidInput)?,
-            control: request.control.take().ok_or(Error::InvalidInput)?,
-        },
-        "receive_bound" => Operation::ReceiveBound {
-            binding: request.binding.take().ok_or(Error::InvalidInput)?,
-            wire: take(&mut request.wire, MAX_WIRE, true)?,
-        },
-        "update" => Operation::Update,
-        "select_group" => Operation::SelectGroup(take(&mut request.group_id, 16, true)?),
-        _ => return Err(Error::InvalidInput),
-    };
-    let (prepared, effective_binding) = if let Some(group_id) = selected_group.as_deref() {
-        let grouped = chrono_protocol_mls::evaluate_in_group(&base, group_id, operation)?;
-        (grouped.prepared, grouped.effective_binding)
-    } else if request.operation.ends_with("_pinned") {
-        (
-            evaluate_pinned(&base, operation, &take(&mut request.public_key, 32, true)?)?,
-            None,
-        )
-    } else {
-        (evaluate(&base, operation)?, None)
-    };
-    // Every returned state uses the compact codec (about a third of the JSON
-    // size). Readers still accept both validated formats, so JSON states written
-    // by earlier versions stay readable and earlier readers accept this output.
-    let state = encode_state(&prepared.next)?;
-    Ok(Response {
-        status: 0,
-        attachments: prepared.attachments,
-        control: prepared.control,
-        state: Some(state),
-        wire: prepared.wire,
-        welcome: prepared.welcome,
-        plaintext: prepared.plaintext,
-        epoch: prepared.epoch,
-        authenticator: None,
-        identity: None,
-        public_key: None,
-        signature: None,
-        key_package_ref: None,
-        not_before: None,
-        not_after: None,
-        groups: None,
-        revision: None,
-        effective_binding,
-        secret: None,
-        members: None,
-        removed: None,
-        key_packages: None,
-        key_version: None,
-        report_nonce: prepared.report.as_ref().map(|(nonce, _)| nonce.clone()),
-        report_signature: prepared.report.as_ref().map(|(_, signature)| signature.clone()),
-    })
 }
 
 /// Counts serialized bytes without storing them.
 struct ByteCount(usize);
 impl std::io::Write for ByteCount {
     fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
-        self.0 = self.0.checked_add(bytes.len()).ok_or(std::io::ErrorKind::OutOfMemory)?;
+        self.0 = self
+            .0
+            .checked_add(bytes.len())
+            .ok_or(std::io::ErrorKind::OutOfMemory)?;
         Ok(bytes.len())
     }
     fn flush(&mut self) -> std::io::Result<()> {
@@ -1053,85 +589,6 @@ pub unsafe extern "C" fn st_mls_free(buffer: StMlsBuffer) {
     let mut boxed =
         unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(buffer.ptr, buffer.len)) };
     boxed.as_mut().zeroize();
-}
-
-
-fn roster_members(request: &mut Request, with_packages: bool) -> Result<Vec<chrono_protocol_mls::roster::RosterInvite>, Error> {
-    use chrono_protocol_mls::roster::{RosterInvite, RosterMember, MAX_ROSTER_MEMBERS};
-    let list = request.roster.take().ok_or(Error::InvalidInput)?;
-    if list.len() >= MAX_ROSTER_MEMBERS {
-        return Err(Error::InvalidInput);
-    }
-    let mut out = Vec::with_capacity(list.len());
-    for mut item in list {
-        if item.identity.is_empty() || item.identity.len() > 256 || item.public_key.len() != 32
-            || item.key_package.is_some() != with_packages
-        {
-            return Err(Error::InvalidInput);
-        }
-        let key_package = match item.key_package.take() {
-            Some(bytes) if bytes.is_empty() || bytes.len() > MAX_WIRE => return Err(Error::InvalidInput),
-            Some(bytes) => bytes,
-            None => Vec::new(),
-        };
-        out.push(RosterInvite {
-            member: RosterMember {
-                identity: std::mem::take(&mut item.identity),
-                signature_public: std::mem::take(&mut item.public_key),
-            },
-            key_package,
-        });
-    }
-    Ok(out)
-}
-
-/// Multi-member group operations (chrono_protocol_mls::roster).
-fn roster(base: &Snapshot, request: &mut Request) -> Result<Response, Error> {
-    use chrono_protocol_mls::roster as r;
-    let group_id = take(&mut request.group_id, 16, true)?;
-    let pins = |invites: Vec<r::RosterInvite>| -> Vec<r::RosterMember> {
-        invites.iter().map(|invite| invite.member.clone()).collect()
-    };
-    let prepared = match request.operation.as_str() {
-        "roster_open" => r::roster_open(base, &group_id, &roster_members(request, true)?)?,
-        "roster_add" => r::roster_add(base, &group_id, &roster_members(request, true)?)?,
-        "roster_join" => {
-            let expected = pins(roster_members(request, false)?);
-            r::roster_join(base, &group_id, &take(&mut request.welcome, MAX_WIRE, true)?, &expected)?
-        }
-        "roster_remove" => r::roster_remove(base, &group_id, &pins(roster_members(request, false)?))?,
-        "roster_receive_control" => {
-            let expected = pins(roster_members(request, false)?);
-            r::roster_receive_control(base, &group_id, &take(&mut request.wire, MAX_WIRE, true)?, &expected)?
-        }
-        "roster_update" => r::roster_update(base, &group_id)?,
-        "roster_merge" => r::roster_merge(base, &group_id)?,
-        "roster_clear" => r::roster_clear(base, &group_id)?,
-        "roster_retire" => r::roster_retire(base, &group_id)?,
-        "roster_send" => {
-            // The plaintext leaves the zeroizing request here; keep it wiped on drop.
-            let body = Zeroizing::new(take(&mut request.body, MAX_WIRE, false)?);
-            r::roster_send(base, &group_id, &body)?
-        }
-        "roster_receive" => r::roster_receive(base, &group_id, &take(&mut request.wire, MAX_WIRE, true)?)?,
-        _ => return Err(Error::InvalidInput),
-    };
-    let mut response = failure(0);
-    response.state = Some(encode_state(&prepared.prepared.next)?);
-    response.wire = prepared.prepared.wire;
-    response.welcome = prepared.prepared.welcome;
-    response.plaintext = prepared.prepared.plaintext;
-    response.epoch = prepared.prepared.epoch;
-    response.identity = prepared.sender;
-    response.removed = Some(prepared.removed);
-    response.members = Some(
-        prepared
-            .members
-            .into_iter()
-            .map(|member| RosterMemberOut { identity: member.identity, public_key: member.signature_public })
-            .collect(),
-    );
-    Ok(response)
 }
 
 #[cfg(test)]

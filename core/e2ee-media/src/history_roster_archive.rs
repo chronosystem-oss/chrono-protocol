@@ -9,10 +9,10 @@
 
 //! STHIST05 adds a bounded archive-only roster; STHIST04 remains strict.
 use crate::{archive::Presence, history_archive as history, Error, Result, SensitiveBuffer};
-use prost::Message;
 pub use chrono_protocol_codec::history_roster::{
     HistoryConversation, MAX_CONVERSATIONS, MAX_CONVERSATION_RECORD,
 };
+use prost::Message;
 use std::{
     collections::HashSet,
     io::{Read, Write},
@@ -30,7 +30,11 @@ impl<W: Write> Write for StripHistoryHeader<W> {
         if skipped == bytes.len() {
             return Ok(skipped);
         }
-        Ok(skipped + self.output.write(&bytes[skipped..])?)
+        // skipped <= bytes.len() by min() above, so the split never fails.
+        let (_, rest) = bytes
+            .split_at_checked(skipped)
+            .ok_or_else(|| std::io::Error::other("skip out of range"))?;
+        Ok(skipped + self.output.write(rest)?)
     }
     fn flush(&mut self) -> std::io::Result<()> {
         self.output.flush()

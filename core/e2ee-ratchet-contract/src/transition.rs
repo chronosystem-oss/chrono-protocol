@@ -10,7 +10,9 @@
 //! Public framing only. Signatures, accepted slot and old private-state authority
 //! must be verified separately. No peer consent is inferred from valid framing.
 use crate::{
-    CredentialBinding, Error, MAX_CHALLENGE_MILLISECONDS, PROFILE, PROTOCOL_VERSION, Result,
+    AccountId, CredentialBinding, Curve25519Public, Ed25519Public, Error, HeadId,
+    MAX_CHALLENGE_MILLISECONDS, Nonce, OperationId, PROTOCOL_VERSION, PlanId, Profile, Result,
+    ScopeId, Sha256Digest, SubidentityId, ThreadId,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -24,6 +26,7 @@ fn valid_long(value: u64) -> bool {
     value > 0 && value <= i64::MAX as u64
 }
 fn lp(output: &mut Vec<u8>, value: &str) {
+    // Callers validate every length-prefixed value against a fixed name first.
     output.extend((value.len() as u16).to_be_bytes());
     output.extend(value.as_bytes());
 }
@@ -31,25 +34,25 @@ fn lp(output: &mut Vec<u8>, value: &str) {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Member {
-    pub user_id: [u8; 16],
-    pub head_id: [u8; 16],
+    pub user_id: AccountId,
+    pub head_id: HeadId,
     pub credential: Vec<u8>,
-    pub head_ed: [u8; 32],
-    pub subidentity_id: [u8; 16],
+    pub head_ed: Ed25519Public,
+    pub subidentity_id: SubidentityId,
     pub sub_generation: u64,
     pub capability_revision: u64,
-    pub account_ed: [u8; 32],
-    pub account_curve: [u8; 32],
+    pub account_ed: Ed25519Public,
+    pub account_curve: Curve25519Public,
 }
 impl Member {
     pub fn validate(&self) -> Result<()> {
         let credential = CredentialBinding::decode(&self.credential)?;
         if self.user_id != credential.account
-            || self.head_id == [0; 16]
-            || self.head_ed == [0; 32]
-            || self.subidentity_id == [0; 16]
-            || self.account_ed == [0; 32]
-            || self.account_curve == [0; 32]
+            || self.head_id.is_zero()
+            || self.head_ed.is_zero()
+            || self.subidentity_id.is_zero()
+            || self.account_ed.is_zero()
+            || self.account_curve.is_zero()
             || self.sub_generation != 1
             || self.capability_revision != 1
         {
@@ -58,33 +61,34 @@ impl Member {
         Ok(())
     }
     fn append(&self, output: &mut Vec<u8>) {
-        output.extend(self.user_id);
-        output.extend(self.head_id);
+        output.extend(self.user_id.0);
+        output.extend(self.head_id.0);
         output.extend(&self.credential);
-        output.extend(self.head_ed);
-        output.extend(self.subidentity_id);
+        output.extend(self.head_ed.0);
+        output.extend(self.subidentity_id.0);
         output.extend(self.sub_generation.to_be_bytes());
         output.extend(self.capability_revision.to_be_bytes());
-        output.extend(self.account_ed);
-        output.extend(self.account_curve);
+        output.extend(self.account_ed.0);
+        output.extend(self.account_curve.0);
     }
 }
 
 fn validate_members(
     members: &[Member; 2],
-    creator_head: &[u8; 16],
-    creator_sub: &[u8; 16],
+    creator_head: &HeadId,
+    creator_sub: &SubidentityId,
 ) -> Result<()> {
     for member in members {
         member.validate()?;
     }
-    let a = CredentialBinding::decode(&members[0].credential)?;
-    let b = CredentialBinding::decode(&members[1].credential)?;
-    if members[0].user_id >= members[1].user_id
+    let [first, second] = members;
+    let a = CredentialBinding::decode(&first.credential)?;
+    let b = CredentialBinding::decode(&second.credential)?;
+    if first.user_id >= second.user_id
         || a.environment != b.environment
         || a.device == b.device
-        || members[0].head_id == members[1].head_id
-        || members[0].subidentity_id == members[1].subidentity_id
+        || first.head_id == second.head_id
+        || first.subidentity_id == second.subidentity_id
         || !members
             .iter()
             .any(|m| m.head_id == *creator_head && m.subidentity_id == *creator_sub)
@@ -103,13 +107,13 @@ fn append_members(output: &mut Vec<u8>, members: &[Member; 2]) {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct SessionRoster {
-    pub scope_id: [u8; 16],
-    pub thread_id: [u8; 16],
+    pub scope_id: ScopeId,
+    pub thread_id: ThreadId,
     pub generation: u64,
-    pub profile: String,
+    pub profile: Profile,
     pub protocol_version: u16,
-    pub creator_head_id: [u8; 16],
-    pub creator_subidentity_id: [u8; 16],
+    pub creator_head_id: HeadId,
+    pub creator_subidentity_id: SubidentityId,
     pub members: [Member; 2],
 }
 impl SessionRoster {
@@ -119,10 +123,10 @@ impl SessionRoster {
             &self.creator_head_id,
             &self.creator_subidentity_id,
         )?;
-        if self.scope_id == [0; 16]
-            || self.thread_id == [0; 16]
+        if self.scope_id.is_zero()
+            || self.thread_id.is_zero()
             || !valid_long(self.generation)
-            || self.profile != PROFILE
+            || !self.profile.is_current()
             || self.protocol_version != PROTOCOL_VERSION
         {
             return Err(Error::InvalidInput);
@@ -132,40 +136,40 @@ impl SessionRoster {
     pub fn canonical_bytes(&self) -> Result<Vec<u8>> {
         self.validate()?;
         let mut out = ROSTER_DOMAIN.to_vec();
-        out.extend(self.scope_id);
-        out.extend(self.thread_id);
+        out.extend(self.scope_id.0);
+        out.extend(self.thread_id.0);
         out.extend(self.generation.to_be_bytes());
-        lp(&mut out, &self.profile);
+        lp(&mut out, self.profile.as_str());
         out.extend(self.protocol_version.to_be_bytes());
-        out.extend(self.creator_head_id);
-        out.extend(self.creator_subidentity_id);
+        out.extend(self.creator_head_id.0);
+        out.extend(self.creator_subidentity_id.0);
         append_members(&mut out, &self.members);
         Ok(out)
     }
-    pub fn digest(&self) -> Result<[u8; 32]> {
-        Ok(Sha256::digest(self.canonical_bytes()?).into())
+    pub fn digest(&self) -> Result<Sha256Digest> {
+        Ok(Sha256Digest(Sha256::digest(self.canonical_bytes()?).into()))
     }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct TransitionPlan {
-    pub plan_id: [u8; 16],
-    pub thread_id: [u8; 16],
+    pub plan_id: PlanId,
+    pub thread_id: ThreadId,
     pub old_protocol: String,
-    pub old_profile: String,
-    pub old_scope_id: [u8; 16],
+    pub old_profile: Profile,
+    pub old_scope_id: ScopeId,
     pub old_generation: u64,
-    pub old_roster_digest: [u8; 32],
-    pub new_intent_id: [u8; 16],
+    pub old_roster_digest: Sha256Digest,
+    pub new_intent_id: ScopeId,
     pub new_generation: u64,
-    pub creator_head_id: [u8; 16],
-    pub creator_subidentity_id: [u8; 16],
-    pub profile: String,
-    pub minimum_profile: String,
+    pub creator_head_id: HeadId,
+    pub creator_subidentity_id: SubidentityId,
+    pub profile: Profile,
+    pub minimum_profile: Profile,
     pub protocol_version: u16,
     pub reason: u8,
-    pub nonce: [u8; 32],
+    pub nonce: Nonce,
     pub expires_milliseconds: u64,
     pub members: [Member; 2],
 }
@@ -179,8 +183,8 @@ impl TransitionPlan {
             &self.creator_head_id,
             &self.creator_subidentity_id,
         )?;
-        if self.plan_id == [0; 16]
-            || self.new_intent_id == [0; 16]
+        if self.plan_id.is_zero()
+            || self.new_intent_id.is_zero()
             || self.new_intent_id == old.scope_id
             || self.thread_id != old.thread_id
             || self.old_scope_id != old.scope_id
@@ -188,13 +192,13 @@ impl TransitionPlan {
             || self.old_roster_digest != old.digest()?
             || self.old_protocol != PAIRWISE_PROTOCOL
             || self.old_profile != old.profile
-            || self.profile != PROFILE
-            || self.minimum_profile != PROFILE
+            || !self.profile.is_current()
+            || !self.minimum_profile.is_current()
             || self.protocol_version != PROTOCOL_VERSION
             || !valid_long(self.new_generation)
             || self.new_generation <= self.old_generation
             || !(1..=3).contains(&self.reason)
-            || self.nonce == [0; 32]
+            || self.nonce.is_zero()
             || !valid_long(self.expires_milliseconds)
             || self
                 .members
@@ -204,8 +208,10 @@ impl TransitionPlan {
         {
             return Err(Error::ScopeMismatch);
         }
-        let old_env = CredentialBinding::decode(&old.members[0].credential)?.environment;
-        let new_env = CredentialBinding::decode(&self.members[0].credential)?.environment;
+        let [old_first, _] = &old.members;
+        let [new_first, _] = &self.members;
+        let old_env = CredentialBinding::decode(&old_first.credential)?.environment;
+        let new_env = CredentialBinding::decode(&new_first.credential)?.environment;
         if old_env != new_env {
             return Err(Error::ScopeMismatch);
         }
@@ -227,28 +233,30 @@ impl TransitionPlan {
     pub fn canonical_bytes(&self, old: &SessionRoster) -> Result<Vec<u8>> {
         self.validate(old)?;
         let mut out = PLAN_DOMAIN.to_vec();
-        out.extend(self.plan_id);
-        out.extend(self.thread_id);
+        out.extend(self.plan_id.0);
+        out.extend(self.thread_id.0);
         lp(&mut out, &self.old_protocol);
-        lp(&mut out, &self.old_profile);
-        out.extend(self.old_scope_id);
+        lp(&mut out, self.old_profile.as_str());
+        out.extend(self.old_scope_id.0);
         out.extend(self.old_generation.to_be_bytes());
-        out.extend(self.old_roster_digest);
-        out.extend(self.new_intent_id);
+        out.extend(self.old_roster_digest.0);
+        out.extend(self.new_intent_id.0);
         out.extend(self.new_generation.to_be_bytes());
-        out.extend(self.creator_head_id);
-        out.extend(self.creator_subidentity_id);
-        lp(&mut out, &self.profile);
-        lp(&mut out, &self.minimum_profile);
+        out.extend(self.creator_head_id.0);
+        out.extend(self.creator_subidentity_id.0);
+        lp(&mut out, self.profile.as_str());
+        lp(&mut out, self.minimum_profile.as_str());
         out.extend(self.protocol_version.to_be_bytes());
         out.push(self.reason);
-        out.extend(self.nonce);
+        out.extend(self.nonce.0);
         out.extend(self.expires_milliseconds.to_be_bytes());
         append_members(&mut out, &self.members);
         Ok(out)
     }
-    pub fn digest(&self, old: &SessionRoster) -> Result<[u8; 32]> {
-        Ok(Sha256::digest(self.canonical_bytes(old)?).into())
+    pub fn digest(&self, old: &SessionRoster) -> Result<Sha256Digest> {
+        Ok(Sha256Digest(
+            Sha256::digest(self.canonical_bytes(old)?).into(),
+        ))
     }
 }
 
@@ -257,15 +265,15 @@ impl TransitionPlan {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct TransitionConfirmation {
-    pub operation_id: [u8; 16],
-    pub actor_head_id: [u8; 16],
+    pub operation_id: OperationId,
+    pub actor_head_id: HeadId,
     pub plan: TransitionPlan,
     pub old_roster: SessionRoster,
 }
 impl TransitionConfirmation {
     pub fn canonical_bytes(&self) -> Result<Vec<u8>> {
         self.plan.validate(&self.old_roster)?;
-        if self.operation_id == [0; 16]
+        if self.operation_id.is_zero()
             || !self
                 .plan
                 .members
@@ -275,9 +283,9 @@ impl TransitionConfirmation {
             return Err(Error::ScopeMismatch);
         }
         let mut out = CONFIRMATION_DOMAIN.to_vec();
-        out.extend(self.operation_id);
-        out.extend(self.actor_head_id);
-        out.extend(self.plan.digest(&self.old_roster)?);
+        out.extend(self.operation_id.0);
+        out.extend(self.actor_head_id.0);
+        out.extend(self.plan.digest(&self.old_roster)?.0);
         Ok(out)
     }
 }

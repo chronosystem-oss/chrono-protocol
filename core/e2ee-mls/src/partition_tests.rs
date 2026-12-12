@@ -36,29 +36,55 @@ fn input(container: &[u8], keep_key_packages: bool, keep: &[u8]) -> Vec<u8> {
         .filter(|(id, _)| keep.contains(&id[0]))
         .map(|(id, bytes)| (id.clone(), bytes.to_vec()))
         .collect();
-    let inventory = if keep_key_packages { parts.key_packages.as_deref().map(|v| v.as_slice()) } else { None };
+    let inventory = if keep_key_packages {
+        parts.key_packages.as_deref().map(|v| v.as_slice())
+    } else {
+        None
+    };
     write_container(&parts.core, inventory, &groups).unwrap()
 }
 
 #[test]
 fn every_key_of_a_used_state_has_an_owner() {
     let (alice, bob) = rich();
-    let sent = evaluate_in_group(&alice, &[55; 16], Operation::SendBound { binding: route(55), body: b"m".to_vec() }).unwrap();
+    let sent = evaluate_in_group(
+        &alice,
+        &[55; 16],
+        Operation::SendBound {
+            binding: route(55),
+            body: b"m".to_vec(),
+        },
+    )
+    .unwrap();
     for state in [&alice, &bob, &sent.prepared.next] {
         for (key, _) in state.kv.iter() {
             assert!(classify(key).is_ok(), "an unowned storage key");
         }
     }
-    let groups: std::collections::BTreeSet<Vec<u8>> =
-        alice.kv.iter().filter_map(|(key, _)| match classify(key).unwrap() { Owner::Group(id) => Some(id), _ => None }).collect();
+    let groups: std::collections::BTreeSet<Vec<u8>> = alice
+        .kv
+        .iter()
+        .filter_map(|(key, _)| match classify(key).unwrap() {
+            Owner::Group(id) => Some(id),
+            _ => None,
+        })
+        .collect();
     assert!(groups == [vec![55; 16], vec![56; 16]].into_iter().collect());
-    assert!(alice.kv.iter().any(|(key, _)| classify(key).unwrap() == Owner::KeyPackages));
+    assert!(alice
+        .kv
+        .iter()
+        .any(|(key, _)| classify(key).unwrap() == Owner::KeyPackages));
 }
 
 #[test]
 fn unknown_and_never_written_labels_fail_closed() {
-    for key in [b"Unknown{}\x00\x01".to_vec(), b"EncryptionKeyPair\"x\"\x00\x01".to_vec(), b"Psk{}\x00\x01".to_vec(),
-        b"SafeTapPastEpochs".to_vec(), b"Tree{\"value\":{\"vec\":[]}}\x00\x01".to_vec()] {
+    for key in [
+        b"Unknown{}\x00\x01".to_vec(),
+        b"EncryptionKeyPair\"x\"\x00\x01".to_vec(),
+        b"Psk{}\x00\x01".to_vec(),
+        b"SafeTapPastEpochs".to_vec(),
+        b"Tree{\"value\":{\"vec\":[]}}\x00\x01".to_vec(),
+    ] {
         assert!(classify(&key).is_err());
     }
 }
@@ -80,23 +106,68 @@ fn a_group_operation_with_only_its_part_matches_the_whole_state() {
     let container = split_all(&alice).unwrap();
     let (partial, shape) = assemble(&input(&container, false, &[55])).unwrap();
     assert!(!shape.has_key_packages() && shape.has_group(&[55; 16]) && !shape.has_all_groups());
-    let sent = evaluate_in_group(&partial, &[55; 16], Operation::SendBound { binding: route(55), body: b"part".to_vec() }).unwrap();
-    let received = evaluate_in_group(&bob, &[55; 16], Operation::ReceiveBound {
-        binding: sent.effective_binding.unwrap(),
-        wire: sent.prepared.wire.unwrap(),
-    })
+    let sent = evaluate_in_group(
+        &partial,
+        &[55; 16],
+        Operation::SendBound {
+            binding: route(55),
+            body: b"part".to_vec(),
+        },
+    )
+    .unwrap();
+    let received = evaluate_in_group(
+        &bob,
+        &[55; 16],
+        Operation::ReceiveBound {
+            binding: sent.effective_binding.unwrap(),
+            wire: sent.prepared.wire.unwrap(),
+        },
+    )
     .unwrap();
     assert!(received.prepared.plaintext.as_deref() == Some(b"part".as_slice()));
     let output = read_container(&split_output(&sent.prepared.next, &shape).unwrap()).unwrap();
     assert!(output.key_packages.is_none() && output.deleted.is_empty());
-    assert!(output.groups.iter().map(|(id, _)| id.clone()).collect::<Vec<_>>() == vec![vec![55; 16]]);
+    assert!(
+        output
+            .groups
+            .iter()
+            .map(|(id, _)| id.clone())
+            .collect::<Vec<_>>()
+            == vec![vec![55; 16]]
+    );
 
     // Writing the parts back next to the untouched ones gives the state a whole evaluation reaches.
-    let whole = evaluate_in_group(&alice, &[55; 16], Operation::SendBound { binding: route(55), body: b"part".to_vec() }).unwrap();
-    let mut groups: Vec<(Vec<u8>, Vec<u8>)> = output.groups.iter().map(|(id, b)| (id.clone(), b.to_vec())).collect();
+    let whole = evaluate_in_group(
+        &alice,
+        &[55; 16],
+        Operation::SendBound {
+            binding: route(55),
+            body: b"part".to_vec(),
+        },
+    )
+    .unwrap();
+    let mut groups: Vec<(Vec<u8>, Vec<u8>)> = output
+        .groups
+        .iter()
+        .map(|(id, b)| (id.clone(), b.to_vec()))
+        .collect();
     let before = read_container(&container).unwrap();
-    groups.extend(before.groups.iter().filter(|(id, _)| id[0] == 56).map(|(id, b)| (id.clone(), b.to_vec())));
-    let (merged, _) = assemble(&write_container(&output.core, before.key_packages.as_deref().map(|v| v.as_slice()), &groups).unwrap()).unwrap();
+    groups.extend(
+        before
+            .groups
+            .iter()
+            .filter(|(id, _)| id[0] == 56)
+            .map(|(id, b)| (id.clone(), b.to_vec())),
+    );
+    let (merged, _) = assemble(
+        &write_container(
+            &output.core,
+            before.key_packages.as_deref().map(|v| v.as_slice()),
+            &groups,
+        )
+        .unwrap(),
+    )
+    .unwrap();
     assert!(merged.revision == whole.prepared.next.revision);
     assert!(merged.kv.len() == whole.prepared.next.kv.len());
 }
@@ -106,7 +177,15 @@ fn a_group_that_was_not_passed_cannot_be_used_or_overwritten() {
     let (alice, _) = rich();
     let container = split_all(&alice).unwrap();
     let (partial, _) = assemble(&input(&container, false, &[55])).unwrap();
-    assert!(evaluate_in_group(&partial, &[56; 16], Operation::SendBound { binding: route(56), body: b"x".to_vec() }).is_err());
+    assert!(evaluate_in_group(
+        &partial,
+        &[56; 16],
+        Operation::SendBound {
+            binding: route(56),
+            body: b"x".to_vec()
+        }
+    )
+    .is_err());
 }
 
 #[test]
@@ -115,7 +194,10 @@ fn key_package_writes_need_the_inventory() {
     let container = split_all(&alice).unwrap();
     let (without, shape) = assemble(&input(&container, false, &[])).unwrap();
     let generated = evaluate(&without, Operation::KeyPackage).unwrap().next;
-    assert!(split_output(&generated, &shape).is_err(), "would replace the inventory with one package");
+    assert!(
+        split_output(&generated, &shape).is_err(),
+        "would replace the inventory with one package"
+    );
     let (with, shape) = assemble(&input(&container, true, &[])).unwrap();
     let generated = evaluate(&with, Operation::KeyPackage).unwrap().next;
     let output = read_container(&split_output(&generated, &shape).unwrap()).unwrap();
@@ -128,12 +210,29 @@ fn retiring_a_group_lists_it_as_deleted_and_removes_its_past_epoch_record() {
     let container = split_all(&alice).unwrap();
     let (partial, shape) = assemble(&input(&container, false, &[55, 56])).unwrap();
     let retired = partial
-        .retire_group(&GroupRetirementRequest { group_id: vec![55; 16], replacement_group_id: vec![56; 16], expected_epoch: 1 })
+        .retire_group(&GroupRetirementRequest {
+            group_id: vec![55; 16],
+            replacement_group_id: vec![56; 16],
+            expected_epoch: 1,
+        })
         .unwrap();
-    assert!(!retired.kv.iter().any(|(key, _)| classify(key).ok() == Some(Owner::Group(vec![55; 16]))), "no record outlives its group");
+    assert!(
+        !retired
+            .kv
+            .iter()
+            .any(|(key, _)| classify(key).ok() == Some(Owner::Group(vec![55; 16]))),
+        "no record outlives its group"
+    );
     let output = read_container(&split_output(&retired, &shape).unwrap()).unwrap();
     assert!(output.deleted == vec![vec![55; 16]]);
-    assert!(output.groups.iter().map(|(id, _)| id.clone()).collect::<Vec<_>>() == vec![vec![56; 16]]);
+    assert!(
+        output
+            .groups
+            .iter()
+            .map(|(id, _)| id.clone())
+            .collect::<Vec<_>>()
+            == vec![vec![56; 16]]
+    );
 }
 
 #[test]
@@ -158,13 +257,27 @@ fn a_leftover_past_epoch_record_of_a_deleted_group_does_not_block_splitting() {
     // Earlier versions left `SafeTapPastEpochs ‖ gid` behind when a group was deleted.
     let (alice, _) = rich();
     let mut leftover = alice.clone();
-    leftover.kv.insert([b"SafeTapPastEpochs".as_slice(), &[77; 16]].concat(), vec![0u8; 16].into());
+    leftover.kv.insert(
+        [b"SafeTapPastEpochs".as_slice(), &[77; 16]].concat(),
+        vec![0u8; 16].into(),
+    );
     let parts = read_container(&split_all(&leftover).unwrap()).unwrap();
-    assert!(parts.groups.iter().all(|(id, _)| id[0] != 77), "the leftover is dropped, not filed");
+    assert!(
+        parts.groups.iter().all(|(id, _)| id[0] != 77),
+        "the leftover is dropped, not filed"
+    );
     // Secrets of a group without a pin still fail closed.
     let mut stray = alice.clone();
-    let (key, value) = alice.kv.iter().find(|(key, _)| key.starts_with(b"GroupContext")).map(|(k, v)| (k.clone(), v.clone())).unwrap();
-    let foreign = String::from_utf8_lossy(&key).replace(&format!("{:?}", vec![55u8; 16]).replace(' ', ""), &format!("{:?}", vec![88u8; 16]).replace(' ', ""));
+    let (key, value) = alice
+        .kv
+        .iter()
+        .find(|(key, _)| key.starts_with(b"GroupContext"))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .unwrap();
+    let foreign = String::from_utf8_lossy(&key).replace(
+        &format!("{:?}", vec![55u8; 16]).replace(' ', ""),
+        &format!("{:?}", vec![88u8; 16]).replace(' ', ""),
+    );
     stray.kv.insert(foreign.into_bytes(), value);
     assert!(split_all(&stray).is_err());
 }
@@ -174,12 +287,17 @@ fn an_empty_group_part_is_rejected_instead_of_reading_as_a_deletion() {
     let (alice, _) = rich();
     let parts = read_container(&split_all(&alice).unwrap()).unwrap();
     let empty = b"STMLSK01\x00\x00\x00\x00".to_vec();
-    assert!(assemble(&write_container(&parts.core, None, &[(vec![55; 16], empty)]).unwrap()).is_err());
+    assert!(
+        assemble(&write_container(&parts.core, None, &[(vec![55; 16], empty)]).unwrap()).is_err()
+    );
 }
 
 #[test]
 fn containers_are_allocated_at_their_exact_length() {
     let (alice, _) = rich();
     let container = split_all(&alice).unwrap();
-    assert!(container.capacity() == container.len(), "no grown-out copy of secrets");
+    assert!(
+        container.capacity() == container.len(),
+        "no grown-out copy of secrets"
+    );
 }

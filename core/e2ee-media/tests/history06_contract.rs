@@ -10,6 +10,10 @@
 use prost::Message;
 #[path = "support/sigpipe.rs"]
 mod sigpipe;
+use chrono_protocol_codec::{
+    history::{Delivery, HistoryMessage, Protection},
+    history06::*,
+};
 use chrono_protocol_media::{
     archive::Presence,
     history06_archive::{self as archive, FileReference, HistorySink, Limits, StagingSink},
@@ -17,10 +21,6 @@ use chrono_protocol_media::{
     history_export::Layout,
     history_roster_archive::HistoryConversation,
     *,
-};
-use chrono_protocol_codec::{
-    history::{Delivery, HistoryMessage, Protection},
-    history06::*,
 };
 use std::{
     io::{Cursor, Read},
@@ -300,7 +300,9 @@ fn mixed_original_preview_presence_roundtrips_and_missing_never_reads() {
 }
 #[test]
 fn authenticated_outer_tamper_partial_digest_and_staging_failure_never_activate() {
-    if !sigpipe::child_case("authenticated_outer_tamper_partial_digest_and_staging_failure_never_activate") {
+    if !sigpipe::child_case(
+        "authenticated_outer_tamper_partial_digest_and_staging_failure_never_activate",
+    ) {
         return;
     }
     let (cipher, total) = sealed(&mut Snapshot::new(true, true));
@@ -1120,18 +1122,37 @@ fn every_partial06_plain_stream_and_cancelled_or_denied_c_export_fail_closed() {
 
 #[test]
 fn invalid06_binding_rejects_before_source_reads_with_default_sigpipe() {
-    if !sigpipe::child_case("invalid06_binding_rejects_before_source_reads_with_default_sigpipe") {return;}
-    let mut source=Snapshot::new(true,true);
-    let flag=AtomicBool::new(false);
-    let plan=export::measure(&mut source,layout(),ARCHIVE,limits(),OWNER,&flag).unwrap();
-    assert!(matches!(export::seal_snapshot(&mut source,Vec::new(),layout(),ARCHIVE,limits(),OWNER,&plan,
-        &[7;32],&Binding([0;65]),&flag),Err(Error::Input)));
-    assert_eq!(source.reads,0);
+    if !sigpipe::child_case("invalid06_binding_rejects_before_source_reads_with_default_sigpipe") {
+        return;
+    }
+    let mut source = Snapshot::new(true, true);
+    let flag = AtomicBool::new(false);
+    let plan = export::measure(&mut source, layout(), ARCHIVE, limits(), OWNER, &flag).unwrap();
+    assert!(matches!(
+        export::seal_snapshot(
+            &mut source,
+            Vec::new(),
+            layout(),
+            ARCHIVE,
+            limits(),
+            OWNER,
+            &plan,
+            &[7; 32],
+            &Binding([0; 65]),
+            &flag
+        ),
+        Err(Error::Input)
+    ));
+    assert_eq!(source.reads, 0);
 }
 
 #[test]
 fn input_eio_during06_attachment_stays_io_and_aborts() {
-    struct FailingInput<'a> { bytes: &'a [u8], remaining: usize, failed: bool }
+    struct FailingInput<'a> {
+        bytes: &'a [u8],
+        remaining: usize,
+        failed: bool,
+    }
     impl Read for FailingInput<'_> {
         fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
             if self.remaining == 0 {
@@ -1150,25 +1171,61 @@ fn input_eio_during06_attachment_stays_io_and_aborts() {
     let attachment = &mut message.legacy_attachments[0];
     attachment.declared_length = Some(bytes.len() as u64);
     attachment.historical_sha256 = Some(digest.to_vec());
-    let included = attachment.original.as_mut().unwrap().included.as_mut().unwrap();
+    let included = attachment
+        .original
+        .as_mut()
+        .unwrap()
+        .included
+        .as_mut()
+        .unwrap();
     included.measured_length = bytes.len() as u64;
     included.measured_sha256 = digest.to_vec();
     let mut builder = archive::Builder::new(Vec::new(), layout(), ARCHIVE, limits()).unwrap();
     builder.conversation(&roster()).unwrap();
     builder.message(&message).unwrap();
-    builder.file(&reference(4), Presence::Included, &mut bytes.as_slice()).unwrap();
-    builder.file(&reference(5), Presence::NotDownloaded, &mut &[][..]).unwrap();
+    builder
+        .file(&reference(4), Presence::Included, &mut bytes.as_slice())
+        .unwrap();
+    builder
+        .file(&reference(5), Presence::NotDownloaded, &mut &[][..])
+        .unwrap();
     let plain = builder.finish().unwrap();
     let mut cipher = Vec::new();
-    seal(plain.as_slice(), &mut cipher, &[7;32], &binding(), Purpose::Archive,
-        plain.len() as u64).unwrap();
+    seal(
+        plain.as_slice(),
+        &mut cipher,
+        &[7; 32],
+        &binding(),
+        Purpose::Archive,
+        plain.len() as u64,
+    )
+    .unwrap();
     let digest = ciphertext_digest(cipher.as_slice()).unwrap();
-    let mut source = FailingInput { bytes: &cipher, remaining: 44 + 21 + 1_048_576, failed: false };
-    let mut sink = Sink {expected_length: Some(bytes.len() as u64), ..Sink::default()};
-    let result = archive::restore_stream(&mut source, &mut sink, &[7;32], &binding(),
-        plain.len() as u64, &digest, &AtomicBool::new(false), OWNER, limits());
+    let mut source = FailingInput {
+        bytes: &cipher,
+        remaining: 44 + 21 + 1_048_576,
+        failed: false,
+    };
+    let mut sink = Sink {
+        expected_length: Some(bytes.len() as u64),
+        ..Sink::default()
+    };
+    let result = archive::restore_stream(
+        &mut source,
+        &mut sink,
+        &[7; 32],
+        &binding(),
+        plain.len() as u64,
+        &digest,
+        &AtomicBool::new(false),
+        OWNER,
+        limits(),
+    );
     assert!(source.failed, "must reach the injected input EIO");
-    assert!(sink.events.contains(&3), "must fail inside the included attachment");
+    assert!(
+        sink.events.contains(&3),
+        "must fail inside the included attachment"
+    );
     assert!(!sink.events.contains(&5));
     assert_eq!(sink.events.last(), Some(&6));
     assert!(!sink.active);

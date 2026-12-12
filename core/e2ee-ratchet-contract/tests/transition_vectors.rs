@@ -11,7 +11,10 @@ use chrono_protocol_ratchet_contract::{CredentialBinding, transition::*};
 use serde_json::Value;
 
 fn vector() -> Value {
-    serde_json::from_str(include_str!("../../../test-vectors/transition-public-vectors.json")).unwrap()
+    serde_json::from_str(include_str!(
+        "../../../test-vectors/transition-public-vectors.json"
+    ))
+    .unwrap()
 }
 fn samples() -> (SessionRoster, TransitionPlan, TransitionConfirmation) {
     let v = vector();
@@ -34,7 +37,7 @@ fn exact_python_struct_sha256_public_vectors() {
         v["roster_hex"].as_str().unwrap()
     );
     assert_eq!(
-        hex(&old.digest().unwrap()),
+        hex(&old.digest().unwrap().0),
         v["roster_sha256"].as_str().unwrap()
     );
     assert_eq!(
@@ -42,7 +45,7 @@ fn exact_python_struct_sha256_public_vectors() {
         v["plan_hex"].as_str().unwrap()
     );
     assert_eq!(
-        hex(&plan.digest(&old).unwrap()),
+        hex(&plan.digest(&old).unwrap().0),
         v["plan_sha256"].as_str().unwrap()
     );
     assert_eq!(
@@ -65,7 +68,7 @@ fn rejects_roster_reordering_identity_alias_and_creator_mixup() {
     bad.members[1] = bad.members[0].clone();
     assert!(bad.validate().is_err());
     let mut bad = old.clone();
-    bad.members[0].user_id = [99; 16];
+    bad.members[0].user_id = [99; 16].into();
     assert!(bad.validate().is_err());
     let mut bad = old.clone();
     bad.creator_head_id = bad.members[0].head_id;
@@ -128,9 +131,9 @@ fn rejects_changed_old_binding_profile_user_or_generation() {
     changed.creator_subidentity_id = old.members[0].subidentity_id;
     assert!(plan.validate(&changed).is_err());
     let mut bad = plan.clone();
-    bad.members[1].user_id = [19; 16];
+    bad.members[1].user_id = [19; 16].into();
     let mut credential = CredentialBinding::decode(&bad.members[1].credential).unwrap();
-    credential.account = [19; 16];
+    credential.account = [19; 16].into();
     bad.members[1].credential = credential.encode().unwrap();
     assert!(bad.validate(&old).is_err());
 }
@@ -158,12 +161,25 @@ fn confirmation_recomputes_digest_and_rejects_unknown_metadata() {
     changed.plan.reason = 1;
     assert_ne!(original, changed.canonical_bytes().unwrap());
     let mut bad = confirmation.clone();
-    bad.actor_head_id = [99; 16];
+    bad.actor_head_id = [99; 16].into();
     assert!(bad.canonical_bytes().is_err());
     let mut bad = confirmation.clone();
-    bad.operation_id = [0; 16];
+    bad.operation_id = [0; 16].into();
     assert!(bad.canonical_bytes().is_err());
     let mut value = serde_json::to_value(confirmation).unwrap();
     value["plan_digest"] = Value::from("caller-substitution");
     assert!(serde_json::from_value::<TransitionConfirmation>(value).is_err());
+}
+
+#[test]
+fn typed_fields_keep_the_json_form() {
+    // Identifiers, keys, digests and profiles are newtypes; their JSON stays the plain value.
+    let v = vector();
+    let (old, plan, confirmation) = samples();
+    assert_eq!(serde_json::to_value(old).unwrap(), v["old_roster"]);
+    assert_eq!(serde_json::to_value(plan).unwrap(), v["plan"]);
+    assert_eq!(
+        serde_json::to_value(confirmation).unwrap(),
+        v["confirmation"]
+    );
 }

@@ -8,7 +8,7 @@
 
 > Esta edición localizada es concisa. El contexto histórico y las tablas exhaustivas están en la referencia inglesa; código y comandos se conservan sin cambios.
 
-[Referencia inglesa](PACKAGES.md) · 2026-10-29
+[Referencia inglesa](PACKAGES.md) · 2026-12-12
 
 Apple usa un paquete SPM local generado con actor Swift y dos XCFrameworks. Android produce AAR verificado y POM en Maven local. El tarball npm Web contiene ESM, tipos, WASM y dependencias sodium fijadas. No se ha publicado en registros.
 
@@ -18,7 +18,7 @@ Minisign firma versión, lista exacta de archivos y hashes. Fije la clave públi
 
 La revisión final acotada corrigió intercambios de manifiesto al firmar, archivos locales en paquetes, fallos de lectura y retorno de página Web, y límites de entrada/limpieza Android. Se verificaron regresiones específicas; no se repitieron criptografía ni rendimiento físico sin cambios. Los paquetes incluyen siete README; enlaces cruzados apuntan al futuro tag fuente, sin afirmar que esté publicado.
 
-La versión candidata es `1.0.0-rc.1`. La preparación SwiftPM usa la futura etiqueta Git `v1.0.0-rc.1`; Package.swift no tiene un campo de versión del paquete. Esta actualización no crea etiquetas ni publica.
+La versión es `1.1.0`. La preparación SwiftPM usa la futura etiqueta Git `v1.1.0`; Package.swift no tiene un campo de versión del paquete. Esta actualización no crea etiquetas ni publica.
 
 ## Contratos y precauciones
 
@@ -54,8 +54,8 @@ python3 scripts/build_web_package.py --notices "$NOTICE_INVENTORY"
 ```sh
 # Secret key file comes from external local/CI secret storage. Never commit it.
 CHRONO_SIGNING_KEY_FILE="$EXTERNAL_SECRET_KEY" \
-  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.0.0-rc.1
-python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.0.0-rc.1 \
+  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.1.0
+python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.1.0 \
   --public-key "$PINNED_PUBLIC_KEY"
 ```
 

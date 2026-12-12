@@ -32,8 +32,12 @@ struct DigestInput<R> {
 impl<R: Read> Read for DigestInput<R> {
     fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
         let n = self.source.read(bytes)?;
+        // A Read that reports n > bytes.len() is broken; fail as an I/O error.
+        let filled = bytes
+            .get(..n)
+            .ok_or_else(|| std::io::Error::other("read overran buffer"))?;
         self.hash
-            .update(&bytes[..n])
+            .update(filled)
             .map_err(|_| std::io::Error::other("provider rejected"))?;
         Ok(n)
     }
@@ -108,7 +112,10 @@ pub(crate) fn decrypt_parse<R: Read + Send, C>(
             crate::open(
                 &mut source,
                 CancelWriter {
-                    pipe: crate::stream_pipe::Writer { pipe: writer, broken_pipe: &broken_pipe },
+                    pipe: crate::stream_pipe::Writer {
+                        pipe: writer,
+                        broken_pipe: &broken_pipe,
+                    },
                     cancel,
                 },
                 key,

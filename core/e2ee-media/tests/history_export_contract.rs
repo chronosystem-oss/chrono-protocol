@@ -9,6 +9,7 @@
 
 #[path = "support/sigpipe.rs"]
 mod sigpipe;
+use chrono_protocol_codec::history::DraftAttachment;
 use chrono_protocol_media::{
     archive::Presence,
     history_archive::{self, FileReference, HistoryMessage, Kind},
@@ -16,7 +17,6 @@ use chrono_protocol_media::{
     history_roster_archive::{self as roster, HistoryConversation},
     *,
 };
-use chrono_protocol_codec::history::DraftAttachment;
 use std::{
     io::{Cursor, Read, Write},
     sync::{
@@ -115,7 +115,9 @@ struct Sink {
     bytes_before_abort: usize,
 }
 impl restore::HistoryStagingSink for Sink {
-    fn begin(&mut self) -> Result<()> { Ok(()) }
+    fn begin(&mut self) -> Result<()> {
+        Ok(())
+    }
     fn commit(&mut self, _: &history_archive::Counts) -> Result<()> {
         self.committed = true;
         Ok(())
@@ -151,7 +153,11 @@ impl roster::HistorySink for Sink {
 
 #[test]
 fn input_eio_during05_attachment_stays_io_and_aborts() {
-    struct FailingInput<'a> { bytes: &'a [u8], remaining: usize, failed: bool }
+    struct FailingInput<'a> {
+        bytes: &'a [u8],
+        remaining: usize,
+        failed: bool,
+    }
     impl Read for FailingInput<'_> {
         fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
             if self.remaining == 0 {
@@ -167,15 +173,39 @@ fn input_eio_during05_attachment_stays_io_and_aborts() {
     let mut snapshot = Snapshot::new();
     let cancel = AtomicBool::new(false);
     let plan = export::measure(&mut snapshot, layout(), "owner", &cancel).unwrap();
-    let cipher = export::seal_snapshot(&mut snapshot, Vec::new(), layout(), "owner", &plan,
-        &[7;32], &Binding([3;65]), &cancel).unwrap();
+    let cipher = export::seal_snapshot(
+        &mut snapshot,
+        Vec::new(),
+        layout(),
+        "owner",
+        &plan,
+        &[7; 32],
+        &Binding([3; 65]),
+        &cancel,
+    )
+    .unwrap();
     let digest = ciphertext_digest(cipher.as_slice()).unwrap();
-    let mut source = FailingInput { bytes: &cipher, remaining: 44 + 21 + 1_048_576, failed: false };
+    let mut source = FailingInput {
+        bytes: &cipher,
+        remaining: 44 + 21 + 1_048_576,
+        failed: false,
+    };
     let mut sink = Sink::default();
-    let result = restore::restore_roster_history_stream(&mut source, &mut sink, &[7;32],
-        &Binding([3;65]), plan.plaintext_length, &digest, &cancel, "owner");
+    let result = restore::restore_roster_history_stream(
+        &mut source,
+        &mut sink,
+        &[7; 32],
+        &Binding([3; 65]),
+        plan.plaintext_length,
+        &digest,
+        &cancel,
+        "owner",
+    );
     assert!(source.failed, "must reach the injected input EIO");
-    assert!(sink.bytes_before_abort > 0, "must fail inside the included attachment");
+    assert!(
+        sink.bytes_before_abort > 0,
+        "must fail inside the included attachment"
+    );
     assert_eq!(sink.bytes, 0, "abort must discard staged contents");
     assert!(!sink.committed);
     assert!(sink.aborted);
@@ -255,7 +285,8 @@ fn missing_file_is_explicit_and_never_read_or_downloaded() {
 }
 #[test]
 fn cancellation_mid_file_unblocks_pipe_and_does_not_return_cipher_output() {
-    if !sigpipe::child_case("cancellation_mid_file_unblocks_pipe_and_does_not_return_cipher_output") {
+    if !sigpipe::child_case("cancellation_mid_file_unblocks_pipe_and_does_not_return_cipher_output")
+    {
         return;
     }
     let cancel = Arc::new(AtomicBool::new(false));
@@ -287,7 +318,9 @@ impl Write for Failure {
 }
 #[test]
 fn output_failure_unblocks_producer_and_wrong_draft_owner_rejects_before_io() {
-    if !sigpipe::child_case("output_failure_unblocks_producer_and_wrong_draft_owner_rejects_before_io") {
+    if !sigpipe::child_case(
+        "output_failure_unblocks_producer_and_wrong_draft_owner_rejects_before_io",
+    ) {
         return;
     }
     let mut source = Snapshot::new();
@@ -534,11 +567,24 @@ fn c_export_metadata_change_cancel_invalid_length_and_publish_denial_leave_no_de
 
 #[test]
 fn invalid_binding_rejects_before_producer_io_with_default_sigpipe() {
-    if !sigpipe::child_case("invalid_binding_rejects_before_producer_io_with_default_sigpipe") {return;}
-    let mut source=Snapshot::new();
-    let cancel=AtomicBool::new(false);
-    let measure=export::measure(&mut source,layout(),"owner",&cancel).unwrap();
-    assert!(matches!(export::seal_snapshot(&mut source,Vec::new(),layout(),"owner",&measure,
-        &[7;32],&Binding([0;65]),&cancel),Err(Error::Input)));
-    assert_eq!(source.reads,0);
+    if !sigpipe::child_case("invalid_binding_rejects_before_producer_io_with_default_sigpipe") {
+        return;
+    }
+    let mut source = Snapshot::new();
+    let cancel = AtomicBool::new(false);
+    let measure = export::measure(&mut source, layout(), "owner", &cancel).unwrap();
+    assert!(matches!(
+        export::seal_snapshot(
+            &mut source,
+            Vec::new(),
+            layout(),
+            "owner",
+            &measure,
+            &[7; 32],
+            &Binding([0; 65]),
+            &cancel
+        ),
+        Err(Error::Input)
+    ));
+    assert_eq!(source.reads, 0);
 }

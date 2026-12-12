@@ -8,7 +8,7 @@
 
 > Cette édition localisée est concise. Le détail historique et les tableaux exhaustifs restent dans la référence anglaise ; code et commandes sont conservés à l’identique.
 
-[Référence anglaise](PACKAGES.md) · 2026-10-29
+[Référence anglaise](PACKAGES.md) · 2026-12-12
 
 Apple utilise un paquet SPM local généré, avec actor Swift et deux XCFrameworks. Android écrit un AAR vérifié et son POM dans Maven local. Le tarball npm Web contient ESM, types, WASM et dépendances sodium épinglées. Aucun registre n’a reçu de publication.
 
@@ -18,7 +18,7 @@ Minisign signe version, liste exacte des fichiers et hachages. Épinglez la clé
 
 La revue ciblée finale a corrigé les échanges de manifeste lors des signatures, les fichiers locaux dans les paquets, les erreurs de lecture et le retour de page Web, ainsi que les frontières d’entrée/nettoyage Android. Les régressions ciblées ont été vérifiées ; cryptographie et performances physiques inchangées n’ont pas été répétées. Les paquets contiennent sept README ; les liens croisés visent le futur tag source, sans prétendre qu’il soit publié.
 
-La version candidate est `1.0.0-rc.1`. La préparation SwiftPM utilise le futur tag Git `v1.0.0-rc.1` ; Package.swift ne contient pas de champ de version du paquet. Cette mise à jour ne crée aucun tag ni publication.
+La version est `1.1.0`. La préparation SwiftPM utilise le futur tag Git `v1.1.0` ; Package.swift ne contient pas de champ de version du paquet. Cette mise à jour ne crée aucun tag ni publication.
 
 ## Contrats et précautions
 
@@ -54,8 +54,8 @@ python3 scripts/build_web_package.py --notices "$NOTICE_INVENTORY"
 ```sh
 # Secret key file comes from external local/CI secret storage. Never commit it.
 CHRONO_SIGNING_KEY_FILE="$EXTERNAL_SECRET_KEY" \
-  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.0.0-rc.1
-python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.0.0-rc.1 \
+  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.1.0
+python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.1.0 \
   --public-key "$PINNED_PUBLIC_KEY"
 ```
 

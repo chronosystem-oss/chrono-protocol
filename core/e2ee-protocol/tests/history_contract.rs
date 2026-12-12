@@ -7,8 +7,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-use prost::Message;
 use chrono_protocol_codec::history::*;
+use prost::Message;
 fn message() -> HistoryMessage {
     let mut value = HistoryMessage::default();
     value.version = 1;
@@ -165,7 +165,7 @@ fn unknown_duplicate_nonminimal_and_oversized_protobuf_reject() {
 #[test]
 fn repeated_empty_fields_are_rejected_before_protobuf_allocation() {
     // Canonical wire tag 17, empty nested attachment, repeated within input budget.
-    let bytes=[0x8a,0x01,0x00].repeat(10_000);
-    assert!(bytes.len()<MAX_HISTORY_RECORD);
+    let bytes = [0x8a, 0x01, 0x00].repeat(10_000);
+    assert!(bytes.len() < MAX_HISTORY_RECORD);
     assert!(HistoryMessage::decode_canonical(&bytes).is_err());
 }

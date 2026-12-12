@@ -8,13 +8,13 @@
 
 > 此语言版为含义一致的简明指南。详细历史与完整测量表见英文正本；代码和命令保持原样。
 
-[英文正本](README.md) · 2026-10-29
+[英文正本](README.md) · 2026-12-12
 
 支持arm64 iOS 17+及arm64模拟器；不声明macOS、Intel或公开URL支持。使用`prepare_apple_package.py`生成的包，不假定源码含被忽略的Artifacts二进制。
 
 `ChronoProtocol` actor串行调用MLS C ABI，公开`evaluate(metadata:state:)`及archive key派生。其他媒体／归档转换使用原生ChronoMedia，完整高层封装尚未提供。请求遵守绑定上下文的JSON契约。空state表示不替换。不自动操作Keychain、网络或恢复。
 
-候选版本为`1.0.0-rc.1`。SwiftPM发布准备使用未来的Git标签`v1.0.0-rc.1`；Package.swift没有包版本字段。本次更新不创建标签或发布。
+版本为`1.1.0`。SwiftPM发布准备使用未来的Git标签`v1.1.0`；Package.swift没有包版本字段。本次更新不创建标签或发布。
 
 ## 必要契约与注意事项
 

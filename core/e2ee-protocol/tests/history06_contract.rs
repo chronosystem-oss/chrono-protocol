@@ -8,8 +8,8 @@
  */
 
 //! Host contract tests only; no native archive or OS integration claim.
-use prost::Message;
 use chrono_protocol_codec::{history::*, history06::*};
+use prost::Message;
 
 // Fixed v1 wire bytes, not generated through the current encoder. Body absent,
 // legacy server sent message, IDs 123/456/789, no attachments or MLS context.

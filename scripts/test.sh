@@ -17,6 +17,17 @@ for component in e2ee-protocol e2ee-ratchet-contract e2ee-mls e2ee-media; do
     cargo test --locked --workspace --manifest-path "$CHRONO_ROOT/core/$component/Cargo.toml"
 done
 
+# Lint rules live in each own crate's Cargo.toml [lints]; vendored members are
+# neither linted nor formatted.
+for component in e2ee-protocol e2ee-ratchet-contract e2ee-media; do
+    cargo fmt --check --manifest-path "$CHRONO_ROOT/core/$component/Cargo.toml"
+    cargo clippy --locked --lib --manifest-path "$CHRONO_ROOT/core/$component/Cargo.toml"
+done
+cargo fmt --check --manifest-path "$CHRONO_ROOT/core/e2ee-mls/Cargo.toml" \
+    -p chrono-protocol-mls -p chrono-protocol-mls-ffi -p chrono-protocol-web
+cargo clippy --locked --lib --manifest-path "$CHRONO_ROOT/core/e2ee-mls/Cargo.toml" \
+    -p chrono-protocol-mls -p chrono-protocol-mls-ffi -p chrono-protocol-web
+
 # Feature-gated persistence fixtures must be exercised explicitly.
 python3 "$CHRONO_ROOT/scripts/test_storage_features.py"
 
