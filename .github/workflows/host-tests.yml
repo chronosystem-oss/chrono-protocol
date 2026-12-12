@@ -19,6 +19,8 @@ jobs:
           persist-credentials: false
       - name: Install build tools in the isolated container
         run: apt-get update && apt-get install -y --no-install-recommends minisign autoconf automake libtool python3
+      - name: Add the formatter and linter that scripts/test.sh runs
+        run: rustup component add rustfmt clippy
       - name: Execute the shared host acceptance entry point
         run: sh scripts/ci_host.sh
   aarch64-dalek:
