@@ -13,7 +13,7 @@ import java.util.zip.ZipFile
 
 plugins { `java-library`; `maven-publish`; signing }
 group = "jp.co.chrono"
-version = "1.1.0"
+version = "1.2.0"
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 sourceSets.main { java.setSrcDirs(listOf("java")) }
 tasks.withType<JavaCompile>().configureEach { options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror")) }

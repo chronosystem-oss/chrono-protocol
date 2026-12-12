@@ -14,7 +14,7 @@ arm64 iOS 17+／arm64シミュレーター用です。macOS・Intel simulator・
 
 `ChronoProtocol` actorは共通MLS C ABIを直列実行し、`evaluate(metadata:state:)`とarchive key導出を公開します。media／archiveの全高水準ラッパーは未実装で、native ChronoMediaを使います。要求はbinding付きJSON契約です。空stateは置換なし。Keychain設定・通信・復旧を自動実施しません。
 
-版は`1.1.0`です。SPMのリリース準備では将来のGitタグ`v1.1.0`を使用します。Package.swiftにパッケージ版フィールドはなく、今回タグ作成や公開は行いません。
+版は`1.2.0`です。SPMのリリース準備では将来のGitタグ`v1.2.0`を使用します。Package.swiftにパッケージ版フィールドはなく、今回タグ作成や公開は行いません。
 
 ## 必須の契約・注意
 

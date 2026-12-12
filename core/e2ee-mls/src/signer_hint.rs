@@ -189,8 +189,11 @@ mod row_tests {
         let provider = state.provider().unwrap();
         let source = read_operation_signer(&state, &provider).unwrap();
         let row = SignerRow::read(&state, &source).unwrap();
+        let stored: SignatureKeyPair =
+            openmls_memory_storage::decode_entity_value(row.value.as_ref()).unwrap();
         let expected = zeroize::Zeroizing::new(serde_json::to_vec(&source).unwrap());
-        assert!(row.value.as_ref() == expected.as_slice());
+        let actual = zeroize::Zeroizing::new(serde_json::to_vec(&stored).unwrap());
+        assert!(actual.as_slice() == expected.as_slice());
         assert!(row.unchanged_in(&state));
     }
 }

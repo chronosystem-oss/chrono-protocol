@@ -123,7 +123,7 @@ checks. Full UI/Push/Files coverage and Production adoption remain unverified.
 
 ## Local verification
 
-Prerequisites: Rust 1.99.1 (pinned build toolchain; declared MSRV remains 1.91), Python 3.9+ and a C toolchain. Run from the repository
+Prerequisites: Rust 1.100.1 (pinned build toolchain; declared MSRV remains 1.91), Python 3.9+ and a C toolchain. Run from the repository
 root. These initial checks do not compile code; offline metadata requires the
 locked dependencies to be available locally:
 

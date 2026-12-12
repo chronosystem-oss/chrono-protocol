@@ -23,7 +23,7 @@
 ## 共用執行範例與圖（原文）
 
 ```sh
-python3 scripts/prepare_release.py --version 1.1.0
+python3 scripts/prepare_release.py --version 1.2.0
 ```
 
 

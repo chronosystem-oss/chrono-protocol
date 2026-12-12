@@ -8,7 +8,7 @@
 
 > Cette édition localisée est concise. Le détail historique et les tableaux exhaustifs restent dans la référence anglaise ; code et commandes sont conservés à l’identique.
 
-[Référence anglaise](README.md) · 2026-12-08
+[Référence anglaise](README.md) · 2026-12-12
 
 Composants E2EE multiplateformes écrits en Rust. Les messages utilisent MLS (RFC 9420) via OpenMLS, avec une seule suite dont l’échange de clés est hybride ML-KEM-768 + X25519 ; libsodium protège pièces jointes et historiques portables. Aucune nouvelle primitive cryptographique n’est inventée. Les interfaces comprennent C ABI, Swift/SPM, Android JNI/Java AAR et Web Worker/WASM. Les crates Rust s’appellent `chrono-protocol-*` ; les en-têtes C et les fonctions `st_mls_*` gardent leurs noms antérieurs.
 
@@ -16,7 +16,7 @@ Préversion, sans recommandation de production. Aucun audit cryptographique exte
 
 Propriétés et limites : MLS fournit confidentialité persistante et sécurité post-compromission lorsque les membres renouvellent leurs clés. Avec les enveloppes scellées (`seal_envelope`), le relais achemine sans connaître l’expéditeur ; sans elles, il le voit. L’échange de clés hybride vise à empêcher qu’un trafic enregistré aujourd’hui soit déchiffré par un futur ordinateur quantique ; les enveloppes scellées utilisent le même KEM hybride. Les signatures restent classiques (Ed25519), le chiffrement des messages utilise AES-128-GCM (clés de 128 bits, catégorie NIST 1) et les jetons Privacy Pass utilisent RSA aveugle classique (autorisation seulement). Le point de code 0x0010 provient d’un correctif OpenMLS embarqué ; si le brouillon en attribue un autre, cette version cessera d’interopérer avec les implémentations qui le suivent.
 
-La compilation utilise Rust 1.99.1 ; la version minimale déclarée reste 1.91. Une mesure historique unique sur hôte a chiffré environ 100MB en 0.590s et déchiffré en 0.558s, avec 4.25MiB de RSS maximal au chiffrement. Ce n’est ni une garantie du SDK actuel ni un classement face à d’autres produits.
+La compilation utilise Rust 1.100.1 ; la version minimale déclarée reste 1.91. Une mesure historique unique sur hôte a chiffré environ 100MB en 0.590s et déchiffré en 0.558s, avec 4.25MiB de RSS maximal au chiffrement. Ce n’est ni une garantie du SDK actuel ni un classement face à d’autres produits.
 
 Le 2026-10-30, SafeTap iOS Staging utilise le candidat SPM local : 32 tests ciblés réussis, aucun ignoré, sur iOS 26.5 Simulator. Le smoke SDK et le relais chiffré du même paquet SPM ont réussi sur deux iPhone. Le chat Staging normal a aussi réussi dans les deux sens via le serveur : quatre tests UI, rendu chez le destinataire et contrôle ciblé des chiffrés/ACK. La couverture complète UI/Push/Files et l’adoption en production restent non vérifiées.
 

@@ -27,7 +27,7 @@ and CI; do not publish packages or enable production flags from a test script.
 
 ## Rust toolchain and minimum supported version
 
-The exact build compiler is pinned in root `rust-toolchain.toml` (currently 1.99.1).
+The exact build compiler is pinned in root `rust-toolchain.toml` (currently 1.100.1).
 Owned component toolchain files, the immutable CI image and build helpers must
 follow that pin. `Cargo.toml`'s `rust-version` is the minimum supported Rust version
 (MSRV), currently 1.91; do not raise it just to select a newer development compiler.

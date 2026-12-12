@@ -354,8 +354,8 @@ fn assert_same_except_commit_clock(a: &Snapshot, b: &Snapshot) {
             key.starts_with(b"MessageSecrets"),
             "non-clock record differs"
         );
-        let mut av: serde_json::Value = serde_json::from_slice(value).unwrap();
-        let mut bv: serde_json::Value = serde_json::from_slice(other).unwrap();
+        let mut av = super::stored_value_view::json(value);
+        let mut bv = super::stored_value_view::json(other);
         for v in [&mut av, &mut bv] {
             let clock = v
                 .get_mut("message_secrets")
@@ -379,7 +379,7 @@ fn assert_commit_clock_between(
         if !key.starts_with(b"MessageSecrets") {
             continue;
         }
-        let record: serde_json::Value = serde_json::from_slice(value).unwrap();
+        let record = super::stored_value_view::json(value);
         let clock = record
             .get("message_secrets")
             .unwrap()

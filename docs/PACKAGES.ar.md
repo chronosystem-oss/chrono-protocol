@@ -20,7 +20,7 @@
 
 أصلحت المراجعة المحدودة النهائية تبديل manifest أثناء التوقيع وتسرب الملفات المحلية للحزم وفشل القراءة والعودة لصفحة Web وحدود مدخلات وتنظيف Android. اختُبرت الانحدارات المتأثرة دون إعادة التشفير أو أداء الأجهزة غير المتغير. تضم الحزم سبعة README؛ تشير الروابط المشتركة لوسم المصدر المستقبلي ولا يُدّعى نشره.
 
-النسخة هي `1.1.0`. يستخدم تحضير SwiftPM وسم Git المستقبلي `v1.1.0`؛ لا يحتوي Package.swift على حقل إصدار للحزمة. لا ينشئ هذا التحديث وسماً أو نشراً.
+النسخة هي `1.2.0`. يستخدم تحضير SwiftPM وسم Git المستقبلي `v1.2.0`؛ لا يحتوي Package.swift على حقل إصدار للحزمة. لا ينشئ هذا التحديث وسماً أو نشراً.
 
 ## العقود والاحتياطات
 
@@ -62,8 +62,8 @@ python3 scripts/build_web_package.py --notices "$NOTICE_INVENTORY"
 ```sh
 # Secret key file comes from external local/CI secret storage. Never commit it.
 CHRONO_SIGNING_KEY_FILE="$EXTERNAL_SECRET_KEY" \
-  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.1.0
-python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.1.0 \
+  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.2.0
+python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.2.0 \
   --public-key "$PINNED_PUBLIC_KEY"
 ```
 

@@ -18,7 +18,7 @@ minisign签署版本、精确文件列表和哈希；通过独立可信渠道固
 
 最终限定检查修复了签名期间manifest差替、打包混入本地配置、Web读取失败／页面恢复、Android测试输入与清理边界。针对改动做复现与回归，不重跑未变的密码／实机性能测试。分发包含7种locale的README，跨文档链接指向未来对应源码标签，不声称URL已公开。
 
-版本为`1.1.0`。SwiftPM发布准备使用未来的Git标签`v1.1.0`；Package.swift没有包版本字段。本次更新不创建标签或发布。
+版本为`1.2.0`。SwiftPM发布准备使用未来的Git标签`v1.2.0`；Package.swift没有包版本字段。本次更新不创建标签或发布。
 
 ## 必要契约与注意事项
 
@@ -54,8 +54,8 @@ python3 scripts/build_web_package.py --notices "$NOTICE_INVENTORY"
 ```sh
 # Secret key file comes from external local/CI secret storage. Never commit it.
 CHRONO_SIGNING_KEY_FILE="$EXTERNAL_SECRET_KEY" \
-  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.1.0
-python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.1.0 \
+  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.2.0
+python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.2.0 \
   --public-key "$PINNED_PUBLIC_KEY"
 ```
 

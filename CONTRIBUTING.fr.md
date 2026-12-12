@@ -8,11 +8,11 @@
 
 > Cette édition localisée est concise. Le détail historique et les tableaux exhaustifs restent dans la référence anglaise ; code et commandes sont conservés à l’identique.
 
-[Référence anglaise](CONTRIBUTING.md) · 2026-10-29
+[Référence anglaise](CONTRIBUTING.md) · 2026-12-12
 
 Le code propre est MIT, sans relicencier dépendances ni données tierces. Préservez wire, signatures, framing authentifié, propriété, générations, atomicité et durabilité, sans les retirer pour la vitesse. Utilisez des données fictives publiques, jamais secrets, données réelles, logs privés ou URL internes.
 
-Réutilisez les preuves aux sources/locks/outils/conditions identiques ; retestez le minimum lié au changement, échec ou manque. Rust de build 1.99.1 et MSRV 1.91 sont distincts. Une mise à jour vérifie ABI, plateformes et notices runtime. Les traductions doivent suivre liste des langues, liens et version de référence.
+Réutilisez les preuves aux sources/locks/outils/conditions identiques ; retestez le minimum lié au changement, échec ou manque. Rust de build 1.100.1 et MSRV 1.91 sont distincts. Une mise à jour vérifie ABI, plateformes et notices runtime. Les traductions doivent suivre liste des langues, liens et version de référence.
 
 ## Contrats et précautions
 

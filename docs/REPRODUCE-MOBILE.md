@@ -12,7 +12,7 @@ runtime/probe/C result to a new UUID in ignored .cache. Preserve failures.
 
 ## Tool and source preparation
 
-Use the pinned Rust 1.99.1 build toolchain (declared MSRV remains 1.91) with aarch64-apple-ios-sim and aarch64-linux-android targets, full
+Use the pinned Rust 1.100.1 build toolchain (declared MSRV remains 1.91; the recorded mobile runs used 1.99.1) with aarch64-apple-ios-sim and aarch64-linux-android targets, full
 Xcode, verified NDK 30 and Android SDK/emulator. Existing tools were used; scripts
 do not install global tools, download an emulator image or touch real devices.
 Choose explicit DEVELOPER_DIR and MACOSX_DEPLOYMENT_TARGET (host acceptance 27.0),

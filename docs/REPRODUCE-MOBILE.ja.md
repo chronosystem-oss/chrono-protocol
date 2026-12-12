@@ -8,9 +8,9 @@
 
 > この言語版は意味を揃えた簡潔な案内です。詳細な経緯・測定表は英語正本を参照し、実行コードとコマンドは原文を保持します。
 
-[英語正本](REPRODUCE-MOBILE.md) · 2026-10-29
+[英語正本](REPRODUCE-MOBILE.md) · 2026-12-12
 
-Rust 1.99.1と対象target、full Xcode、検証済みNDK30を使います。iOSのdeployment下限17.0とhost27.0は別設定です。AndroidはAPI26 linkerと16KiB ELF alignmentを使います。既存sodium出力を上書きせず、targetごとに別の`CARGO_TARGET_DIR`を指定します。
+Rust 1.100.1（記録済みのモバイル実行は1.99.1）と対象target、full Xcode、検証済みNDK30を使います。iOSのdeployment下限17.0とhost27.0は別設定です。AndroidはAPI26 linkerと16KiB ELF alignmentを使います。既存sodium出力を上書きせず、targetごとに別の`CARGO_TARGET_DIR`を指定します。
 
 専用simulator／AVDを作りUUID／serialを明示します。ネイティブ試験・外部C呼出し・相互接続は別々の検証です。`chrono_mls_interop`と`chrono_media_interop`の出力名を分け、公開handshake／暗号文だけを交換します。private snapshotは転送しません。新規作成した試験領域だけを清掃し、失敗記録を残します。
 

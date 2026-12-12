@@ -12,7 +12,7 @@
 
 JNI/Java arm64-v8a, minSdk 26, Java 17 ; autres ABI et wrapper coroutine Kotlin absents. Gradle utilise ses plugins Java/Maven, l’AGP appartient à l’application. Il vérifie SHA256/ZIP/JNI/notices de l’AAR et assemble le classes.jar courant.
 
-Coordonnée locale : `jp.co.chrono:chrono-protocol-android:1.1.0`, non publiée sur Central. PGP vient des variables externes `CHRONO_MAVEN_SIGNING_KEY` et `CHRONO_MAVEN_SIGNING_PASSWORD`. Un test non signé exige le flag explicite ; absence de clé réelle fait échouer la signature. Appelez NativeBridge hors UI ; sidecar vide conserve l’état. Un AAR n’est pas signé comme un APK.
+Coordonnée locale : `jp.co.chrono:chrono-protocol-android:1.2.0`, non publiée sur Central. PGP vient des variables externes `CHRONO_MAVEN_SIGNING_KEY` et `CHRONO_MAVEN_SIGNING_PASSWORD`. Un test non signé exige le flag explicite ; absence de clé réelle fait échouer la signature. Appelez NativeBridge hors UI ; sidecar vide conserve l’état. Un AAR n’est pas signé comme un APK.
 
 ## Contrats et précautions
 

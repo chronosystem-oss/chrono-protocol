@@ -51,7 +51,7 @@ the source part of step 7 and step 8; steps 4–6 are needed only for packages.
    [release gates](../docs/RELEASE-GATES.md) and `release/targets.json`.
 
 ```sh
-python3 scripts/prepare_release.py --version 1.1.0
+python3 scripts/prepare_release.py --version 1.2.0
 ```
 
 This creates a source-only review archive and unresolved release plan under

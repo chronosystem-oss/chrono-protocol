@@ -14,7 +14,7 @@ Pour arm64 iOS 17+ et simulateur arm64 ; pas macOS, Intel ni URL publique. Utili
 
 L’actor `ChronoProtocol` sérialise le C ABI MLS et expose `evaluate(metadata:state:)` ainsi que la dérivation de clé d’archive. Les autres transformations média/archive passent par ChronoMedia natif ; toutes n’ont pas de wrapper haut niveau. Les requêtes suivent le JSON lié au contexte. État vide signifie aucun remplacement. Aucun Keychain, réseau ou rétablissement automatique.
 
-La version est `1.1.0`. La préparation SwiftPM utilise le futur tag Git `v1.1.0` ; Package.swift ne contient pas de champ de version du paquet. Cette mise à jour ne crée aucun tag ni publication.
+La version est `1.2.0`. La préparation SwiftPM utilise le futur tag Git `v1.2.0` ; Package.swift ne contient pas de champ de version du paquet. Cette mise à jour ne crée aucun tag ni publication.
 
 ## Contrats et précautions
 

@@ -14,7 +14,7 @@
 
 JNI/Java لـarm64-v8a وminSdk26 وJava17، دون ABI أخرى أو غلاف Kotlin coroutine. يستخدم Gradle إضافات Java/Maven؛ AGP مسؤولية التطبيق. يفحص SHA256 وZIP وJNI والإشعارات ويجمع classes.jar الحالي.
 
-الإحداثي المحلي `jp.co.chrono:chrono-protocol-android:1.1.0` غير منشور في Central. تأتي PGP من `CHRONO_MAVEN_SIGNING_KEY` و`CHRONO_MAVEN_SIGNING_PASSWORD` الخارجيين. الاختبار بلا توقيع يتطلب flag صريحًا، وغياب المفتاح الحقيقي يفشل. استدعِ NativeBridge خارج UI؛ sidecar الفارغ يحتفظ بالحالة. لا يوقّع AAR كتطبيق APK.
+الإحداثي المحلي `jp.co.chrono:chrono-protocol-android:1.2.0` غير منشور في Central. تأتي PGP من `CHRONO_MAVEN_SIGNING_KEY` و`CHRONO_MAVEN_SIGNING_PASSWORD` الخارجيين. الاختبار بلا توقيع يتطلب flag صريحًا، وغياب المفتاح الحقيقي يفشل. استدعِ NativeBridge خارج UI؛ sidecar الفارغ يحتفظ بالحالة. لا يوقّع AAR كتطبيق APK.
 
 ## العقود والاحتياطات
 

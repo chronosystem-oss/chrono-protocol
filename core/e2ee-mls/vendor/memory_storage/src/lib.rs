@@ -5,6 +5,7 @@
 use openmls_traits::storage::*;
 use serde::Serialize;
 mod shared_value;
+mod value_codec;
 pub use shared_value::SharedValue;
 use std::sync::RwLock;
 mod shared_map;
@@ -190,7 +191,7 @@ impl MemoryStorage {
         let value = values.get(&storage_key);
 
         if let Some(value) = value {
-            serde_json::from_slice(value)
+            value_codec::decode(value)
                 .map_err(|_| MemoryStorageError::SerializationError)
                 .map(|v| Some(v))
         } else {
@@ -313,7 +314,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
     ) -> Result<(), Self::Error> {
         // write proposal to key (group_id, proposal_ref)
         let key = serde_json::to_vec(&(group_id, proposal_ref))?;
-        let value = serde_json::to_vec(proposal)?;
+        let value = value_codec::encode(proposal)?;
         self.write::<CURRENT_VERSION>(QUEUED_PROPOSAL_LABEL, &key, value)?;
 
         // update proposal list for group_id
@@ -335,7 +336,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             TREE_LABEL,
             &serde_json::to_vec(&group_id).unwrap(),
-            serde_json::to_vec(&tree).unwrap(),
+            value_codec::encode(&tree)?,
         )
     }
 
@@ -349,7 +350,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
     ) -> Result<(), Self::Error> {
         let mut values = self.values.write().unwrap();
         let key = build_key::<CURRENT_VERSION, &GroupId>(INTERIM_TRANSCRIPT_HASH_LABEL, group_id);
-        let value = serde_json::to_vec(&interim_transcript_hash).unwrap();
+        let value = value_codec::encode(&interim_transcript_hash)?;
 
         values.insert(key, value.into());
         Ok(())
@@ -365,7 +366,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
     ) -> Result<(), Self::Error> {
         let mut values = self.values.write().unwrap();
         let key = build_key::<CURRENT_VERSION, &GroupId>(GROUP_CONTEXT_LABEL, group_id);
-        let value = serde_json::to_vec(&group_context).unwrap();
+        let value = value_codec::encode(&group_context)?;
 
         values.insert(key, value.into());
         Ok(())
@@ -381,7 +382,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
     ) -> Result<(), Self::Error> {
         let mut values = self.values.write().unwrap();
         let key = build_key::<CURRENT_VERSION, &GroupId>(CONFIRMATION_TAG_LABEL, group_id);
-        let value = serde_json::to_vec(&confirmation_tag).unwrap();
+        let value = value_codec::encode(&confirmation_tag)?;
 
         values.insert(key, value.into());
         Ok(())
@@ -398,7 +399,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let mut values = self.values.write().unwrap();
         let key =
             build_key::<CURRENT_VERSION, &SignaturePublicKey>(SIGNATURE_KEY_PAIR_LABEL, public_key);
-        let value = serde_json::to_vec(&signature_key_pair).unwrap();
+        let value = value_codec::encode(&signature_key_pair)?;
 
         values.insert(key, value.into());
         Ok(())
@@ -449,7 +450,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        let value = serde_json::from_slice(value).unwrap();
+        let value = value_codec::decode(value)?;
 
         Ok(value)
     }
@@ -467,7 +468,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        let value = serde_json::from_slice(value).unwrap();
+        let value = value_codec::decode(value)?;
 
         Ok(value)
     }
@@ -485,7 +486,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        let value = serde_json::from_slice(value).unwrap();
+        let value = value_codec::decode(value)?;
 
         Ok(value)
     }
@@ -503,7 +504,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        let value = serde_json::from_slice(value).unwrap();
+        let value = value_codec::decode(value)?;
 
         Ok(value)
     }
@@ -523,7 +524,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        let value = serde_json::from_slice(value).unwrap();
+        let value = value_codec::decode(value)?;
 
         Ok(value)
     }
@@ -537,7 +538,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         key_package: &KeyPackage,
     ) -> Result<(), Self::Error> {
         let key = serde_json::to_vec(&hash_ref).unwrap();
-        let value = serde_json::to_vec(&key_package).unwrap();
+        let value = value_codec::encode(&key_package)?;
 
         self.write::<CURRENT_VERSION>(KEY_PACKAGE_LABEL, &key, value)
             .unwrap();
@@ -556,7 +557,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             PSK_LABEL,
             &serde_json::to_vec(&psk_id).unwrap(),
-            serde_json::to_vec(&psk).unwrap(),
+            value_codec::encode(&psk)?,
         )
     }
 
@@ -571,7 +572,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             ENCRYPTION_KEY_PAIR_LABEL,
             &serde_json::to_vec(public_key).unwrap(),
-            serde_json::to_vec(key_pair).unwrap(),
+            value_codec::encode(key_pair)?,
         )
     }
 
@@ -669,7 +670,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             GROUP_STATE_LABEL,
             &serde_json::to_vec(group_id)?,
-            serde_json::to_vec(group_state)?,
+            value_codec::encode(group_state)?,
         )
     }
 
@@ -701,7 +702,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             MESSAGE_SECRETS_LABEL,
             &serde_json::to_vec(group_id)?,
-            serde_json::to_vec(message_secrets)?,
+            value_codec::encode(message_secrets)?,
         )
     }
 
@@ -733,7 +734,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             RESUMPTION_PSK_STORE_LABEL,
             &serde_json::to_vec(group_id)?,
-            serde_json::to_vec(resumption_psk_store)?,
+            value_codec::encode(resumption_psk_store)?,
         )
     }
 
@@ -765,7 +766,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             OWN_LEAF_NODE_INDEX_LABEL,
             &serde_json::to_vec(group_id)?,
-            serde_json::to_vec(own_leaf_index)?,
+            value_codec::encode(own_leaf_index)?,
         )
     }
 
@@ -797,7 +798,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             EPOCH_SECRETS_LABEL,
             &serde_json::to_vec(group_id)?,
-            serde_json::to_vec(group_epoch_secrets)?,
+            value_codec::encode(group_epoch_secrets)?,
         )
     }
 
@@ -820,7 +821,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         key_pairs: &[HpkeKeyPair],
     ) -> Result<(), Self::Error> {
         let key = epoch_key_pairs_id(group_id, epoch, leaf_index)?;
-        let value = serde_json::to_vec(key_pairs)?;
+        let value = value_codec::encode(key_pairs)?;
         log::debug!("Writing encryption epoch key pairs");
         #[cfg(feature = "test-utils")]
         {
@@ -854,7 +855,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         if let Some(value) = value {
             #[cfg(feature = "test-utils")]
             log::debug!("  value: {}", hex::encode(value));
-            return Ok(serde_json::from_slice(value).unwrap());
+            return Ok(value_codec::decode(value)?);
         }
 
         Ok(vec![])
@@ -916,7 +917,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         config: &MlsGroupJoinConfig,
     ) -> Result<(), Self::Error> {
         let key = serde_json::to_vec(group_id).unwrap();
-        let value = serde_json::to_vec(config).unwrap();
+        let value = value_codec::encode(config)?;
 
         self.write::<CURRENT_VERSION>(JOIN_CONFIG_LABEL, &key, value)
     }
@@ -1021,7 +1022,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             APPLICATION_EXPORT_TREE_LABEL,
             &serde_json::to_vec(&group_id).unwrap(),
-            serde_json::to_vec(&application_export_tree).unwrap(),
+            value_codec::encode(&application_export_tree)?,
         )
     }
 
@@ -1039,7 +1040,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        let value = serde_json::from_slice(value).unwrap();
+        let value = value_codec::decode(value)?;
 
         Ok(value)
     }
@@ -1070,7 +1071,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             VC_EMULATION_EPOCH_STATE_LABEL,
             &serde_json::to_vec(epoch_id).unwrap(),
-            serde_json::to_vec(vc_emulation_epoch_state).unwrap(),
+            value_codec::encode(vc_emulation_epoch_state)?,
         )
     }
 
@@ -1087,7 +1088,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        Ok(serde_json::from_slice(value).unwrap())
+        Ok(value_codec::decode(value)?)
     }
 
     #[cfg(feature = "virtual-clients-draft")]
@@ -1128,7 +1129,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             VC_EMULATION_BINDING_LABEL,
             &serde_json::to_vec(group_id).unwrap(),
-            serde_json::to_vec(bindings).unwrap(),
+            value_codec::encode(bindings)?,
         )
     }
 
@@ -1145,7 +1146,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        Ok(serde_json::from_slice(value).unwrap())
+        Ok(value_codec::decode(value)?)
     }
 
     #[cfg(feature = "virtual-clients-draft")]
@@ -1171,7 +1172,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             REGISTERED_VC_EMULATION_EPOCH_LABEL,
             &serde_json::to_vec(group_id).unwrap(),
-            serde_json::to_vec(registered).unwrap(),
+            value_codec::encode(registered)?,
         )
     }
 
@@ -1189,7 +1190,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        Ok(serde_json::from_slice(value).unwrap())
+        Ok(value_codec::decode(value)?)
     }
 
     #[cfg(feature = "virtual-clients-draft")]
@@ -1215,7 +1216,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         self.write::<CURRENT_VERSION>(
             VC_OPERATION_TREE_LABEL,
             &serde_json::to_vec(epoch_id).unwrap(),
-            serde_json::to_vec(vc_operation_tree).unwrap(),
+            value_codec::encode(vc_operation_tree)?,
         )
     }
 
@@ -1232,7 +1233,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        Ok(serde_json::from_slice(value).unwrap())
+        Ok(value_codec::decode(value)?)
     }
 
     #[cfg(feature = "virtual-clients-draft")]
@@ -1256,14 +1257,14 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
             VC_OPERATION_TREE_LABEL,
             serialized_epoch_id.clone(),
         );
-        values.insert(tree_key, serde_json::to_vec(operation_tree)?.into());
+        values.insert(tree_key, value_codec::encode(operation_tree)?.into());
         for (hash_ref, record) in materials {
             let serialized_ref = serde_json::to_vec(hash_ref)?;
             let material_key = build_key_from_vec::<CURRENT_VERSION>(
                 RETAINED_KEY_PACKAGE_MATERIAL_LABEL,
                 serialized_ref.clone(),
             );
-            values.insert(material_key, serde_json::to_vec(record)?.into());
+            values.insert(material_key, value_codec::encode(record)?.into());
             let epoch_tag_key = build_key_from_vec::<CURRENT_VERSION>(
                 RETAINED_KEY_PACKAGE_EPOCH_LABEL,
                 serialized_ref,
@@ -1289,7 +1290,7 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
         let Some(value) = values.get(&key) else {
             return Ok(None);
         };
-        Ok(serde_json::from_slice(value).unwrap())
+        Ok(value_codec::decode(value)?)
     }
 
     #[cfg(feature = "virtual-clients-draft")]
@@ -1350,6 +1351,22 @@ fn epoch_key_pairs_id(
 
 impl From<serde_json::Error> for MemoryStorageError {
     fn from(_: serde_json::Error) -> Self {
+        Self::SerializationError
+    }
+}
+
+/// SafeTap: decodes one stored single-entity value, binary (`value_codec`) or
+/// legacy JSON, the same way the storage reads do. For diagnostics and tests that
+/// inspect stored values; storage reads do not go through this function.
+#[doc(hidden)]
+pub fn decode_entity_value<T: serde::de::DeserializeOwned>(
+    bytes: &[u8],
+) -> Result<T, MemoryStorageError> {
+    value_codec::decode(bytes).map_err(MemoryStorageError::from)
+}
+
+impl From<value_codec::CodecError> for MemoryStorageError {
+    fn from(_: value_codec::CodecError) -> Self {
         Self::SerializationError
     }
 }

@@ -8,9 +8,9 @@
 
 > 此語言版為含義一致的簡明指南。詳細歷史與完整測量表見英文正本；程式碼和命令保持原樣。
 
-[英文正本](REPRODUCE-MOBILE.md) · 2026-10-29
+[英文正本](REPRODUCE-MOBILE.md) · 2026-12-12
 
-使用Rust1.99.1及對應target、完整Xcode和已驗證NDK30。iOS部署下限17.0與host27.0分別設定。Android使用API26連結器與16KiB ELF對齊。不要覆寫既有sodium輸出，為各target指定獨立`CARGO_TARGET_DIR`。
+使用Rust1.100.1（已記錄的行動端執行使用1.99.1）及對應target、完整Xcode和已驗證NDK30。iOS部署下限17.0與host27.0分別設定。Android使用API26連結器與16KiB ELF對齊。不要覆寫既有sodium輸出，為各target指定獨立`CARGO_TARGET_DIR`。
 
 建立專用simulator／AVD並明確指定UUID／serial。原生套件、外部C呼叫、互通性分別驗證。`chrono_mls_interop`與`chrono_media_interop`使用不同輸出名，只交換公開握手／密文，不傳私有快照。僅清理新建測試區域，保留失敗記錄。
 

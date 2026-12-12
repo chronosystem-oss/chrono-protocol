@@ -56,59 +56,73 @@ macro_rules! fixed_bytes {
 
 fixed_bytes!(
     /// The account (user) of a credential.
-    AccountId, 16
+    AccountId,
+    16
 );
 fixed_bytes!(
     /// The device of a credential.
-    DeviceId, 16
+    DeviceId,
+    16
 );
 fixed_bytes!(
     /// A head (global identity head) of an account.
-    HeadId, 16
+    HeadId,
+    16
 );
 fixed_bytes!(
     /// A subidentity under a head.
-    SubidentityId, 16
+    SubidentityId,
+    16
 );
 fixed_bytes!(
     /// A pairwise session scope (also the intent ID of the next scope).
-    ScopeId, 16
+    ScopeId,
+    16
 );
 fixed_bytes!(
     /// A conversation thread.
-    ThreadId, 16
+    ThreadId,
+    16
 );
 fixed_bytes!(
     /// A transition plan.
-    PlanId, 16
+    PlanId,
+    16
 );
 fixed_bytes!(
     /// A one-time operation (replay key of a signed statement).
-    OperationId, 16
+    OperationId,
+    16
 );
 fixed_bytes!(
     /// A prekey batch.
-    BatchId, 16
+    BatchId,
+    16
 );
 fixed_bytes!(
     /// One prekey in a batch.
-    KeyId, 16
+    KeyId,
+    16
 );
 fixed_bytes!(
     /// An Ed25519 public key.
-    Ed25519Public, 32
+    Ed25519Public,
+    32
 );
 fixed_bytes!(
     /// A Curve25519 public key.
-    Curve25519Public, 32
+    Curve25519Public,
+    32
 );
 fixed_bytes!(
     /// A 32-byte freshness nonce.
-    Nonce, 32
+    Nonce,
+    32
 );
 fixed_bytes!(
     /// A SHA-256 digest of canonical bytes.
-    Sha256Digest, 32
+    Sha256Digest,
+    32
 );
 
 /// A protocol profile name, such as [`crate::PROFILE`].

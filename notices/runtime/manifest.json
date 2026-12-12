@@ -26,7 +26,21 @@
     "rust-1.99.1/licenses/NCSA.txt": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
     "rust-1.99.1/licenses/OFL-1.1.txt": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
     "rust-1.99.1/licenses/Unicode-3.0.txt": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
-    "rust-1.99.1/compiler-builtins-LICENSE.txt": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b"
+    "rust-1.99.1/compiler-builtins-LICENSE.txt": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b",
+    "rust-1.100.1/COPYRIGHT-library.html": "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
+    "rust-1.100.1/licenses/Apache-2.0.txt": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+    "rust-1.100.1/licenses/BSD-2-Clause.txt": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+    "rust-1.100.1/licenses/CC-BY-SA-4.0.txt": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2",
+    "rust-1.100.1/licenses/GCC-exception-3.1.txt": "a3966c9410ef94a1efbfa9ec04e9c1994026a70623fbf0885ce36737bfba3b54",
+    "rust-1.100.1/licenses/GPL-2.0-only.txt": "54b212ba1f97f6948fa5486239ab505dd820b02e50cbfd296b4062c8609a70af",
+    "rust-1.100.1/licenses/GPL-3.0-or-later.txt": "05315fce6c35f79b8a35454828995fa26336f235895ac64557abc028f4ffcea2",
+    "rust-1.100.1/licenses/ISC.txt": "0ff61769b238634e042ab759dddfd104a8e69d091e3600ae3410e401a6164381",
+    "rust-1.100.1/licenses/LLVM-exception.txt": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e",
+    "rust-1.100.1/licenses/MIT.txt": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+    "rust-1.100.1/licenses/NCSA.txt": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
+    "rust-1.100.1/licenses/OFL-1.1.txt": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
+    "rust-1.100.1/licenses/Unicode-3.0.txt": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
+    "rust-1.100.1/compiler-builtins-LICENSE.txt": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b"
   },
   "origins": [
     {
@@ -359,6 +373,172 @@
       "sha256": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b",
       "origin": {
         "upstream": "https://raw.githubusercontent.com/rust-lang/rust/58cf8f9c35b355199727627d07ae34a4e2846d67/library/compiler-builtins/LICENSE.txt"
+      },
+      "scope": "Unmodified compiler-builtins license at the exact Rust compiler source commit",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/COPYRIGHT-library.html",
+      "bytes": 1512515,
+      "sha256": "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/COPYRIGHT-library.html",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/Apache-2.0.txt",
+      "bytes": 10280,
+      "sha256": "074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/Apache-2.0.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/BSD-2-Clause.txt",
+      "bytes": 1267,
+      "sha256": "f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/BSD-2-Clause.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/CC-BY-SA-4.0.txt",
+      "bytes": 20137,
+      "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/CC-BY-SA-4.0.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/GCC-exception-3.1.txt",
+      "bytes": 3320,
+      "sha256": "a3966c9410ef94a1efbfa9ec04e9c1994026a70623fbf0885ce36737bfba3b54",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/GCC-exception-3.1.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/GPL-2.0-only.txt",
+      "bytes": 17642,
+      "sha256": "54b212ba1f97f6948fa5486239ab505dd820b02e50cbfd296b4062c8609a70af",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/GPL-2.0-only.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/GPL-3.0-or-later.txt",
+      "bytes": 34795,
+      "sha256": "05315fce6c35f79b8a35454828995fa26336f235895ac64557abc028f4ffcea2",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/GPL-3.0-or-later.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/ISC.txt",
+      "bytes": 730,
+      "sha256": "0ff61769b238634e042ab759dddfd104a8e69d091e3600ae3410e401a6164381",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/ISC.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/LLVM-exception.txt",
+      "bytes": 919,
+      "sha256": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/LLVM-exception.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/MIT.txt",
+      "bytes": 1078,
+      "sha256": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/MIT.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/NCSA.txt",
+      "bytes": 1676,
+      "sha256": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/NCSA.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/OFL-1.1.txt",
+      "bytes": 4016,
+      "sha256": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/OFL-1.1.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/licenses/Unicode-3.0.txt",
+      "bytes": 1995,
+      "sha256": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
+      "origin": {
+        "distribution": "rust-1.100.1-aarch64-apple-darwin",
+        "installedRelativePath": "share/doc/rust/licenses/Unicode-3.0.txt",
+        "upstream": "https://github.com/rust-lang/rust/tree/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+      },
+      "scope": "Unmodified standard-library runtime notice superset for Rust1.100.1; applicability review remains separate",
+      "unmodified": true
+    },
+    {
+      "path": "rust-1.100.1/compiler-builtins-LICENSE.txt",
+      "bytes": 15078,
+      "sha256": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b",
+      "origin": {
+        "upstream": "https://raw.githubusercontent.com/rust-lang/rust/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/compiler-builtins/LICENSE.txt"
       },
       "scope": "Unmodified compiler-builtins license at the exact Rust compiler source commit",
       "unmodified": true

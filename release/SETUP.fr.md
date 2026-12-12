@@ -23,7 +23,7 @@ Vérifiez version attendue et liste exacte ; épinglez la clé publique par une 
 ## Exemples et diagrammes communs (originaux)
 
 ```sh
-python3 scripts/prepare_release.py --version 1.1.0
+python3 scripts/prepare_release.py --version 1.2.0
 ```
 
 

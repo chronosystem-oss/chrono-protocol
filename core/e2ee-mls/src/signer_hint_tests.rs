@@ -273,7 +273,7 @@ fn warm_hint_never_signs_a_changed_seed_with_the_old_public_key() {
         .kv
         .iter()
         .find_map(|(key, bytes)| {
-            let value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+            let value = super::stored_value_view::try_json(bytes)?;
             (value.get("private").is_some() && value.get("signature_scheme").is_some())
                 .then(|| (key.clone(), value))
         })

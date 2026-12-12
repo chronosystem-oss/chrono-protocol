@@ -39,6 +39,10 @@ mod selected_group_tests;
 mod signer_hint;
 #[cfg(test)]
 mod signer_hint_tests;
+#[cfg(test)]
+mod stored_value_view;
+#[cfg(test)]
+mod value_format_tests;
 use binding::{AttachmentManifest, CredentialBinding, MessageControl, RoutingBinding};
 use openmls_memory_storage::SharedMap;
 use openmls_traits::signatures::Signer;

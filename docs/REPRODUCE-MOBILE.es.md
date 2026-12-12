@@ -8,9 +8,9 @@
 
 > Esta edición localizada es concisa. El contexto histórico y las tablas exhaustivas están en la referencia inglesa; código y comandos se conservan sin cambios.
 
-[Referencia inglesa](REPRODUCE-MOBILE.md) · 2026-10-29
+[Referencia inglesa](REPRODUCE-MOBILE.md) · 2026-12-12
 
-Use Rust 1.99.1, targets, Xcode completo y NDK 30 verificado. El mínimo iOS 17.0 difiere del despliegue anfitrión 27.0. Android usa linker API 26 y alineación ELF 16KiB. No sobrescriba salidas sodium; separe `CARGO_TARGET_DIR` por destino.
+Use Rust 1.100.1 (las ejecuciones móviles registradas usaron 1.99.1), targets, Xcode completo y NDK 30 verificado. El mínimo iOS 17.0 difiere del despliegue anfitrión 27.0. Android usa linker API 26 y alineación ELF 16KiB. No sobrescriba salidas sodium; separe `CARGO_TARGET_DIR` por destino.
 
 Cree simulador/AVD dedicados con UUID/serial explícitos. Suites nativas, consumidores C e interoperabilidad son comprobaciones distintas. `chrono_mls_interop` y `chrono_media_interop` intercambian solo handshake público y cifrado, nunca snapshots privados. Limpie únicamente espacios recién creados y conserve fallos.
 

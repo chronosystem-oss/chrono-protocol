@@ -8,7 +8,7 @@
 
 > 此語言版為含義一致的簡明指南。詳細歷史與完整測量表見英文正本；程式碼和命令保持原樣。
 
-[英文正本](USAGE.md) · 2026-12-08
+[英文正本](USAGE.md) · 2026-12-12
 
 SDK提供MLS的KeyPackage/Welcome、綁定上下文的訊息、驗證附件串流、歷史編解碼與分階段還原。不提供任意群組策略或完整伺服器、Push、檢舉UI。Web支援Worker內MLS、最大10MiB的STMEDIA1附件和加密IndexedDB，尚無封存API。
 
@@ -19,6 +19,8 @@ UI讀取並訂閱依擁有者隔離的本機資料庫。worker產生暫時結果
 未使用的KeyPackage私鑰不會自動刪除，請用`inspect_key_packages`列出並用`discard_key_packages`刪除。隱藏發送者時，用`sealed_key_rotate`、`sealed_key_verify`、`seal_envelope`、`open_envelope`把MLS訊息裝入信封；保留最多3個過去epoch的金鑰，每個自變為過去起保留7天（依裝置時鐘）。每次寫入狀態的操作都會先刪除較舊的，即使沒有Commit；目前的epoch永不刪除。此規則之前寫入的狀態中的過去epoch會在下一次操作時刪除。打開信封後，`wire_routing` 會傳回用於選擇群組的未認證 binding，之後由 `receive_bound` 認證。`receive_bound` 回應中的 `epoch` 是處理後群組的目前epoch；在Commit之後讀取過去epoch的信封時，它大於信封的epoch。`sealed_key_rotate`接收16位元組的收件匣，並另外傳回新的32位元組存取金鑰（`secret`，不保存）；身分金鑰的簽章同時涵蓋收件匣、存取金鑰和信封金鑰，由`sealed_key_verify`一併驗證。按發送者限制次數時，用`sealed_token_request`盲化1〜20個Privacy Pass權杖（RFC 9578的0x0002；發行者金鑰最多2個，僅限2048位元的SHA-384 RSASSA-PSS），再用`sealed_token_finalize`把發行者的盲簽章變成已驗證的權杖。盲化狀態（`secret`）請保留在裝置上直到finalize。用於檢舉：`send_bound`的正文帶有發送者identity金鑰的簽章（含隱藏正文的commitment），`receive_bound`驗證後傳回`report_nonce`和`report_signature`。舊版本的接收者會拒絕這類訊息。`send_bound_attachments`和`send_bound_control`不帶標籤，`receive_bound`也接受不帶標籤的文字；以信封接收文字的應用程式（中繼伺服器不保留投遞紀錄）應隔離沒有附件且沒有`report_nonce`和`report_signature`的信封文字。信封金鑰只保護外層：之後取得目前或保留的上一個信封私鑰的人，可以打開該金鑰使用期間截獲的信封，並讀取其中標明雙方credential（即傳送者）、對話、群組和訊息ID的路由binding；正文仍需要MLS群組的秘密。若每30天輪換金鑰，這個窗口最長約60天。
 
 回傳的狀態使用精簡編碼；先前的JSON狀態仍可讀取。為避免讀寫所有對話，以`state_split`轉換一次，將核心、KeyPackage庫存與每個群組分別存為加密列；用容器（`STMLSPT1`）只傳入核心與操作所需的部分，在同一交易中寫入所有回傳的部分並刪除回傳的群組ID；缺少部分時以失敗關閉。
+
+自1.2.0起，狀態中的OpenMLS值以二進位形式儲存；1.2.0可讀取舊版本寫入的狀態，但舊版本無法讀取1.2.0寫入的狀態（其原生API回傳status 8），切勿將狀態交回舊版本的函式庫。
 
 ## 必要契約與注意事項
 

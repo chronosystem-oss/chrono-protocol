@@ -27,15 +27,15 @@ No native protocol/signature or atomic-persistence checks were weakened.
 
 ## Build and consume
 
-The source/package version is `1.1.0` across owned Rust crates,
+The source/package version is `1.2.0` across owned Rust crates,
 Android/Maven, npm and Apple package preparation. SwiftPM release preparation
-uses the future Git tag `v1.1.0`; no tag or release has been created.
+uses the future Git tag `v1.2.0`; no tag or release has been created.
 Existing generated artifacts and historical receipts retain their original versions.
 
 
 Read the platform READMEs for current APIs and limits:
 [Apple](../packages/apple/README.md), [Android](../packages/android/README.md),
-[Web](../packages/web/README.md). Use the currently pinned Rust 1.99.1 (original package acceptance used 1.91.0), wasm-bindgen CLI 0.2.129,
+[Web](../packages/web/README.md). Use the currently pinned Rust 1.100.1 (original package acceptance used 1.91.0; the recorded native rebuild used 1.99.1), wasm-bindgen CLI 0.2.129,
 full Xcode for Apple and Gradle 9.2.1/JDK 21 for the tested Android setup.
 Node 24.13.0 and Playwright 1.64.1 were used for Web fixture tests.
 
@@ -85,8 +85,8 @@ Release procedure:
 ```sh
 # Secret key file comes from external local/CI secret storage. Never commit it.
 CHRONO_SIGNING_KEY_FILE="$EXTERNAL_SECRET_KEY" \
-  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.1.0
-python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.1.0 \
+  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.2.0
+python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.2.0 \
   --public-key "$PINNED_PUBLIC_KEY"
 ```
 
@@ -151,6 +151,17 @@ The [official announcement](https://blog.rust-lang.org/2026/10/15/Rust-1.99.1/)
 is dated October 15; the [GitHub release](https://github.com/rust-lang/rust/releases/tag/1.99.1)
 shows October 16. Verification here is scoped to the recorded local checks; it
 is not a new physical-device, hosted-CI or performance certification.
+
+## Rust compiler update — 2026-12-12
+
+Development/build pins, component toolchain files and the immutable Linux CI image
+now select Rust 1.100.1 (`20ddd01716a87c0fcf06ae4752d85a4abc15bcdf`, the commit of the
+[GitHub release](https://github.com/rust-lang/rust/releases/tag/1.100.1) tag). The
+minimum supported Rust version stays 1.91. No cryptographic source or dependency
+version changed. Rust 1.100.1 runtime attribution is added; the 1.99.1 and 1.91
+material stays for earlier candidates. Host tests and the Linux CI image were run with
+1.100.1. The iOS, Android and Web native artifacts were not rebuilt with 1.100.1;
+their recorded runs remain the 1.99.1 continuation below.
 
 ## Continuation: packages, Web storage and publication preparation
 

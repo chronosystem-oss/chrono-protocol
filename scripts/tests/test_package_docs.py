@@ -25,7 +25,7 @@ class PackageDocumentationTests(unittest.TestCase):
         self.base = Path(self.temp.name).resolve()
         self.root = self.base / 'source'; self.root.mkdir()
         self.destination = self.base / 'package'
-        self.version = '1.1.0'
+        self.version = '1.2.0'
         self.files = {}
         self.add('release/targets.json', json.dumps({'schemaVersion': 1, 'version': self.version,
             'repository': {'owner': 'chronosystem-oss', 'name': 'chrono-protocol'}}))
@@ -48,7 +48,7 @@ class PackageDocumentationTests(unittest.TestCase):
         receipt = self.prepare()
         output = (self.destination / 'README.md').read_text()
         self.assertIn('[Japanese](README.ja.md)', output)
-        self.assertIn('(https://github.com/chronosystem-oss/chrono-protocol/blob/v1.1.0/docs/USAGE.md#durable-state)', output)
+        self.assertIn('(https://github.com/chronosystem-oss/chrono-protocol/blob/v1.2.0/docs/USAGE.md#durable-state)', output)
         self.assertIn('[local](#package)', output)
         self.assertIn('[external](https://example.invalid/path#here)', output)
         self.assertEqual(len(list(self.destination.glob('README*.md'))), 7)

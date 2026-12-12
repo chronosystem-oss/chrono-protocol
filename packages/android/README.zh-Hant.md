@@ -12,7 +12,7 @@
 
 JNI/Java限定arm64-v8a、minSdk 26、Java 17，尚無其他ABI或Kotlin協程封裝。Gradle使用標準Java/Maven外掛，AGP屬於應用。驗證輸入AAR的SHA256、ZIP安全、JNI和通知，並組裝目前classes.jar。
 
-本機座標`jp.co.chrono:chrono-protocol-android:1.1.0`，未發布Central。PGP金鑰透過外部`CHRONO_MAVEN_SIGNING_KEY`和`CHRONO_MAVEN_SIGNING_PASSWORD`提供。本機未簽章測試需明確flag；正式金鑰缺少則失敗。NativeBridge在UI外呼叫，空sidecar保持原state。AAR不採用APK簽章。
+本機座標`jp.co.chrono:chrono-protocol-android:1.2.0`，未發布Central。PGP金鑰透過外部`CHRONO_MAVEN_SIGNING_KEY`和`CHRONO_MAVEN_SIGNING_PASSWORD`提供。本機未簽章測試需明確flag；正式金鑰缺少則失敗。NativeBridge在UI外呼叫，空sidecar保持原state。AAR不採用APK簽章。
 
 ## 必要契約與注意事項
 

@@ -8,7 +8,7 @@
 
 > Esta edición localizada es concisa. El contexto histórico y las tablas exhaustivas están en la referencia inglesa; código y comandos se conservan sin cambios.
 
-[Referencia inglesa](README.md) · 2026-12-08
+[Referencia inglesa](README.md) · 2026-12-12
 
 Componentes E2EE multiplataforma escritos en Rust. Los mensajes usan MLS (RFC 9420) mediante OpenMLS, con una sola suite cuyo intercambio de claves es híbrido ML-KEM-768 + X25519; libsodium protege adjuntos e historiales portables. No se inventan primitivas criptográficas nuevas. Las interfaces incluyen C ABI, Swift/SPM, Android JNI/Java AAR y Web Worker/WASM. Los crates de Rust se llaman `chrono-protocol-*`; las cabeceras C y las funciones `st_mls_*` conservan sus nombres anteriores.
 
@@ -16,7 +16,7 @@ Preversión, sin recomendación para producción. No se ha realizado una auditor
 
 Propiedades y límites: MLS ofrece secreto hacia adelante y seguridad poscompromiso cuando los miembros renuevan sus claves. Con sobres sellados (`seal_envelope`), el relé entrega sin conocer al remitente; sin ellos, lo ve. El intercambio de claves híbrido busca impedir que el tráfico grabado hoy sea descifrado por un futuro ordenador cuántico; los sobres sellados usan el mismo KEM híbrido. Las firmas siguen siendo clásicas (Ed25519), el cifrado de mensajes usa AES-128-GCM (claves de 128 bits, categoría 1 del NIST) y los tokens de Privacy Pass usan RSA ciego clásico (solo autorización). El punto de código 0x0010 proviene de un parche de OpenMLS incluido; si el borrador asigna otro, esta versión dejará de interoperar con las implementaciones que lo sigan.
 
-Se compila con Rust 1.99.1; la versión mínima declarada sigue siendo 1.91. Una medición histórica aislada en el equipo anfitrión cifró unos 100MB en 0.590s y descifró en 0.558s, con 4.25MiB de RSS máximo al cifrar. No garantiza el rendimiento del SDK actual ni demuestra superioridad frente a otros productos.
+Se compila con Rust 1.100.1; la versión mínima declarada sigue siendo 1.91. Una medición histórica aislada en el equipo anfitrión cifró unos 100MB en 0.590s y descifró en 0.558s, con 4.25MiB de RSS máximo al cifrar. No garantiza el rendimiento del SDK actual ni demuestra superioridad frente a otros productos.
 
 El 2026-10-30, SafeTap iOS Staging usa el candidato SPM local: 32 pruebas dirigidas aprobadas, ninguna omitida, en iOS 26.5 Simulator. El smoke del SDK y el intercambio cifrado del mismo paquete SPM pasaron en dos iPhone. El chat Staging normal también pasó en ambos sentidos mediante el servidor: cuatro pruebas UI, representación en el receptor y comprobación acotada de cifrado/ACK. La cobertura completa UI/Push/Files y la adopción en producción siguen sin verificarse.
 
