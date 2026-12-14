@@ -23,7 +23,7 @@ pub(crate) fn wipe_bytes(bytes: &mut [u8]) {
 
 struct Inner {
     bytes: Vec<u8>,
-    json_array_len: Option<usize>,
+    json_array_bound: Option<usize>,
 }
 impl Drop for Inner {
     fn drop(&mut self) {
@@ -38,15 +38,30 @@ std::thread_local! { static DROP_PROBE: std::cell::Cell<(usize,bool)> = const { 
 #[derive(Clone)]
 pub struct SharedValue(Arc<Inner>);
 impl SharedValue {
-    /// Exact length of serde_json's compact Vec<u8> array. Overflow fails closed;
-    /// no serializer is run and no secret JSON buffer is allocated to size it.
+    /// Exact length of serde_json's compact Vec<u8> array, counted on demand.
+    /// Overflow fails closed; no serializer is run and no secret JSON buffer is
+    /// allocated to size it.
     pub fn json_array_len(&self) -> Option<usize> {
-        self.0.json_array_len
+        json_byte_array_len(&self.0.bytes)
+    }
+    /// Cached upper bound of `json_array_len` (`4 * n + 1`, or 2 when empty).
+    /// Limits accept when the bound fits and count exactly only when it does not.
+    pub fn json_array_bound(&self) -> Option<usize> {
+        self.0.json_array_bound
     }
     pub fn ptr_eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
     }
 }
+/// Upper bound of `json_byte_array_len` from the length alone: each byte is at
+/// most three digits plus one separator, so `4 * n + 1` covers both brackets.
+pub(crate) fn json_byte_array_bound(len: usize) -> Option<usize> {
+    if len == 0 {
+        return Some(2);
+    }
+    len.checked_mul(4)?.checked_add(1)
+}
+
 pub(crate) fn json_byte_array_len(bytes: &[u8]) -> Option<usize> {
     if bytes.is_empty() {
         return Some(2);
@@ -72,10 +87,10 @@ pub(crate) fn json_byte_array_len(bytes: &[u8]) -> Option<usize> {
 
 impl From<Vec<u8>> for SharedValue {
     fn from(bytes: Vec<u8>) -> Self {
-        let json_array_len = json_byte_array_len(&bytes);
+        let json_array_bound = json_byte_array_bound(bytes.len());
         Self(Arc::new(Inner {
             bytes,
-            json_array_len,
+            json_array_bound,
         }))
     }
 }

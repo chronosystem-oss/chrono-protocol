@@ -135,6 +135,7 @@
     "core/e2ee-mls/ffi/tests/sealed_token.rs",
     "core/e2ee-mls/ffi/tests/secret_bytes.rs",
     "core/e2ee-mls/ffi/tests/selected_group.rs",
+    "core/e2ee-mls/ffi/tests/state_residue.rs",
     "core/e2ee-mls/rust-toolchain.toml",
     "core/e2ee-mls/src/activation.rs",
     "core/e2ee-mls/src/binding.rs",

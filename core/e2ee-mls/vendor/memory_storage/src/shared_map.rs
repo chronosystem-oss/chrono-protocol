@@ -1,8 +1,10 @@
 // Created by Kimiharu Miyakoshi on 2026/10/25.
 // Copyright © 2003-2026 Chronosystem Co., Ltd.
 // SPDX-License-Identifier: MIT
-//! Private persistent map + exact legacy JSON sequence-size cache. Only complete
+//! Private persistent map + legacy JSON sequence-size bound cache. Only complete
 //! value replacement is exposed; no entry/get_mut escape can invalidate the cache.
+//! The cache holds an upper bound; the exact size is counted only when a limit
+//! check cannot be decided by the bound.
 use crate::SharedValue;
 use rpds::RedBlackTreeMapSync;
 use serde::{
@@ -10,20 +12,35 @@ use serde::{
     ser::SerializeSeq,
     Deserialize, Deserializer, Serialize, Serializer,
 };
-use std::{borrow::Borrow, fmt, ops::Index};
+use std::{borrow::Borrow, fmt, ops::Index, sync::OnceLock};
 
 type Tree = RedBlackTreeMapSync<Vec<u8>, SharedValue>;
 pub type Iter<'a> = <&'a Tree as IntoIterator>::IntoIter;
 #[derive(Clone)]
 pub struct SharedMap {
     tree: Tree,
-    json_array_len: Option<usize>,
+    json_array_bound: Option<usize>,
+    /// Exact legacy size once counted. Unset until a limit check needs it,
+    /// then kept by insert/remove from the changed entry alone; an overflow
+    /// unsets it again.
+    exact: OnceLock<Option<usize>>,
+}
+#[cfg(test)]
+std::thread_local! { pub(crate) static EXACT_COUNTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+fn pair_exact(key: &[u8], value: &SharedValue) -> Option<usize> {
+    crate::shared_value::json_byte_array_len(key)?
+        .checked_add(value.json_array_len()?)?
+        .checked_add(3)
+}
+fn known(exact: Option<usize>) -> OnceLock<Option<usize>> {
+    exact.map_or_else(OnceLock::new, |value| OnceLock::from(Some(value)))
 }
 impl Default for SharedMap {
     fn default() -> Self {
         Self {
             tree: Tree::new_sync(),
-            json_array_len: Some(2),
+            json_array_bound: Some(2),
+            exact: OnceLock::new(),
         }
     }
 }
@@ -41,8 +58,13 @@ impl<'a> SortedMapBuilder<'a> {
             previous: None,
         }
     }
-    pub fn json_array_len(&self) -> Option<usize> {
-        self.map.json_array_len()
+    pub fn json_array_bound(&self) -> Option<usize> {
+        self.map.json_array_bound()
+    }
+    /// Whether `fixed` plus the exact legacy size fits `limit`. Decided by the
+    /// bound when possible; otherwise the exact size is counted once and kept.
+    pub fn fits(&self, fixed: usize, limit: usize) -> bool {
+        self.map.json_array_len_within(fixed, limit).is_some()
     }
     pub fn push(&mut self, key: &'a [u8], value_bytes: &[u8]) -> Result<(), &'static str> {
         if self.previous.is_some_and(|previous| previous >= key) {
@@ -50,19 +72,27 @@ impl<'a> SortedMapBuilder<'a> {
         }
         // Keep the old decoder's order-before-allocation error behavior.
         let value: SharedValue = value_bytes.to_vec().into();
-        let pair = crate::shared_value::json_byte_array_len(key)
-            .and_then(|n| n.checked_add(value.json_array_len()?))
+        let comma = usize::from(!self.map.is_empty());
+        let pair = crate::shared_value::json_byte_array_bound(key.len())
+            .and_then(|n| n.checked_add(value.json_array_bound()?))
             .and_then(|n| n.checked_add(3))
             .ok_or("storage size overflow")?;
         let next = self
             .map
-            .json_array_len
-            .and_then(|n| n.checked_add(usize::from(!self.map.is_empty())))
+            .json_array_bound
+            .and_then(|n| n.checked_add(comma))
             .and_then(|n| n.checked_add(pair))
             .ok_or("storage size overflow")?;
+        // Once counted, the exact size follows every push from this entry only.
+        let exact = match self.map.exact.get() {
+            Some(Some(current)) => pair_exact(key, &value)
+                .and_then(|pair| current.checked_add(comma)?.checked_add(pair)),
+            _ => None,
+        };
         // Empty start + strict order proves key absent; no old-value lookup.
         self.map.tree.insert_mut(key.to_vec(), value);
-        self.map.json_array_len = Some(next);
+        self.map.json_array_bound = Some(next);
+        self.map.exact = known(exact);
         self.previous = Some(key);
         Ok(())
     }
@@ -95,8 +125,43 @@ impl SharedMap {
     pub fn is_empty(&self) -> bool {
         self.tree.is_empty()
     }
+    /// Cached upper bound of `json_array_len`.
+    pub fn json_array_bound(&self) -> Option<usize> {
+        self.json_array_bound
+    }
+    /// Exact length of the legacy JSON sequence. Counted over every key and
+    /// value on first use, then kept. Use `json_array_len_within` for limit checks.
     pub fn json_array_len(&self) -> Option<usize> {
-        self.json_array_len
+        *self.exact.get_or_init(|| self.count_exact())
+    }
+    fn count_exact(&self) -> Option<usize> {
+        #[cfg(test)]
+        EXACT_COUNTS.with(|n| n.set(n.get() + 1));
+        let mut total: usize = 2;
+        for (index, (key, value)) in self.iter().enumerate() {
+            let pair = crate::shared_value::json_byte_array_len(key)?
+                .checked_add(value.json_array_len()?)?
+                .checked_add(3)?;
+            total = total
+                .checked_add(usize::from(index != 0))?
+                .checked_add(pair)?;
+        }
+        Some(total)
+    }
+    /// `Some(size)` with `fixed + exact <= size <= limit` when the legacy JSON
+    /// size fits `limit`, otherwise `None`. The bound decides without reading
+    /// any value bytes; only a bound above the limit counts exactly.
+    pub fn json_array_len_within(&self, fixed: usize, limit: usize) -> Option<usize> {
+        if let Some(total) = self
+            .json_array_bound
+            .and_then(|bound| fixed.checked_add(bound))
+        {
+            if total <= limit {
+                return Some(total);
+            }
+        }
+        let total = fixed.checked_add(self.json_array_len()?)?;
+        (total <= limit).then_some(total)
     }
     pub fn ptr_eq(&self, other: &Self) -> bool {
         self.tree.ptr_eq(&other.tree)
@@ -127,12 +192,12 @@ impl SharedMap {
         if old.as_ref().is_some_and(|old| old.ptr_eq(&value)) {
             return old;
         }
-        // Equal keys have equal byte-array lengths. Compute only the changed key,
+        // Equal keys have equal bounds. Compute only the changed key,
         // not every resident key or value in the provider/snapshot.
-        let key_len = crate::shared_value::json_byte_array_len(&key);
-        let pair = |v: &SharedValue| key_len?.checked_add(v.json_array_len()?)?.checked_add(3);
+        let key_len = crate::shared_value::json_byte_array_bound(key.len());
+        let pair = |v: &SharedValue| key_len?.checked_add(v.json_array_bound()?)?.checked_add(3);
         let next = (|| {
-            let current = self.json_array_len?;
+            let current = self.json_array_bound?;
             let new = pair(&value)?;
             if let Some(old) = &old {
                 current.checked_sub(pair(old)?)?.checked_add(new)
@@ -142,8 +207,22 @@ impl SharedMap {
                     .checked_add(new)
             }
         })();
+        let exact = match self.exact.get() {
+            Some(Some(current)) => (|| {
+                let new = pair_exact(&key, &value)?;
+                if let Some(old) = &old {
+                    current.checked_sub(pair_exact(&key, old)?)?.checked_add(new)
+                } else {
+                    current
+                        .checked_add(usize::from(!self.is_empty()))?
+                        .checked_add(new)
+                }
+            })(),
+            _ => None,
+        };
         self.tree.insert_mut(key, value);
-        self.json_array_len = next;
+        self.json_array_bound = next;
+        self.exact = known(exact);
         old
     }
     pub fn remove<Q: Ord + ?Sized>(&mut self, key: &Q) -> Option<SharedValue>
@@ -152,18 +231,25 @@ impl SharedMap {
     {
         let (stored_key, value) = self.tree.get_key_value(key)?;
         let value = value.clone();
-        let pair = crate::shared_value::json_byte_array_len(stored_key)
-            .and_then(|n| n.checked_add(value.json_array_len()?))
+        let pair = crate::shared_value::json_byte_array_bound(stored_key.len())
+            .and_then(|n| n.checked_add(value.json_array_bound()?))
             .and_then(|n| n.checked_add(3));
         let next = if self.len() == 1 {
             Some(2)
         } else {
-            self.json_array_len
+            self.json_array_bound
                 .and_then(|n| n.checked_sub(pair?))
                 .and_then(|n| n.checked_sub(1))
         };
+        let exact = match self.exact.get() {
+            Some(Some(_)) if self.len() == 1 => Some(2),
+            Some(Some(current)) => pair_exact(stored_key, &value)
+                .and_then(|pair| current.checked_sub(pair)?.checked_sub(1)),
+            _ => None,
+        };
         self.tree.remove_mut(key);
-        self.json_array_len = next;
+        self.json_array_bound = next;
+        self.exact = known(exact);
         Some(value)
     }
     pub fn clear(&mut self) {
@@ -245,11 +331,22 @@ impl<'de> Deserialize<'de> for SharedMap {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn bound_of(map: &SharedMap) -> usize {
+        let pairs: usize = map
+            .iter()
+            .map(|(k, v)| {
+                crate::shared_value::json_byte_array_bound(k.len()).unwrap()
+                    + crate::shared_value::json_byte_array_bound(v.len()).unwrap()
+                    + 3
+            })
+            .sum();
+        2 + pairs + map.len().saturating_sub(1)
+    }
     fn check(map: &SharedMap) {
-        assert_eq!(
-            map.json_array_len(),
-            Some(serde_json::to_vec(map).unwrap().len())
-        );
+        let exact = serde_json::to_vec(map).unwrap().len();
+        assert_eq!(map.json_array_len(), Some(exact));
+        assert_eq!(map.json_array_bound(), Some(bound_of(map)));
+        assert!(map.json_array_bound().unwrap() >= exact);
     }
     #[test]
     fn sorted_builder_matches_general_insert_and_owns_returned_keys() {
@@ -266,7 +363,7 @@ mod tests {
                 .into();
                 builder.push(key, value.as_ref()).unwrap();
                 general.insert(key.clone(), value);
-                assert_eq!(builder.json_array_len(), general.json_array_len());
+                assert_eq!(builder.json_array_bound(), general.json_array_bound());
             }
             let result = builder.finish();
             assert_eq!(
@@ -288,10 +385,10 @@ mod tests {
         builder.push(&[], &[]).unwrap();
         assert!(builder.push(&[], &[1]).is_err());
         builder.push(&[2], &[3]).unwrap();
-        let before = builder.json_array_len();
+        let before = builder.json_array_bound();
         assert!(builder.push(&[2], &[4]).is_err());
         assert!(builder.push(&[1], &[5]).is_err());
-        assert_eq!(builder.json_array_len(), before);
+        assert_eq!(builder.json_array_bound(), before);
         builder.push(&[3], &[6]).unwrap();
         let map = builder.finish();
         assert_eq!(map.len(), 3);
@@ -302,11 +399,11 @@ mod tests {
     fn sorted_builder_checked_overflow_does_not_insert_or_advance_previous() {
         let mut builder = SharedMap::sorted_builder();
         builder.push(&[2], &[1]).unwrap();
-        builder.map.json_array_len = Some(usize::MAX);
+        builder.map.json_array_bound = Some(usize::MAX);
         assert!(builder.push(&[3], &[1]).is_err());
         assert_eq!(builder.map.len(), 1);
         assert_eq!(builder.previous, Some(&[2][..]));
-        assert_eq!(builder.map.json_array_len(), Some(usize::MAX));
+        assert_eq!(builder.map.json_array_bound(), Some(usize::MAX));
         assert_eq!(
             SharedMap::sorted_builder().finish().json_array_len(),
             Some(2)
@@ -422,12 +519,77 @@ mod tests {
     #[test]
     fn cache_overflow_is_none_without_allocating_large_data() {
         let mut map = SharedMap {
-            json_array_len: Some(usize::MAX),
+            json_array_bound: Some(usize::MAX),
             ..Default::default()
         };
         map.insert(vec![1], vec![1].into());
-        assert_eq!(map.json_array_len(), None);
+        assert_eq!(map.json_array_bound(), None);
         map.clear();
+        check(&map);
+    }
+    #[test]
+    fn limit_checks_match_the_exact_size_at_every_boundary() {
+        // Small digits make the exact size far below the bound.
+        let mut map = SharedMap::default();
+        for i in 0..8u8 {
+            map.insert(vec![i], vec![i % 10; 64].into());
+        }
+        let exact = map.json_array_len().unwrap();
+        let bound = map.json_array_bound().unwrap();
+        assert!(exact < bound);
+        for fixed in [0, 7] {
+            for limit in [fixed + exact - 1, fixed + exact, fixed + exact + 1, fixed + bound - 1, fixed + bound, fixed + bound + 1] {
+                let fits = fixed + exact <= limit;
+                let within = map.json_array_len_within(fixed, limit);
+                assert_eq!(within.is_some(), fits, "fixed {fixed} limit {limit}");
+                if let Some(size) = within {
+                    assert!(fixed + exact <= size && size <= limit);
+                }
+            }
+        }
+        assert_eq!(map.json_array_len_within(usize::MAX, usize::MAX), None);
+        assert_eq!(SharedMap::default().json_array_len_within(0, 2), Some(2));
+        assert_eq!(SharedMap::default().json_array_len_within(0, 1), None);
+    }
+    #[test]
+    fn builder_fits_switches_to_exact_once_and_keeps_it() {
+        let keys: Vec<Vec<u8>> = (0..32u8).map(|i| vec![i]).collect();
+        for limit in 0..2400usize {
+            let mut builder = SharedMap::sorted_builder();
+            let mut reference = SharedMap::default();
+            for (i, key) in keys.iter().enumerate() {
+                let value = vec![(i % 3) as u8 * 100; i % 7 + 20];
+                builder.push(key, &value).unwrap();
+                reference.insert(key.clone(), value.into());
+                let fixed = 5;
+                let exact = reference.json_array_len().unwrap();
+                assert_eq!(builder.fits(fixed, limit), fixed + exact <= limit, "limit {limit} at {i}");
+                if let Some(cached) = builder.map.exact.get() {
+                    assert_eq!(*cached, Some(exact));
+                }
+            }
+        }
+    }
+    #[test]
+    fn exact_size_is_counted_once_then_kept_by_insert_and_remove() {
+        let mut map = SharedMap::default();
+        for i in 0..64u8 {
+            map.insert(vec![i], vec![i % 10; 100].into());
+        }
+        let before = EXACT_COUNTS.with(|n| n.get());
+        let exact = map.json_array_len().unwrap();
+        let limit = exact;
+        assert!(map.json_array_bound().unwrap() > limit);
+        assert!(map.json_array_len_within(0, limit).is_some());
+        assert!(map.json_array_len_within(0, limit - 1).is_none());
+        let mut copy = map.clone();
+        for i in 0..64u8 {
+            copy.insert(vec![i], vec![255; usize::from(i)].into());
+            copy.insert(vec![200, i], vec![7].into());
+            copy.remove(&[i][..]);
+            assert_eq!(copy.json_array_len(), Some(serde_json::to_vec(&copy).unwrap().len()));
+        }
+        assert_eq!(EXACT_COUNTS.with(|n| n.get()), before + 1);
         check(&map);
     }
 }

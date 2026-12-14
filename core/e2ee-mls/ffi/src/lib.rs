@@ -82,11 +82,12 @@ struct Request {
     attachments: Option<Vec<chrono_protocol_mls::binding::AttachmentManifest>>,
     control: Option<chrono_protocol_mls::binding::MessageControl>,
     operation: String,
-    #[serde(
-        default,
-        deserialize_with = "chrono_protocol_mls::binding::secret_bytes::deserialize_option"
-    )]
-    state: Option<Vec<u8>>,
+    /// `None`: the key is absent. `Some(None)`: `"state": null`. The separate
+    /// entry rejects any `state` key, null included, from this single parse.
+    /// Zeroizing while serde still owns it: a later field error drops the
+    /// partly built request without running `Drop for Request`.
+    #[serde(default, deserialize_with = "deserialize_present_state")]
+    state: PresentState,
     identity: Option<Vec<u8>>,
     group_id: Option<Vec<u8>>,
     peer_identity: Option<Vec<u8>>,
@@ -145,8 +146,10 @@ impl Drop for ExportRequest {
 
 impl Drop for Request {
     fn drop(&mut self) {
+        if let Some(Some(state)) = &mut self.state {
+            state.zeroize();
+        }
         for value in [
-            &mut self.state,
             &mut self.identity,
             &mut self.group_id,
             &mut self.peer_identity,
@@ -309,12 +312,24 @@ impl Zeroize for OwnedEncodedState {
     }
 }
 
+/// The request's `state` key: absent, null, or wiped-on-drop bytes.
+type PresentState = Option<Option<Zeroizing<Vec<u8>>>>;
+
+// Any present `state` key becomes `Some`, so absence and null stay distinct.
+fn deserialize_present_state<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<PresentState, D::Error> {
+    chrono_protocol_mls::binding::secret_bytes::deserialize_option(deserializer)
+        .map(|state| Some(state.map(Zeroizing::new)))
+}
+
 fn validate_fields(
     request: &Request,
     operation: OperationName,
     borrowed_state_present: bool,
 ) -> Result<(), Error> {
-    if request.state.is_some() && borrowed_state_present {
+    let inline_state = matches!(request.state, Some(Some(_)));
+    if inline_state && borrowed_state_present {
         return Err(Error::InvalidInput);
     }
     if operation.takes_attachments() != request.attachments.is_some()
@@ -326,7 +341,7 @@ fn validate_fields(
     }
     // In `operation::Field` order.
     let present: operation::Presence = [
-        request.state.is_some() || borrowed_state_present,
+        inline_state || borrowed_state_present,
         request.identity.is_some(),
         request.group_id.is_some(),
         request.peer_identity.is_some(),
@@ -358,7 +373,8 @@ fn decode_state(
     let owned_state = request
         .state
         .take()
-        .map(|bytes| Zeroizing::new(OwnedEncodedState(bytes)));
+        .flatten()
+        .map(|mut bytes| Zeroizing::new(OwnedEncodedState(std::mem::take(&mut *bytes))));
     let decoded = (|| {
         let encoded = borrowed_state
             .or_else(|| owned_state.as_ref().map(|value| value.as_slice()))
@@ -528,16 +544,9 @@ pub unsafe extern "C" fn st_mls_evaluate_separate(
     let result = catch_unwind(|| {
         // SAFETY: caller guarantees live readable ranges, limits checked above.
         let bytes = unsafe { std::slice::from_raw_parts(metadata, metadata_len) };
-        let forbidden_state = serde_json::from_slice::<
-            std::collections::BTreeMap<String, serde::de::IgnoredAny>,
-        >(bytes)
-        .map(|fields| fields.contains_key("state"))
-        .unwrap_or(true);
-        let request = if forbidden_state {
-            Err(())
-        } else {
-            serde_json::from_slice::<Request>(bytes).map_err(|_| ())
-        };
+        // One parse. `state: None` means the key is absent; a present key,
+        // null included, is refused as before.
+        let request = serde_json::from_slice::<Request>(bytes).map_err(|_| ());
         let mut response = match request {
             Ok(request) if request.state.is_none() => {
                 let borrowed_state = if state_len == 0 {

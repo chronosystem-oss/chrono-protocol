@@ -367,7 +367,8 @@ impl Snapshot {
 
     // Same JSON representation and bound as encode_secret, without allocating
     // a full serialized secret merely to discard it before the host commit.
-    fn encoded_size(&self) -> Result<usize> {
+    // Everything but kv: the legacy size with an empty kv array counted as 0.
+    fn fixed_encoded_size(&self) -> Result<usize> {
         let mut metadata = self.clone();
         metadata.kv = SharedMap::default();
         metadata.known_groups = Arc::new(Vec::new());
@@ -380,10 +381,17 @@ impl Snapshot {
                 .map_err(|_| Error::InvalidInput)?
                 .len(),
         };
-        let size = meta_len
+        meta_len
             .checked_sub(4)
             .and_then(|n| n.checked_add(pins_len))
-            .and_then(|n| self.kv.json_array_len().and_then(|kv| n.checked_add(kv)))
+            .ok_or(Error::InvalidInput)
+    }
+
+    /// Exact legacy JSON size, counting every value byte.
+    fn encoded_size(&self) -> Result<usize> {
+        let size = self
+            .fixed_encoded_size()?
+            .checked_add(self.kv.json_array_len().ok_or(Error::InvalidInput)?)
             .ok_or(Error::InvalidInput)?;
         if size > MAX_SNAPSHOT {
             return Err(Error::InvalidInput);
@@ -398,8 +406,14 @@ impl Snapshot {
         );
         Ok(())
     }
+    /// Same accept/reject decision as `encoded_size() <= MAX_SNAPSHOT`. The kv
+    /// bound decides without reading values; only a bound above the limit
+    /// counts the exact size.
     fn validate_encoded_size(&self) -> Result<()> {
-        self.encoded_size().map(|_| ())
+        self.kv
+            .json_array_len_within(self.fixed_encoded_size()?, MAX_SNAPSHOT)
+            .map(|_| ())
+            .ok_or(Error::InvalidInput)
     }
 
     pub fn decode_secret(bytes: &[u8]) -> Result<Self> {

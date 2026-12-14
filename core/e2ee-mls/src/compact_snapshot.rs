@@ -26,14 +26,13 @@ pub(super) fn encode(snapshot: &Snapshot) -> Result<Vec<u8>> {
     let metadata = Zeroizing::new(serde_json::to_vec(&metadata).map_err(|_| Error::InvalidInput)?);
     // The serialized metadata already includes the exact pins and an empty
     // kv array. Replace those two brackets with the full logical JSON size.
-    let logical = metadata
+    // The bound decides without reading values; only a bound above the limit
+    // counts the exact size.
+    metadata
         .len()
         .checked_sub(2)
-        .and_then(|n| n.checked_add(snapshot.kv.json_array_len()?))
+        .and_then(|fixed| snapshot.kv.json_array_len_within(fixed, MAX_SNAPSHOT))
         .ok_or(Error::InvalidInput)?;
-    if logical > MAX_SNAPSHOT {
-        return Err(Error::InvalidInput);
-    }
     let metadata_length = u32::try_from(metadata.len()).map_err(|_| Error::InvalidInput)?;
     let count = u32::try_from(snapshot.kv.len()).map_err(|_| Error::InvalidInput)?;
     let mut length = HEADER
@@ -126,7 +125,7 @@ pub(super) fn decode_unvalidated(input: &[u8]) -> Result<Snapshot> {
     if !snapshot.kv.is_empty() {
         return Err(Error::InvalidInput);
     }
-    snapshot.refresh_known_groups_json_len()?;
+    // encoded_size counts the pins itself; validate_decoded_loading caches them once.
     let fixed_logical = snapshot
         .encoded_size()?
         .checked_sub(2)
@@ -138,10 +137,7 @@ pub(super) fn decode_unvalidated(input: &[u8]) -> Result<Snapshot> {
         let key = cursor.take(key_len)?;
         let value = cursor.take(value_len)?;
         values.push(key, value).map_err(|_| Error::InvalidInput)?;
-        let logical = fixed_logical
-            .checked_add(values.json_array_len().ok_or(Error::InvalidInput)?)
-            .ok_or(Error::InvalidInput)?;
-        if logical > MAX_SNAPSHOT {
+        if !values.fits(fixed_logical, MAX_SNAPSHOT) {
             return Err(Error::InvalidInput);
         }
     }
@@ -153,7 +149,8 @@ pub(super) fn decode_unvalidated(input: &[u8]) -> Result<Snapshot> {
 }
 
 pub(super) fn decode(input: &[u8]) -> Result<Snapshot> {
-    let snapshot = decode_unvalidated(input)?.validate_decoded()?;
-    snapshot.validate_encoded_size()?;
-    Ok(snapshot)
+    // decode_unvalidated already bounded fixed_logical plus every value by
+    // MAX_SNAPSHOT, and validation changes no serialized field (the hints and
+    // the cached pin length are serde(skip)), so the size is not checked again.
+    decode_unvalidated(input)?.validate_decoded()
 }

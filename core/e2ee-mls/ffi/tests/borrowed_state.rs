@@ -122,6 +122,15 @@ fn forbidden_state_keys_unknown_fields_and_operation_masks_fail_closed() {
         br#"{"operation":"inspect_groups","state":[]}"#,
         br#"{"operation":"inspect_groups","state":null,"state":[1]}"#,
         br#"{"operation":"inspect_groups","\u0073tate":null}"#,
+        br#"{"state":[1],"operation":"inspect_groups"}"#,
+        br#"{"state":null,"operation":"inspect_groups"}"#,
+        br#"{"operation":"inspect_groups","state":{}}"#,
+        br#"["operation","inspect_groups"]"#,
+        br#""inspect_groups""#,
+        br#"{"operation":"inspect_groups""#,
+        br#"{"operation":"inspect_groups"} {}"#,
+        br#"[null,null,"inspect_groups",null,null,null,null,null,null,null,null,null,null,null,null]"#,
+        br#"[null,null,"inspect_groups"]"#,
         br#"{"operation":"inspect_groups","unexpected":1}"#,
         br#"{"operation":"inspect_groups","body":[1]}"#,
         br#"{"operation":"bootstrap_bound","identity":[1]}"#,
@@ -177,4 +186,17 @@ fn mixed_abi_real_crypto_tamper_and_retry_preserve_borrowed_snapshot() {
     assert!(peer.as_slice() == before.as_slice());
     let replay = separate(&metadata, &accepted.state());
     assert!(replay.response()["status"] != 0 && replay.0.state.len == 0);
+}
+#[test]
+fn legacy_entry_still_treats_a_null_state_as_absent() {
+    let state = Zeroizing::new(formal_state().encode_secret().unwrap());
+    for operation in ["bootstrap", "inspect_groups", "public_identity"] {
+        let absent = legacy(json!({"operation":operation,"identity":[1]}));
+        let null = legacy(json!({"operation":operation,"identity":[1],"state":null}));
+        assert_eq!(absent["status"], null["status"], "{operation}");
+    }
+    let with_state = legacy(json!({"operation":"public_identity","state":state.as_slice()}));
+    assert_eq!(with_state["status"], 0);
+    let separate_ok = separate(br#"{"operation":"public_identity"}"#, &state);
+    assert_eq!(separate_ok.response()["status"], 0);
 }
