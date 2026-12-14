@@ -569,3 +569,90 @@ fn truncated_c_abi_cipher_is_status_two_without_published_plaintext() {
         assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
     }
 }
+
+#[test]
+fn verified_file_digest_matches_libsodium_across_frame_boundaries() {
+    for size in [0, CHUNK, CHUNK + 1, 4 * CHUNK + 1] {
+        let d = Dir::new();
+        let plain = vec![0x39; size];
+        std::fs::write(d.p("in"), &plain).unwrap();
+        let digest = chrono_protocol_media::transform_file_verified(
+            &d.p("in"),
+            &d.p("cipher"),
+            &[7; 32],
+            &binding(),
+            Purpose::Media,
+            size as u64,
+            false,
+            None,
+        )
+        .unwrap();
+        let file = std::fs::File::open(d.p("cipher")).unwrap();
+        assert_eq!(
+            digest,
+            chrono_protocol_media::ciphertext_digest(file).unwrap()
+        );
+        let opened = chrono_protocol_media::transform_file_verified(
+            &d.p("cipher"),
+            &d.p("out"),
+            &[7; 32],
+            &binding(),
+            Purpose::Media,
+            size as u64,
+            true,
+            Some(&digest),
+        )
+        .unwrap();
+        assert_eq!(opened, digest);
+        assert_eq!(std::fs::read(d.p("out")).unwrap(), plain);
+    }
+}
+
+#[test]
+fn large_file_cancellation_and_wrong_digest_leave_no_stage() {
+    let d = Dir::new();
+    let size = 4 * CHUNK;
+    std::fs::write(d.p("in"), vec![0x39; size]).unwrap();
+    let mut calls = 0;
+    let result = chrono_protocol_media::transform_file_cancellable(
+        &d.p("in"),
+        &d.p("cipher"),
+        &[7; 32],
+        &binding(),
+        Purpose::Media,
+        size as u64,
+        false,
+        None,
+        &mut || {
+            calls += 1;
+            calls >= 6
+        },
+    );
+    assert_eq!(result, Err(Error::Cancelled));
+    assert_eq!(std::fs::read_dir(&d.0).unwrap().count(), 1);
+    let mut digest = chrono_protocol_media::transform_file_verified(
+        &d.p("in"),
+        &d.p("cipher"),
+        &[7; 32],
+        &binding(),
+        Purpose::Media,
+        size as u64,
+        false,
+        None,
+    )
+    .unwrap();
+    digest[0] ^= 1;
+    let result = chrono_protocol_media::transform_file_verified(
+        &d.p("cipher"),
+        &d.p("out"),
+        &[7; 32],
+        &binding(),
+        Purpose::Media,
+        size as u64,
+        true,
+        Some(&digest),
+    );
+    assert_eq!(result, Err(Error::Rejected));
+    assert!(!d.p("out").exists());
+    assert_eq!(std::fs::read_dir(&d.0).unwrap().count(), 2);
+}

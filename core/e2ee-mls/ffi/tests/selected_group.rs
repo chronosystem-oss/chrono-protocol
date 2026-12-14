@@ -309,3 +309,142 @@ fn group_export_secret_crosses_both_abis_without_state_and_rejects_bad_fields() 
         json!({"operation":"group_export_secret","state":a,"group_id":vec![57;16],"export":export}),
     );
 }
+
+fn binary_message(
+    metadata: &[u8],
+    state: &[u8],
+    payload: &[u8],
+) -> (Value, Zeroizing<Vec<u8>>, Zeroizing<Vec<u8>>) {
+    use chrono_protocol_mls_ffi::{st_mls_evaluate_message, st_mls_free_message};
+    // SAFETY: inputs live throughout the call. Copy every output before freeing the result once.
+    unsafe {
+        let result = st_mls_evaluate_message(
+            metadata.as_ptr(),
+            metadata.len(),
+            state.as_ptr(),
+            state.len(),
+            payload.as_ptr(),
+            payload.len(),
+        );
+        let response: Value = serde_json::from_slice(std::slice::from_raw_parts(
+            result.response.ptr,
+            result.response.len,
+        ))
+        .unwrap();
+        let next =
+            Zeroizing::new(std::slice::from_raw_parts(result.state.ptr, result.state.len).to_vec());
+        let output = Zeroizing::new(
+            std::slice::from_raw_parts(result.payload.ptr, result.payload.len).to_vec(),
+        );
+        st_mls_free_message(result);
+        if response["status"] != 0 {
+            assert!(
+                next.is_empty() && output.is_empty() && response.as_object().unwrap().len() == 1
+            );
+        }
+        (response, next, output)
+    }
+}
+
+#[test]
+fn binary_group_message_preserves_binding_report_and_replay_checks() {
+    let (a, b) = fixture();
+    let meta = serde_json::to_vec(
+        &json!({"operation":"group_send_bound","group_id":vec![56;16],"binding":routing(0)}),
+    )
+    .unwrap();
+    let (sent, next, wire) = binary_message(&meta, &bytes(&a), b"dummy");
+    assert!(sent["status"] == 0 && sent["wire"] == json!([]) && sent.get("state").is_none());
+    assert!(next.starts_with(b"STMLSC20") && !wire.is_empty());
+    let epoch = sent["epoch"].as_u64().unwrap();
+    assert!(sent["effective_binding"] == json!(routing(epoch)));
+    let receive = |binding: RoutingBinding| {
+        serde_json::to_vec(
+            &json!({"operation":"group_receive_bound","group_id":vec![56;16],"binding":binding}),
+        )
+        .unwrap()
+    };
+    let mut wrong = routing(epoch);
+    wrong.logical_id = vec![99; 16];
+    let peer = bytes(&b);
+    assert!(binary_message(&receive(wrong), &peer, &wire).0["status"] != 0);
+    let meta = receive(routing(epoch));
+    let mut bad = wire.clone();
+    *bad.last_mut().unwrap() ^= 1;
+    assert!(binary_message(&meta, &peer, &bad).0["status"] != 0);
+    let (got, after, plain) = binary_message(&meta, &peer, &wire);
+    assert!(got["status"] == 0 && got["plaintext"] == json!([]) && plain.as_slice() == b"dummy");
+    assert!(got["report_signature"].as_array().unwrap().len() == 64);
+    assert!(got["report_nonce"].as_array().unwrap().len() == 32);
+    assert!(binary_message(&meta, &after, &wire).0["status"] != 0);
+    let old = separate(
+        json!({"operation":"group_receive_bound","state":b,"group_id":vec![56;16],"binding":routing(epoch),"wire":wire.as_slice()}),
+    );
+    assert!(
+        old["plaintext"] == json!(b"dummy") && old["report_signature"] == got["report_signature"]
+    );
+    assert!(bytes(&old["state"]).as_slice() == after.as_slice());
+}
+
+#[test]
+fn binary_message_rejects_ambiguous_metadata_and_invalid_ranges() {
+    use chrono_protocol_mls_ffi::{st_mls_evaluate_message, st_mls_free_message};
+    let (a, _) = fixture();
+    let state = bytes(&a);
+    for metadata in [
+        br#"{"operation":"send","body":null}"#.as_slice(),
+        br#"{"operation":"send","\u0073tate":null}"#,
+        br#"{"operation":"send","wire":[]}"#,
+        br#"{"operation":"send","operation":"receive"}"#,
+        br#"{"operation":"key_package"}"#,
+        br#"{"operation":"group_send_bound"}"#,
+        br#"{"operation":"send"}"#,
+        b"[]",
+    ] {
+        assert!(binary_message(metadata, &state, b"dummy").0["status"] != 0);
+    }
+    let meta = br#"{"operation":"send"}"#;
+    for (ptr, len) in [(std::ptr::null(), 1), (meta.as_ptr(), usize::MAX)] {
+        // SAFETY: invalid lengths are refused before forming a payload slice.
+        unsafe {
+            let out = st_mls_evaluate_message(
+                meta.as_ptr(),
+                meta.len(),
+                state.as_ptr(),
+                state.len(),
+                ptr,
+                len,
+            );
+            assert!(out.state.len == 0 && out.payload.len == 0);
+            assert!(
+                std::slice::from_raw_parts(out.response.ptr, out.response.len)
+                    == br#"{"status":1}"#
+            );
+            st_mls_free_message(out);
+        }
+    }
+}
+
+#[test]
+fn binary_message_roundtrips_empty_and_non_utf8_bodies() {
+    let a = ok(json!({"operation":"bootstrap","identity":[65]}));
+    let b = ok(json!({"operation":"bootstrap","identity":[66]}));
+    let kp = ok(json!({"operation":"key_package","state":b["state"]}));
+    let open = ok(
+        json!({"operation":"open","state":a["state"],"group_id":[71],"peer_identity":[66],"key_package":kp["wire"]}),
+    );
+    let merged = ok(json!({"operation":"merge","state":open["state"]}));
+    let joined = ok(
+        json!({"operation":"join","state":kp["state"],"group_id":[71],"peer_identity":[65],"welcome":open["welcome"]}),
+    );
+    let mut sender = bytes(&merged["state"]);
+    let mut peer = bytes(&joined["state"]);
+    for body in [b"".as_slice(), &[0xff, 0, 0x80]] {
+        let (sent, next, wire) = binary_message(br#"{"operation":"send"}"#, &sender, body);
+        assert!(sent["status"] == 0 && sent["wire"] == json!([]) && !wire.is_empty());
+        sender = next;
+        let (got, next, plain) = binary_message(br#"{"operation":"receive"}"#, &peer, &wire);
+        assert!(got["status"] == 0 && got["plaintext"] == json!([]) && plain.as_slice() == body);
+        peer = next;
+    }
+}

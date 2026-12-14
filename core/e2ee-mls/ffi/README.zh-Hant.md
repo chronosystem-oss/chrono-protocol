@@ -14,6 +14,8 @@
 
 成功不代表獲准採用結果。merge／clear服從驗證協定和持久協調策略。C/C++及有界語料是公開虛構範例，不是任意簽章或正式註冊API。
 
+1.4.0 的 `st_mls_evaluate_message` 使用獨立緩衝區接收本文或密文。成功時，wire 或 plaintext 空陣列標明 payload 對應的欄位。使用 `st_mls_free_message` 一次釋放整個結果。
+
 ## 必要契約與注意事項
 
 結果為暫時值。驗證帳號／裝置與固定對方金鑰，檢查owner/generation／revision CAS，原子儲存加密state/outbox/history後才傳送、更新UI或ACK。衝突後重讀重算；空state是不替換，不是刪除。勿記錄秘密或明文，原生操作在UI執行緒外執行。

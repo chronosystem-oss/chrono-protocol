@@ -9,6 +9,7 @@
 
 //! Directory-FD anchored no-follow IO, private staging and no-replace publication.
 use crate::{Binding, Error, Purpose, Result};
+use sha2::{Digest, Sha256};
 use std::ffi::CString;
 use std::fs::File;
 use std::io::Read;
@@ -288,8 +289,18 @@ pub fn transform_file(
     expected: u64,
     decrypt: bool,
 ) -> Result<()> {
-    transform_file_verified(
-        input, output, key, binding, purpose, expected, decrypt, None,
+    // This entry point has no manifest digest input or output. Secretstream
+    // authentication and the staging/publication checks still apply.
+    transform(
+        input,
+        output,
+        key,
+        binding,
+        purpose,
+        expected,
+        decrypt,
+        DigestMode::Skip,
+        &mut || false,
     )
     .map(|_| ())
 }
@@ -334,6 +345,37 @@ pub fn transform_file_cancellable(
     expected_digest: Option<&[u8; 32]>,
     should_cancel: &mut dyn FnMut() -> bool,
 ) -> Result<[u8; 32]> {
+    transform(
+        input,
+        output,
+        key,
+        binding,
+        purpose,
+        expected,
+        decrypt,
+        DigestMode::Compute(expected_digest),
+        should_cancel,
+    )?
+    .ok_or(Error::Provider)
+}
+
+enum DigestMode<'a> {
+    Skip,
+    Compute(Option<&'a [u8; 32]>),
+}
+
+#[allow(clippy::too_many_arguments)]
+fn transform(
+    input: &Path,
+    output: &Path,
+    key: &[u8; 32],
+    binding: &Binding,
+    purpose: Purpose,
+    expected: u64,
+    decrypt: bool,
+    mode: DigestMode<'_>,
+    should_cancel: &mut dyn FnMut() -> bool,
+) -> Result<Option<[u8; 32]>> {
     let cancel = crate::cancel::Check::new(should_cancel);
     cancel.check()?;
     let (in_dir, in_name) = parent(input)?;
@@ -344,56 +386,40 @@ pub fn transform_file_cancellable(
         return Err(Error::Input);
     }
     let (mut stage, out_name) = make_stage(output)?;
-    let digest;
-    if decrypt {
-        let mut source = DigestReader {
-            source: crate::cancel::Reader {
-                inner: &mut source,
-                check: &cancel,
-            },
-            digest: crate::sodium::Digest::new()?,
+    let reader = crate::cancel::Reader {
+        inner: &mut source,
+        check: &cancel,
+    };
+    let writer = crate::cancel::Writer {
+        inner: &mut stage.file,
+        check: &cancel,
+    };
+    let mut digest = match mode {
+        DigestMode::Skip => None,
+        DigestMode::Compute(_) => Some(FileDigest::new(expected)),
+    };
+    let result = if decrypt {
+        let input = DigestIo {
+            inner: reader,
+            digest: digest.as_mut(),
         };
-        cancel.translate(crate::open(
-            &mut source,
-            crate::cancel::Writer {
-                inner: &mut stage.file,
-                check: &cancel,
-            },
-            key,
-            binding,
-            purpose,
-            expected,
-        ))?;
-        digest = source.digest.finish()?;
-        if let Some(wanted) = expected_digest {
-            if !crate::sodium::digest_equal(&digest, wanted) {
+        cancel.translate(crate::open(input, writer, key, binding, purpose, expected))
+    } else {
+        let output = DigestIo {
+            inner: writer,
+            digest: digest.as_mut(),
+        };
+        cancel.translate(crate::seal(reader, output, key, binding, purpose, expected))
+    };
+    let digest = digest.map(FileDigest::finish).transpose();
+    result?;
+    let digest = digest?;
+    if decrypt {
+        if let DigestMode::Compute(Some(wanted)) = mode {
+            if !crate::sodium::digest_equal(digest.as_ref().ok_or(Error::Provider)?, wanted) {
                 return Err(Error::Rejected);
             }
         }
-    } else {
-        cancel.translate(crate::seal(
-            crate::cancel::Reader {
-                inner: &mut source,
-                check: &cancel,
-            },
-            crate::cancel::Writer {
-                inner: &mut stage.file,
-                check: &cancel,
-            },
-            key,
-            binding,
-            purpose,
-            expected,
-        ))?;
-        let mut reader = DigestReader {
-            source: crate::cancel::Reader {
-                inner: child(&stage.dir, &stage.name, libc::O_RDONLY, 0)?,
-                check: &cancel,
-            },
-            digest: crate::sodium::Digest::new()?,
-        };
-        cancel.translate(std::io::copy(&mut reader, &mut std::io::sink()).map_err(Error::from))?;
-        digest = reader.digest.finish()?;
     }
     cancel.check()?;
     stage.file.sync_all()?;
@@ -465,21 +491,84 @@ pub(crate) fn write_encrypted_output(
     Ok(digest)
 }
 
-struct DigestReader<R: Read> {
-    source: R,
-    digest: crate::sodium::Digest,
+// Pipeline large ciphertext frames with the next secretstream operation.
+// Only owned ciphertext crosses threads. Keep callbacks and file descriptors
+// on the caller thread, and join even on rejection or cancellation.
+enum FileDigest {
+    Inline(Sha256),
+    Worker(
+        std::sync::mpsc::SyncSender<Vec<u8>>,
+        std::thread::JoinHandle<[u8; 32]>,
+    ),
 }
-impl<R: Read> Read for DigestReader<R> {
-    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
-        let n = self.source.read(out)?;
-        // A Read that reports n > out.len() is broken; fail as an I/O error.
-        let filled = out
+
+impl FileDigest {
+    fn new(size: u64) -> Self {
+        if size >= 4 * crate::CHUNK as u64 {
+            let (tx, rx) = std::sync::mpsc::sync_channel::<Vec<u8>>(1);
+            if let Ok(handle) = std::thread::Builder::new().spawn(move || {
+                let mut hash = Sha256::new();
+                for bytes in rx {
+                    hash.update(bytes);
+                }
+                hash.finalize().into()
+            }) {
+                return Self::Worker(tx, handle);
+            }
+        }
+        Self::Inline(Sha256::new())
+    }
+
+    fn update(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        match self {
+            Self::Inline(hash) => hash.update(bytes),
+            Self::Worker(tx, _) => tx
+                .send(bytes.to_vec())
+                .map_err(|_| std::io::Error::other("digest worker stopped"))?,
+        }
+        Ok(())
+    }
+
+    fn finish(self) -> Result<[u8; 32]> {
+        match self {
+            Self::Inline(hash) => Ok(hash.finalize().into()),
+            Self::Worker(tx, handle) => {
+                drop(tx);
+                handle.join().map_err(|_| Error::Provider)
+            }
+        }
+    }
+}
+
+// Hash only ciphertext actually transferred, including framing and short writes.
+struct DigestIo<'a, T> {
+    inner: T,
+    digest: Option<&'a mut FileDigest>,
+}
+impl<T> DigestIo<'_, T> {
+    fn record(&mut self, bytes: &[u8], n: usize) -> std::io::Result<usize> {
+        let transferred = bytes
             .get(..n)
-            .ok_or_else(|| std::io::Error::other("read overran buffer"))?;
-        self.digest
-            .update(filled)
-            .map_err(|_| std::io::Error::other("provider rejected"))?;
+            .ok_or_else(|| std::io::Error::other("invalid transfer length"))?;
+        if let Some(digest) = &mut self.digest {
+            digest.update(transferred)?;
+        }
         Ok(n)
+    }
+}
+impl<R: Read> Read for DigestIo<'_, R> {
+    fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.inner.read(out)?;
+        self.record(out, n)
+    }
+}
+impl<W: std::io::Write> std::io::Write for DigestIo<'_, W> {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        let n = self.inner.write(bytes)?;
+        self.record(bytes, n)
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.inner.flush()
     }
 }
 
@@ -491,4 +580,26 @@ pub(crate) fn open_input(input: &Path) -> Result<File> {
         return Err(Error::Input);
     }
     Ok(file)
+}
+
+#[cfg(test)]
+mod digest_tests {
+    use super::*;
+    use std::io::Write;
+
+    #[test]
+    fn short_write_hashes_only_the_accepted_prefix() {
+        let mut bytes = [0; 3];
+        let mut hash = FileDigest::new(3);
+        let mut writer = DigestIo {
+            inner: &mut bytes[..],
+            digest: Some(&mut hash),
+        };
+        assert_eq!(writer.write(b"abcdef").unwrap(), 3);
+        assert_eq!(writer.write(b"def").unwrap(), 0);
+        assert_eq!(
+            hash.finish().unwrap(),
+            <[u8; 32]>::from(Sha256::digest(b"abc"))
+        );
+    }
 }

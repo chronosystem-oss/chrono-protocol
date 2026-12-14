@@ -721,7 +721,17 @@
     "tests/ffi_mutation_probe.c",
     "tests/fifo_probe.c"
   ],
-  "repositoryOnlyFiles": [],
+  "repositoryOnlyFiles": [
+    "experiments/pairwise/Cargo.lock",
+    "experiments/pairwise/Cargo.toml",
+    "experiments/pairwise/README.md",
+    "experiments/pairwise/cached_lab.py",
+    "experiments/pairwise/differential.rs",
+    "experiments/pairwise/short_mac.rs",
+    "experiments/pairwise/sign_test.rs",
+    "experiments/pairwise/src/main.rs",
+    "experiments/pairwise/verify_patch.py"
+  ],
   "publicFixtureSHA256": {
     "core/e2ee-mls/vendor/ed25519_dalek/src/lib.rs": "6fb99fb76beff381b060d79c922284d4f0b635e83b15c3bd8adbef747ab60e63",
     "core/e2ee-mls/vendor/ed25519_dalek/tests/examples/pkcs8-v1.der": "80b885d1af82668ad76d1c5a1a916b5bfc23d247e2f7f450e45b5c1024843e96",

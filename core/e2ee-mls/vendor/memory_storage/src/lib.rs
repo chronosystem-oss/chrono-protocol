@@ -108,7 +108,7 @@ impl MemoryStorage {
         value: Vec<u8>,
     ) -> Result<(), <Self as StorageProvider<CURRENT_VERSION>>::Error> {
         let mut values = self.values.write().unwrap();
-        let storage_key = build_key_from_vec::<VERSION>(label, key.to_vec());
+        let storage_key = build_key_from_bytes::<VERSION>(label, key);
 
         #[cfg(feature = "test-utils")]
         log::debug!("  write key: {}", hex::encode(&storage_key));
@@ -125,7 +125,7 @@ impl MemoryStorage {
         value: Vec<u8>,
     ) -> Result<(), <Self as StorageProvider<CURRENT_VERSION>>::Error> {
         let mut values = self.values.write().unwrap();
-        let storage_key = build_key_from_vec::<VERSION>(label, key.to_vec());
+        let storage_key = build_key_from_bytes::<VERSION>(label, key);
 
         #[cfg(feature = "test-utils")]
         log::debug!("  write key: {}", hex::encode(&storage_key));
@@ -152,7 +152,7 @@ impl MemoryStorage {
         value: Vec<u8>,
     ) -> Result<(), <Self as StorageProvider<CURRENT_VERSION>>::Error> {
         let mut values = self.values.write().unwrap();
-        let storage_key = build_key_from_vec::<VERSION>(label, key.to_vec());
+        let storage_key = build_key_from_bytes::<VERSION>(label, key);
 
         #[cfg(feature = "test-utils")]
         log::debug!("  write key: {}", hex::encode(&storage_key));
@@ -182,7 +182,7 @@ impl MemoryStorage {
         key: &[u8],
     ) -> Result<Option<V>, <Self as StorageProvider<CURRENT_VERSION>>::Error> {
         let values = self.values.read().unwrap();
-        let storage_key = build_key_from_vec::<VERSION>(label, key.to_vec());
+        let storage_key = build_key_from_bytes::<VERSION>(label, key);
 
         #[cfg(feature = "test-utils")]
         log::debug!("  read key: {}", hex::encode(&storage_key));
@@ -208,9 +208,7 @@ impl MemoryStorage {
     ) -> Result<Vec<V>, <Self as StorageProvider<CURRENT_VERSION>>::Error> {
         let values = self.values.read().unwrap();
 
-        let mut storage_key = label.to_vec();
-        storage_key.extend_from_slice(key);
-        storage_key.extend_from_slice(&u16::to_be_bytes(VERSION));
+        let storage_key = build_key_from_bytes::<VERSION>(label, key);
 
         #[cfg(feature = "test-utils")]
         log::debug!("  read list key: {}", hex::encode(&storage_key));
@@ -237,9 +235,7 @@ impl MemoryStorage {
     ) -> Result<(), <Self as StorageProvider<CURRENT_VERSION>>::Error> {
         let mut values = self.values.write().unwrap();
 
-        let mut storage_key = label.to_vec();
-        storage_key.extend_from_slice(key);
-        storage_key.extend_from_slice(&u16::to_be_bytes(VERSION));
+        let storage_key = build_key_from_bytes::<VERSION>(label, key);
 
         #[cfg(feature = "test-utils")]
         log::debug!("  delete key: {}", hex::encode(&storage_key));
@@ -1321,8 +1317,13 @@ impl StorageProvider<CURRENT_VERSION> for MemoryStorage {
 
 /// Build a key with version and label.
 fn build_key_from_vec<const V: u16>(label: &[u8], key: Vec<u8>) -> Vec<u8> {
-    let mut key_out = label.to_vec();
-    key_out.extend_from_slice(&key);
+    build_key_from_bytes::<V>(label, &key)
+}
+
+fn build_key_from_bytes<const V: u16>(label: &[u8], key: &[u8]) -> Vec<u8> {
+    let mut key_out = Vec::with_capacity(label.len() + key.len() + 2);
+    key_out.extend_from_slice(label);
+    key_out.extend_from_slice(key);
     key_out.extend_from_slice(&u16::to_be_bytes(V));
     key_out
 }

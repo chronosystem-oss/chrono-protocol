@@ -1427,7 +1427,10 @@ fn evaluate_with_context(
                     let signed =
                         report_tag::signed_bytes(binding, &report_tag::commitment(&nonce, body)?)?;
                     #[allow(unused_mut)]
-                    let mut signature = base.sign_validated(&signed)?;
+                    // read_operation_signer already checked this snapshot's scheme
+                    // and public identity. Reuse its operation-local signer for both
+                    // signatures. Each sign still checks the seed and public key.
+                    let mut signature = signer.sign(&signed).map_err(|_| Error::CryptoRejected)?;
                     #[cfg(test)]
                     if report_tag::CORRUPT_SIGNATURE.with(|flag| flag.get()) {
                         signature[0] ^= 1;

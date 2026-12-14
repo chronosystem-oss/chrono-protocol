@@ -101,3 +101,11 @@ Unchanged: storage keys (still serde_json), list values (`append`/`remove_item`/
 Writing uses one pass into a buffer that grows by copying into a larger allocation and wiping the old one, and returns an allocation of the exact length, so no freed allocation keeps a copy of secret bytes. `decode_entity_value` exposes the same read for diagnostics and tests. Error values carry no decoded bytes. Byte strings are read from the bytes, packed-u8 or general seq form, because `tls_codec::VLBytes` accepts each. A 1-byte element can describe a large default value, so decoded memory can exceed the input by more than with JSON; the input stays bounded by the snapshot size limit. `u128`/`i128` are not supported (no stored OpenMLS type uses them).
 
 Measured on the root benchmark (1:1 send and receive through `st_mls_evaluate_separate`, release, same machine, alternating with the previous build): 0.357 ms → 0.182 ms per message pair, state 34.8 KB → 12.9 KB. A state written by the previous version keeps its unchanged JSON values until OpenMLS rewrites them (0.32 ms per pair until then).
+
+## File and message I/O update (1.3.0)
+
+Storage key assembly borrows the serialized bytes and allocates the full key once.
+The JSON budget counts decimal digits in bounded 16 KiB blocks using u16 partial
+sums. Shared values and binary encoder scratch buffers use zeroize on the aligned
+u128 middle and both byte edges. Unused capacity is still erased before release.
+Storage key bytes, entity encodings and the logical size limit are unchanged.

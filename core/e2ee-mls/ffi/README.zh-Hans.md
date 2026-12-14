@@ -14,6 +14,8 @@
 
 成功不代表获准采用结果。merge／clear服从认证协议和持久协调策略。C/C++及有界语料是公开虚构样例，不是任意签名或生产注册API。
 
+1.4.0 的 `st_mls_evaluate_message` 通过单独的缓冲区接收正文或密文。成功时，wire 或 plaintext 空数组标明 payload 对应的字段。使用 `st_mls_free_message` 一次释放整个结果。
+
 ## 必要契约与注意事项
 
 结果为临时值。认证账户／设备与固定对方密钥，检查owner/generation／revision CAS，原子保存加密state/outbox/history后才发送、更新UI或ACK。冲突后重读重算；空state是不替换，不是删除。勿记录秘密或明文，原生操作在UI线程外执行。

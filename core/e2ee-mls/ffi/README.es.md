@@ -14,6 +14,8 @@
 
 Éxito no autoriza adopción. merge/clear obedecen protocolo autenticado y conciliación durable. C/C++ y corpus acotado son fixtures públicos, no API de firma arbitraria ni registro productivo.
 
+Desde la versión 1.4.0, `st_mls_evaluate_message` recibe el cuerpo o el mensaje cifrado en un búfer separado. Si la operación tiene éxito, el array vacío wire o plaintext indica el contenido de payload. Libere el resultado completo una sola vez con `st_mls_free_message`.
+
 ## Contratos y precauciones
 
 Los resultados son provisionales. Autentique cuenta/dispositivo y claves del par; compruebe owner/generation/revisión CAS y confirme estado cifrado/outbox/historial atómicamente antes de enviar, UI o ACK. Ante conflicto, relea/reevalúe. Estado vacío no reemplaza ni borra. No registre secretos ni claro; ejecute nativo fuera de UI.

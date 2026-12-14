@@ -14,6 +14,8 @@
 
 Réussir n’autorise pas l’adoption. merge/clear suivent protocole authentifié et réconciliation durable. C/C++ et corpus borné sont des fixtures publiques, pas des API de signature arbitraire ou d’enrôlement produit.
 
+Depuis la version 1.4.0, `st_mls_evaluate_message` reçoit le corps ou le chiffré dans un tampon distinct. En cas de succès, le tableau vide wire ou plaintext désigne le contenu de payload. Libérez le résultat entier une seule fois avec `st_mls_free_message`.
+
 ## Contrats et précautions
 
 Les résultats sont provisoires. Authentifiez compte/appareil et clés du pair ; contrôlez owner/generation/révision CAS et validez atomiquement état chiffré/outbox/historique avant envoi, UI ou ACK. Un conflit exige relecture/réévaluation. Un état vide ne remplace rien, il ne supprime pas. Ne journalisez ni secret ni clair ; exécutez le natif hors UI.

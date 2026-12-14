@@ -953,6 +953,10 @@ impl Scalar {
     /// and reindex.  In fact, by setting all digits to \\(0\\)
     /// initially, we don't need to emit anything.
     pub(crate) fn non_adjacent_form(&self, w: usize) -> [i8; 256] {
+        self.non_adjacent_form_inner(w, true)
+    }
+
+    fn non_adjacent_form_inner(&self, w: usize, allow_short: bool) -> [i8; 256] {
         // required by the NAF definition
         debug_assert!(w >= 2);
         // required so that the NAF digits fit in i8
@@ -968,7 +972,17 @@ impl Scalar {
 
         let mut pos = 0;
         let mut carry = 0;
-        while pos < 256 {
+        // Chrono: this variable-time recoding is used for public inputs.
+        // The prepared verifier splits scalars into u64 limbs. With all
+        // higher bits zero, a carry at bit 64 produces +1 and clears; all
+        // later digits stay zero. Keep the full output and all 256 rounds
+        // available for wider inputs and the differential test.
+        let limit = if allow_short && (x_u64[1] | x_u64[2] | x_u64[3]) == 0 {
+            65
+        } else {
+            256
+        };
+        while pos < limit {
             // Construct a buffer of bits of the scalar, starting at bit `pos`
             let u64_idx = pos / 64;
             let bit_idx = pos % 64;
@@ -1547,6 +1561,26 @@ pub(crate) mod test {
 
         assert_eq!(c, expected_c);
         assert_eq!(c, also_expected_c);
+    }
+
+    #[test]
+    fn short_non_adjacent_form_matches_full_scan() {
+        for w in 2..=8 {
+            let check = |x: Scalar| {
+                assert_eq!(x.non_adjacent_form(w), x.non_adjacent_form_inner(w, false));
+            };
+            for bit in 0..=65 {
+                let power = 1u128 << bit;
+                for n in [power - 1, power, power + 1] {
+                    check(Scalar::from(n));
+                }
+            }
+            let mut n = 0x9e3779b97f4a7c15u64;
+            for _ in 0..4096 {
+                n = n.wrapping_mul(6364136223846793005).wrapping_add(1);
+                check(Scalar::from(n));
+            }
+        }
     }
 
     #[test]

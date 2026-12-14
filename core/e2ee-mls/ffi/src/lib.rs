@@ -434,16 +434,20 @@ impl std::io::Write for ByteCount {
 /// lets `into_boxed_slice` keep the allocation. Oversized responses are refused
 /// before any allocation.
 fn encode(response: &Response) -> Vec<u8> {
+    try_encode(response).unwrap_or_else(|| b"{\"status\":1}".to_vec())
+}
+
+fn try_encode(response: &Response) -> Option<Vec<u8>> {
     let mut count = ByteCount(0);
     if serde_json::to_writer(&mut count, response).is_err() || count.0 > MAX_RESULT {
-        return b"{\"status\":1}".to_vec();
+        return None;
     }
     let mut bytes = Vec::with_capacity(count.0);
     if serde_json::to_writer(&mut bytes, response).is_err() || bytes.len() != count.0 {
         bytes.zeroize();
-        return b"{\"status\":1}".to_vec();
+        return None;
     }
-    bytes
+    Some(bytes)
 }
 
 fn into_buffer(bytes: Vec<u8>) -> StMlsBuffer {
@@ -561,6 +565,124 @@ pub unsafe extern "C" fn st_mls_evaluate_separate(
     }
 }
 
+/// A message result owns three allocations. Empty wire/plaintext arrays in
+/// response indicate that the corresponding bytes are in payload.
+#[repr(C)]
+pub struct StMlsMessage {
+    pub response: StMlsBuffer,
+    pub state: StMlsBuffer,
+    pub payload: StMlsBuffer,
+}
+
+fn message_request(metadata: &[u8], payload: &[u8]) -> Result<Request, Error> {
+    // Require an object and reject embedded payloads and state even when null
+    // or escaped. The typed parse below also rejects duplicate fields.
+    let fields: std::collections::BTreeMap<String, serde::de::IgnoredAny> =
+        serde_json::from_slice(metadata).map_err(|_| Error::InvalidInput)?;
+    if fields
+        .keys()
+        .any(|key| !matches!(key.as_str(), "operation" | "group_id" | "binding"))
+    {
+        return Err(Error::InvalidInput);
+    }
+    let mut request: Request = serde_json::from_slice(metadata).map_err(|_| Error::InvalidInput)?;
+    match request.operation.as_str() {
+        "send" | "send_bound" | "group_send_bound" => request.body = Some(payload.to_vec()),
+        "receive" | "receive_bound" | "group_receive_bound" => {
+            request.wire = Some(payload.to_vec())
+        }
+        _ => return Err(Error::InvalidInput),
+    }
+    Ok(request)
+}
+
+fn message_result(mut response: Response) -> StMlsMessage {
+    // Keep the field present to distinguish empty plaintext from a Commit.
+    let payload = response
+        .wire
+        .as_mut()
+        .or(response.plaintext.as_mut())
+        .map(std::mem::take)
+        .unwrap_or_default();
+    let mut payload = Zeroizing::new(payload);
+    let mut state = Zeroizing::new(response.state.take().unwrap_or_default());
+    let Some(metadata) = try_encode(&response) else {
+        return StMlsMessage {
+            response: into_buffer(encode(&failure(1))),
+            state: into_buffer(Vec::new()),
+            payload: into_buffer(Vec::new()),
+        };
+    };
+    // into_boxed_slice may reallocate a Vec with spare capacity. In that case
+    // copy to an exact allocation and erase the original before releasing it.
+    let exact = if payload.len() == payload.capacity() {
+        std::mem::take(&mut *payload)
+    } else {
+        payload.to_vec()
+    };
+    StMlsMessage {
+        response: into_buffer(metadata),
+        state: into_buffer(std::mem::take(&mut *state)),
+        payload: into_buffer(exact),
+    }
+}
+
+/// Binary body/wire entry point for one MLS text operation. The ordinary
+/// evaluator remains responsible for all field, group and binding checks.
+///
+/// # Safety
+/// Each nonempty range must stay readable and immutable until return. Free
+/// the complete unchanged result once with st_mls_free_message.
+#[no_mangle]
+pub unsafe extern "C" fn st_mls_evaluate_message(
+    metadata: *const u8,
+    metadata_len: usize,
+    state: *const u8,
+    state_len: usize,
+    payload: *const u8,
+    payload_len: usize,
+) -> StMlsMessage {
+    if metadata.is_null()
+        || !(1..=MAX_REQUEST).contains(&metadata_len)
+        || state.is_null()
+        || !(1..=MAX_STATE).contains(&state_len)
+        || payload_len > limits::MAX_WIRE
+        || (payload_len != 0 && payload.is_null())
+    {
+        return message_result(failure(1));
+    }
+    clear_parts();
+    let result = catch_unwind(|| {
+        // SAFETY: caller owns the bounded live ranges for this call. Never
+        // construct a slice from NULL, including the empty message case.
+        let metadata = unsafe { std::slice::from_raw_parts(metadata, metadata_len) };
+        let state = unsafe { std::slice::from_raw_parts(state, state_len) };
+        let payload = if payload_len == 0 {
+            &[]
+        } else {
+            unsafe { std::slice::from_raw_parts(payload, payload_len) }
+        };
+        let response = message_request(metadata, payload)
+            .and_then(|request| process_with_state(request, Some(state)))
+            .unwrap_or_else(|error| failure(status(error)));
+        message_result(response)
+    });
+    clear_parts();
+    result.unwrap_or_else(|_| message_result(failure(8)))
+}
+
+/// # Safety
+/// Pass the original live result exactly once. Do not free its children separately.
+#[no_mangle]
+pub unsafe extern "C" fn st_mls_free_message(value: StMlsMessage) {
+    // SAFETY: each allocation is an unchanged buffer from this library.
+    unsafe {
+        st_mls_free(value.response);
+        st_mls_free(value.state);
+        st_mls_free(value.payload);
+    }
+}
+
 /// Wipes/releases both original allocations from st_mls_evaluate_separate.
 ///
 /// # Safety
@@ -588,7 +710,12 @@ pub unsafe extern "C" fn st_mls_free(buffer: StMlsBuffer) {
     // SAFETY: output was allocated with Box<[u8]> and caller returns it unchanged.
     let mut boxed =
         unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(buffer.ptr, buffer.len)) };
-    boxed.as_mut().zeroize();
+    // SAFETY: all u128 bit patterns are valid. The three disjoint slices
+    // cover the entire allocation, even for an unaligned or empty buffer.
+    let (head, words, tail) = unsafe { boxed.align_to_mut::<u128>() };
+    head.zeroize();
+    words.zeroize();
+    tail.zeroize();
 }
 
 #[cfg(test)]

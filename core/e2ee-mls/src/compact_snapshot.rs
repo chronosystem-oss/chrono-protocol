@@ -21,11 +21,19 @@ pub(super) fn has_magic(input: &[u8]) -> bool {
 }
 
 pub(super) fn encode(snapshot: &Snapshot) -> Result<Vec<u8>> {
-    // Preserve the legacy JSON logical budget independently of physical packing.
-    snapshot.validate_encoded_size()?;
     let mut metadata = snapshot.clone();
     metadata.kv = SharedMap::default();
     let metadata = Zeroizing::new(serde_json::to_vec(&metadata).map_err(|_| Error::InvalidInput)?);
+    // The serialized metadata already includes the exact pins and an empty
+    // kv array. Replace those two brackets with the full logical JSON size.
+    let logical = metadata
+        .len()
+        .checked_sub(2)
+        .and_then(|n| n.checked_add(snapshot.kv.json_array_len()?))
+        .ok_or(Error::InvalidInput)?;
+    if logical > MAX_SNAPSHOT {
+        return Err(Error::InvalidInput);
+    }
     let metadata_length = u32::try_from(metadata.len()).map_err(|_| Error::InvalidInput)?;
     let count = u32::try_from(snapshot.kv.len()).map_err(|_| Error::InvalidInput)?;
     let mut length = HEADER

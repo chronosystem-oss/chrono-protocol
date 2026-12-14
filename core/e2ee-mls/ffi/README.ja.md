@@ -14,6 +14,8 @@
 
 成功は採用許可ではありません。merge／clearは認証済みprotocolと永続調整の方針に従います。C/C++とbounded corpusは公開ダミーで、任意署名や製品登録のAPIではありません。
 
+1.4.0の`st_mls_evaluate_message`では、本文または暗号文をstateとは別のバッファで渡します。成功時のJSONで空配列になっているwireまたはplaintextの中身はpayloadにあります。結果全体を`st_mls_free_message`で一度だけ解放します。
+
 ## 必須の契約・注意
 
 結果は保存前の仮結果です。認証済みaccount/device・相手鍵の固定、owner/generation・revision CAS、暗号化state/outbox/historyの原子的保存後にのみ送信／UI公開／受信ACKを行います。競合では再読込・再評価します。空stateは置換なしで、削除ではありません。秘密・平文をログに出さず、ネイティブ処理はUI外へ置きます。

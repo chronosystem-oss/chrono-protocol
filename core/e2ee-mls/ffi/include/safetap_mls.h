@@ -77,6 +77,28 @@ StMlsEvaluation st_mls_evaluate_separate(const uint8_t *metadata, size_t metadat
 /* Do not free children separately and then free this result. */
 void st_mls_free_separate(StMlsEvaluation value);
 
+/* Optional binary message API (1.4.0). Metadata is a JSON object containing
+ * operation and, where required, binding and group_id. Omit state, body and
+ * wire entirely. Supply a nonempty state as for st_mls_evaluate_separate.
+ * payload (<=1 MiB) is body for send/send_bound/group_send_bound or wire for
+ * receive/receive_bound/group_receive_bound. NULL/0 denotes an empty body.
+ * All input ranges stay immutable and readable for the synchronous call.
+ *
+ * On success the JSON response has wire:[] or plaintext:[] as a marker for
+ * the raw output in payload. Neither marker is present for a control-only
+ * result. On failure only response carries data. Preserve normal validation
+ * and atomically commit next state, history and outbox before dispatch.
+ * Treat all outputs as secret. Free the entire result once, never its parts. */
+typedef struct StMlsMessage {
+    StMlsBuffer response;
+    StMlsBuffer state;
+    StMlsBuffer payload;
+} StMlsMessage;
+StMlsMessage st_mls_evaluate_message(const uint8_t *metadata, size_t metadata_len,
+                                    const uint8_t *state, size_t state_len,
+                                    const uint8_t *payload, size_t payload_len);
+void st_mls_free_message(StMlsMessage value);
+
 #ifdef __cplusplus
 }
 #endif

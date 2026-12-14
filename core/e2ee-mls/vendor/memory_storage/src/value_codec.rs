@@ -172,17 +172,24 @@ pub(crate) fn encode<T: serde::Serialize + ?Sized>(value: &T) -> Result<Vec<u8>>
     });
     let mut buf = sink.buf;
     if let Err(error) = written {
-        buf.zeroize();
+        wipe_buffer(&mut buf);
         return Err(error);
     }
     if buf.capacity() != buf.len() {
         // Return an allocation of the exact length; wipe the larger one.
         let mut exact = Vec::with_capacity(buf.len());
         exact.extend_from_slice(&buf);
-        buf.zeroize();
+        wipe_buffer(&mut buf);
         buf = exact;
     }
     Ok(buf)
+}
+
+// Preserve Vec::zeroize's full-capacity wipe before releasing scratch space.
+fn wipe_buffer(bytes: &mut Vec<u8>) {
+    super::shared_value::wipe_bytes(bytes);
+    bytes.spare_capacity_mut().zeroize();
+    bytes.clear();
 }
 
 /// First allocation of a write; larger values grow by doubling (see `Fixed::reserve`).
@@ -341,7 +348,7 @@ impl Fixed {
         let mut next = Vec::with_capacity(grown);
         next.extend_from_slice(&self.buf);
         let mut old = std::mem::replace(&mut self.buf, next);
-        old.zeroize();
+        wipe_buffer(&mut old);
         Ok(())
     }
 }

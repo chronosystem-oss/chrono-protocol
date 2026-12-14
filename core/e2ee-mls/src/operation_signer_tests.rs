@@ -71,3 +71,24 @@ fn wrong_seed_is_rejected_before_prepared_signature_and_preserves_base() {
     assert!(evaluate(&state, Operation::KeyPackage).is_ok());
     assert!(state.sign_validated(b"dummy").is_ok());
 }
+
+#[test]
+fn bound_report_and_mls_signing_reject_a_changed_seed_after_warmup() {
+    let (alice, _) = selected_group_tests::pair();
+    let send = || Operation::SendBound {
+        binding: selected_group_tests::route(55),
+        body: b"dummy".to_vec(),
+    };
+    let warm = evaluate_in_group(&alice, &[55; 16], send())
+        .unwrap()
+        .prepared
+        .next;
+    let damaged = corrupt_signer(&warm, "private");
+    let before = selected_group_tests::encoded(&damaged);
+    assert!(matches!(
+        evaluate_in_group(&damaged, &[55; 16], send()),
+        Err(Error::CryptoRejected)
+    ));
+    assert!(selected_group_tests::encoded(&damaged) == before);
+    assert!(evaluate_in_group(&warm, &[55; 16], send()).is_ok());
+}

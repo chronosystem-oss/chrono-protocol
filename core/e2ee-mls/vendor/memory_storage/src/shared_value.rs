@@ -11,13 +11,23 @@ use std::{
     ops::Deref,
     sync::Arc,
 };
+/// Preserve volatile erasure and zeroize's fences while issuing fewer stores.
+pub(crate) fn wipe_bytes(bytes: &mut [u8]) {
+    // SAFETY: every bit pattern is a valid u128. align_to_mut provides
+    // disjoint slices with an aligned middle and keeps both byte tails.
+    let (head, words, tail) = unsafe { bytes.align_to_mut::<u128>() };
+    head.zeroize();
+    words.zeroize();
+    tail.zeroize();
+}
+
 struct Inner {
     bytes: Vec<u8>,
     json_array_len: Option<usize>,
 }
 impl Drop for Inner {
     fn drop(&mut self) {
-        self.bytes.as_mut_slice().zeroize();
+        wipe_bytes(&mut self.bytes);
         self.bytes.spare_capacity_mut().zeroize();
         #[cfg(test)]
         DROP_PROBE.with(|probe| probe.set((probe.get().0+1,self.bytes.iter().all(|b| *b==0))));
@@ -45,9 +55,17 @@ pub(crate) fn json_byte_array_len(bytes: &[u8]) -> Option<usize> {
     let base = bytes.len().checked_mul(2)?.checked_add(1)?;
     // base success proves extra <= 2*n <= usize::MAX-1, so the sum cannot
     // overflow. Keep the final checked addition and the caller's exact budget.
+    // Narrow partial sums let the compiler vectorize byte comparisons.
+    // Each byte adds at most two, so a block contributes at most 32768.
     let extra: usize = bytes
-        .iter()
-        .map(|b| usize::from(*b >= 10) + usize::from(*b >= 100))
+        .chunks(16 * 1024)
+        .map(|block| {
+            let digits: u16 = block
+                .iter()
+                .map(|b| u16::from(*b >= 10) + u16::from(*b >= 100))
+                .sum();
+            usize::from(digits)
+        })
         .sum();
     base.checked_add(extra)
 }
@@ -270,5 +288,25 @@ mod snapshot_format_tests {
         assert_eq!(serde_json::to_vec(&cow).unwrap(), bytes);
         let back: Legacy = serde_json::from_slice(&serde_json::to_vec(&cow).unwrap()).unwrap();
         assert_eq!(back.kv, legacy.kv);
+    }
+}
+
+#[test]
+fn wipe_every_alignment_and_length_without_touching_neighbors() {
+    for start in 0..16 {
+        for len in 0..=65 {
+            let mut bytes = [0x5a; 96];
+            wipe_bytes(&mut bytes[start..start + len]);
+            assert!(bytes[..start].iter().all(|&b| b == 0x5a));
+            assert!(bytes[start..start + len].iter().all(|&b| b == 0));
+            assert!(bytes[start + len..].iter().all(|&b| b == 0x5a));
+        }
+    }
+}
+
+#[test]
+fn maximum_digits_across_partial_sum_boundaries() {
+    for len in [16383, 16384, 16385, 32768, 32769] {
+        assert_eq!(json_byte_array_len(&vec![255; len]), Some(4 * len + 1));
     }
 }

@@ -51,6 +51,10 @@ int main(void) {
         assert(separate.response.ptr != NULL && separate.response.len > 0 && separate.response.len < 4096);
         assert(separate.state.len == 0); // Corpus has no valid bound bootstrap.
         st_mls_free_separate(separate);
+        StMlsMessage msg = st_mls_evaluate_message(bytes, len, bytes, len, bytes, len);
+        assert(msg.response.ptr != NULL && msg.response.len > 0 && msg.response.len < 4096);
+        assert(msg.state.len == 0 && msg.payload.len == 0);
+        st_mls_free_message(msg);
         check_history(st_e2ee_history_transcode((uint8_t)(index % 3), bytes, len));
         check_history(st_e2ee_history_roster_transcode((uint8_t)(index % 3), bytes, len));
         check_history(st_e2ee_history06_transcode((uint8_t)(index % 3), limits, bytes, len));
@@ -60,6 +64,6 @@ int main(void) {
     check_mls(st_mls_evaluate(NULL, SIZE_MAX));
     check_history(st_e2ee_history_transcode(0, NULL, SIZE_MAX));
     check_history(st_e2ee_history06_transcode(0, limits, NULL, SIZE_MAX));
-    puts("chrono-protocol mutation probe: passed 10000 inputs / 60003 calls");
+    puts("chrono-protocol mutation probe: passed 10000 inputs / 70003 calls");
     return 0;
 }
