@@ -27,7 +27,7 @@
 <div dir="ltr">
 
 ```sh
-python3 scripts/prepare_release.py --version 1.37.0
+python3 scripts/prepare_release.py --version 1.37.1
 ```
 
 </div>

@@ -27,9 +27,9 @@ No native protocol/signature or atomic-persistence checks were weakened.
 
 ## Build and consume
 
-The source/package version is `1.37.0` across owned Rust crates,
+The source/package version is `1.37.1` across owned Rust crates,
 Android/Maven, npm and Apple package preparation. SwiftPM release preparation
-uses the future Git tag `v1.37.0`; no tag or release has been created.
+uses the future Git tag `v1.37.1`; no tag or release has been created.
 Existing generated artifacts and historical receipts retain their original versions.
 
 
@@ -85,8 +85,8 @@ Release procedure:
 ```sh
 # Secret key file comes from external local/CI secret storage. Never commit it.
 CHRONO_SIGNING_KEY_FILE="$EXTERNAL_SECRET_KEY" \
-  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.37.0
-python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.37.0 \
+  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.37.1
+python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.37.1 \
   --public-key "$PINNED_PUBLIC_KEY"
 ```
 

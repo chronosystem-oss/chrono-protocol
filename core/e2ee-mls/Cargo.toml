@@ -1,6 +1,6 @@
 [package]
 name = "chrono-protocol-mls"
-version = "1.37.0"
+version = "1.37.1"
 edition = "2021"
 rust-version = "1.91.0"
 publish = false
@@ -13,12 +13,12 @@ openmls_rust_crypto = { version = "=0.6.0", default-features = false, features =
 openmls_basic_credential = { version = "=0.6.0", default-features = false, features = ["native-aws-ed25519", "draft-ietf-mls-pq-ciphersuites"] }
 openmls_memory_storage = { version = "=0.6.0", default-features = false, features = ["draft-ietf-mls-pq-ciphersuites"] }
 serde = { version = "1", features = ["derive", "rc"] }
-serde_json = "1"
+serde_json = "1.0.157"
 prost = "=0.14.4"
 zeroize = "=1.9.1"
-# Sender hiding S4a (sealed_token.rs): RFC 9474 blind RSA for RFC 9578 tokens. Pulls rsa 0.10.0-rc.22
-# (pre-release, pinned by Cargo.lock); only public-key operations run in the SDK.
-blind-rsa-signatures = { version = "=0.18.0", default-features = false }
+# Sender hiding S4a (sealed_token.rs): RFC 9474 blind RSA for RFC 9578 tokens. Pulls rsa 0.10.0
+# (pinned by Cargo.lock); only public-key operations run in the SDK.
+blind-rsa-signatures = { version = "=0.19.0", default-features = false }
 chrono-protocol-codec = { path = "../e2ee-protocol" }
 chrono-protocol-ratchet-contract = { path = "../e2ee-ratchet-contract" }
 

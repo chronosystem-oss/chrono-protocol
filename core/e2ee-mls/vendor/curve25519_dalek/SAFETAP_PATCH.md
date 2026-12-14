@@ -17,3 +17,11 @@ The 256-digit output stays zero-filled above the last possible digit. Wider
 scalars retain the full scan. The test compares both scans at widths 2 through
 8 on boundary and deterministic sample inputs. No constant-time signing code,
 field operations, point operations or strict verification checks were changed.
+
+## Chrono Protocol 1.37.1
+
+The vendored 5.0.0 AVX-512 backend is disabled due to
+[RustSec advisory RUSTSEC-2026-0620](https://rustsec.org/advisories/RUSTSEC-2026-0620.html).
+x86-64 defaults to the existing SIMD backend, which can select AVX2 or fall back
+to serial. The build rejects an explicit AVX-512 backend. The existing serial,
+Fiat and AVX2 arithmetic is unchanged.

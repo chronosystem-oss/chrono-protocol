@@ -36,6 +36,10 @@
 // External dependencies:
 //------------------------------------------------------------------------
 
+// Modified by Chronosystem, 2026-12-14. RUSTSEC-2026-0620.
+#[cfg(curve25519_dalek_backend = "avx512")]
+compile_error!("AVX-512 is disabled due to RUSTSEC-2026-0620");
+
 #[cfg(feature = "alloc")]
 #[allow(unused_imports)]
 #[macro_use]
