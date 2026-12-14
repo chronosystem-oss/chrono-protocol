@@ -35,6 +35,9 @@ RESTRICTED_SUFFIXES = {
     '.pem', '.key', '.p8', '.p12', '.pfx', '.jks', '.keystore', '.mobileprovision',
     '.provisionprofile', '.cer', '.der', '.ipa', '.apk', '.aar', '.a', '.so', '.dylib',
 }
+# The export's own receipt. The public repository tracks it, but it is never
+# an input: every export writes a fresh one.
+RECEIPT = 'EXPORT-MANIFEST.json'
 RESTRICTED_PARTS = {'.git', '.cache', 'target', '.claude', '.idea', '.vscode', 'node_modules', '.build', '.swiftpm', '.gradle'}
 
 
@@ -116,7 +119,7 @@ def public_inputs(root):
         raise ValueError('repository-only file selected')
     if (root / '.git').exists():
         tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split('\0')
-        unknown = {n for n in tracked if n and (root / n).is_file()} - set(names) - private_names
+        unknown = {n for n in tracked if n and (root / n).is_file()} - set(names) - private_names - {RECEIPT}
         if unknown:
             raise ValueError('tracked files require explicit classification: ' + ', '.join(sorted(unknown)))
     return {name: checked_file(root, name, manifest.get('publicFixtureSHA256', {})) for name in names}
@@ -161,7 +164,7 @@ def export(root, destination):
             'containsGitHistory': False, 'containsBuildArtifacts': False,
             'patternGuardsPassed': True, 'fullSecretScanOrSecurityAudit': False, 'published': False,
         }
-        (staging / 'EXPORT-MANIFEST.json').write_text(json.dumps(receipt, indent=2) + '\n')
+        (staging / RECEIPT).write_text(json.dumps(receipt, indent=2) + '\n')
         staging.rename(destination)
     finally:
         if staging.exists():

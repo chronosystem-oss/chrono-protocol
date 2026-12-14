@@ -11,6 +11,7 @@
 import hashlib
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -44,6 +45,32 @@ class PublicSourceExportTests(unittest.TestCase):
         receipt = MODULE.export(self.root, self.output)
         self.assertEqual(set(p.name for p in self.output.iterdir()), {'README.md', 'EXPORT-MANIFEST.json'})
         self.assertFalse(receipt['containsGitHistory'])
+
+    def git_tracked(self, *names):
+        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
+        subprocess.run(['git', 'add', '--', *names], cwd=self.root, check=True)
+
+    def test_tracked_receipt_of_a_previous_export_is_regenerated_not_refused(self):
+        # The public repository is an export, so it tracks the receipt too.
+        (self.root / 'README.md').write_text('Public dummy')
+        (self.root / 'EXPORT-MANIFEST.json').write_text('{"stale": true}\n')
+        self.manifest(['PUBLICATION.json', 'README.md'])
+        self.git_tracked('README.md', 'PUBLICATION.json', 'EXPORT-MANIFEST.json')
+        receipt = MODULE.export(self.root, self.output)
+        self.assertEqual(set(p.name for p in self.output.iterdir()),
+                         {'PUBLICATION.json', 'README.md', 'EXPORT-MANIFEST.json'})
+        self.assertEqual(json.loads((self.output / 'EXPORT-MANIFEST.json').read_text()), receipt)
+        self.assertNotIn('EXPORT-MANIFEST.json', receipt['files'])
+
+    def test_other_unclassified_tracked_files_are_still_refused_beside_the_receipt(self):
+        (self.root / 'README.md').write_text('Public dummy')
+        (self.root / 'EXPORT-MANIFEST.json').write_text('{}\n')
+        (self.root / 'internal.md').write_text('Not classified')
+        self.manifest(['PUBLICATION.json', 'README.md'])
+        self.git_tracked('README.md', 'PUBLICATION.json', 'EXPORT-MANIFEST.json', 'internal.md')
+        with self.assertRaisesRegex(ValueError, 'internal.md'):
+            MODULE.export(self.root, self.output)
+        self.assertFalse(self.output.exists())
 
     def test_parent_escape_is_rejected_before_output(self):
         self.manifest(['../private.txt'])
