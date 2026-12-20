@@ -733,6 +733,7 @@
     "experiments/pairwise/sign_test.rs",
     "experiments/pairwise/src/main.rs",
     "experiments/pairwise/verify_patch.py",
+    "lefthook.yml",
     "scripts/check_publish.sh"
   ],
   "publicFixtureSHA256": {
