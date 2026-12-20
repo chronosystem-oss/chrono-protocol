@@ -1,0 +1,14 @@
+# gitleaks configuration. Run by scripts/check_publish.sh (repository-only, not exported).
+# The default rules stay on; only published test vectors, file hashes and vendored code are allowed.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Published test vectors, the export receipt (file hashes), vendored upstream code and lock files"
+paths = [
+    '''(^|/)tests/vectors/''',
+    '''(^|/)EXPORT-MANIFEST\.json$''',
+    '''(^|/)vendor/''',
+    '''(^|/)Cargo\.lock$''',
+]

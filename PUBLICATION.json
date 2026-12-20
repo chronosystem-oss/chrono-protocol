@@ -723,6 +723,7 @@
     "tests/fifo_probe.c"
   ],
   "repositoryOnlyFiles": [
+    ".gitleaks.toml",
     "experiments/pairwise/Cargo.lock",
     "experiments/pairwise/Cargo.toml",
     "experiments/pairwise/README.md",
@@ -731,7 +732,8 @@
     "experiments/pairwise/short_mac.rs",
     "experiments/pairwise/sign_test.rs",
     "experiments/pairwise/src/main.rs",
-    "experiments/pairwise/verify_patch.py"
+    "experiments/pairwise/verify_patch.py",
+    "scripts/check_publish.sh"
   ],
   "publicFixtureSHA256": {
     "core/e2ee-mls/vendor/ed25519_dalek/src/lib.rs": "6fb99fb76beff381b060d79c922284d4f0b635e83b15c3bd8adbef747ab60e63",
