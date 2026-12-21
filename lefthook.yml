@@ -1,5 +1,5 @@
 # Local gate (lefthook). Install once: `lefthook install`. Repository-only, not exported.
-# pre-push runs the publish check; the full suite (scripts/test.sh) needs pinned libsodium.
+# pre-push runs the publish check. It needs gitleaks and the private word list, so CI does not run it.
 pre-push:
   commands:
     publish:
