@@ -8,7 +8,7 @@
 
 > Cette édition localisée est concise. Le détail historique et les tableaux exhaustifs restent dans la référence anglaise ; code et commandes sont conservés à l’identique.
 
-[Référence anglaise](README.md) · 2026-12-12
+[Référence anglaise](README.md) · 2026-12-21
 
 Composants E2EE multiplateformes écrits en Rust. Les messages utilisent MLS (RFC 9420) via OpenMLS, avec une seule suite dont l’échange de clés est hybride ML-KEM-768 + X25519 ; libsodium protège pièces jointes et historiques portables. Aucune nouvelle primitive cryptographique n’est inventée. Les interfaces comprennent C ABI, Swift/SPM, Android JNI/Java AAR et Web Worker/WASM. Les crates Rust s’appellent `chrono-protocol-*` ; les en-têtes C et les fonctions `st_mls_*` gardent leurs noms antérieurs.
 

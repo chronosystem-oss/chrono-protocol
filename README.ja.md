@@ -131,8 +131,8 @@ sh scripts/test.sh
 
 環境条件と専用仮想端末の使い方は、[ホスト再検証手順](docs/REPRODUCE-ACCEPTANCE.md)と
 [モバイル再検証手順](docs/REPRODUCE-MOBILE.md)を参照してください。
-リモートのホスト型CIは未実行です。Linuxの共通CIエントリーポイントはローカルで
-実行済みです。条件が一致する証跡は再利用し、変更・失敗・未確認ケースに影響する
+CIは手元だけで流し GitHub Actionsは使いません。`sh scripts/ci_linux.sh`が
+固定したLinuxのコンテナで共通CIエントリーポイントを実行します。条件が一致する証跡は再利用し、変更・失敗・未確認ケースに影響する
 検査のみを再実行します。
 
 ## 検証状況

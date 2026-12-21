@@ -20,7 +20,7 @@ benchmark aggregates are retained separately under `docs/benchmarks`.
 | Application history | Separate SafeTap simulator and representative physical 100k acceptance | Original product native inputs, not replacement by this standalone candidate; [benchmarks](BENCHMARKS.md) |
 | Oldest iOS runtime | Build minimum 17.0; official 17 runtime execution unresolved | Current 26.x device execution does not certify 17.0 |
 | Dependency review | Locked dependencies, local provider patches; last recorded scan had no known vulnerability findings and one unmaintained warning RUSTSEC-2026-0173 | Historical scan snapshot, not a claim of current zero vulnerabilities; toolchain/runtime graph differs from Cargo graph |
-| Distribution | Cargo/sodium/runtime/MPL notice assembly and complete-source preparation checked | Exact license applicability review, remote hosted CI and release configuration remain open |
+| Distribution | Cargo/sodium/runtime/MPL notice assembly and complete-source preparation checked | Exact license applicability review, release configuration remain open; CI runs locally only |
 | Independent cryptographic audit | Not performed; optional | Internal tests/review are not an independent audit |
 
 Use [host reproduction](REPRODUCE-ACCEPTANCE.md), [mobile reproduction](REPRODUCE-MOBILE.md)
