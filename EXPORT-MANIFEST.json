@@ -676,7 +676,7 @@
     "scripts/prepare_source_offer.py": "330bdb3582ecfb32dae34986af964be9c0139032200aedf382ad805615dbd52b",
     "scripts/runtime_notices.py": "5e0dc6c98437985e612008a1601d2facd074dcd4af99332cb88095d5b5db4182",
     "scripts/sign_package.py": "df2e57df67b04350052829cd5d60a6f5d0eec23af6ae8f40f302af8c338464b0",
-    "scripts/test.sh": "17ea388367a3b81f60f052d660cb570ee8b182d443f91222c7c7f0d061edab7a",
+    "scripts/test.sh": "a7a013cc872735a636da7dfddfeca1f76f89ecfaf51d146482ef807bd967fb38",
     "scripts/test_android_binding.py": "6e4703d9edabfb3ef05afb8cdf5b40fedecdb7eba455463e0ba5ce1dfb96b4c3",
     "scripts/test_apple_modules.py": "1fef6acc26ba57f889ca5263a097694a6818d7ee9f6d45ab8ebb9563b6c9802f",
     "scripts/test_apple_physical_probe.py": "0371e4a2e1aa4222117b05f29f3320c7e64ab973464297117530a1ec3bb44058",

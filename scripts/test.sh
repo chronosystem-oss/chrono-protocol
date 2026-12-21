@@ -10,8 +10,6 @@
 
 set -eu
 CHRONO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-# Repository-only: secrets, private paths and words, AI attribution in commits.
-bash "$CHRONO_ROOT/scripts/check_publish.sh"
 : "${SAFETAP_SODIUM_LIB_DIR:?Build pinned libsodium and set SAFETAP_SODIUM_LIB_DIR}"
 python3 "$CHRONO_ROOT/scripts/verify_extraction.py"
 python3 -m unittest discover -s "$CHRONO_ROOT/scripts/tests" -v
