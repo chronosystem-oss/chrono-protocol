@@ -40,7 +40,7 @@ separately from the flags in `release/targets.json`.
 | --- | --- |
 | Native/platform acceptance | See [declared validation scope](VALIDATION.md); minimum iOS 17 runtime unresolved |
 | App history/performance | Separate original-product 100k evidence passed; standalone substitution/mobile throughput not established |
-| Hosted CI and protected release flow | Local CI entry point exercised previously; hosted run/configuration pending |
+| Local CI and protected release flow | CI runs locally only (`scripts/ci_linux.sh`); GitHub Actions is not used. Protected release configuration pending |
 | Production recommendation | Not yet made; internal security/defect/platform/license acceptance remains required |
 
 Independent external cryptographic audit is optional and has not been performed.

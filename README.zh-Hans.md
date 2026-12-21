@@ -8,7 +8,7 @@
 
 > 此语言版为含义一致的简明指南。详细历史与完整测量表见英文正本；代码和命令保持原样。
 
-[英文正本](README.md) · 2026-12-12
+[英文正本](README.md) · 2026-12-21
 
 以Rust编写的跨平台端到端加密组件。消息通过OpenMLS使用MLS（RFC 9420），只用一个密码套件，其密钥交换为ML-KEM-768 + X25519混合方式；libsodium保护附件与可携带历史。不发明新的密码原语。接口包括C ABI、Swift/SPM、Android JNI/Java AAR与Web Worker/WASM。Rust crate名为`chrono-protocol-*`；C头文件与`st_mls_*`函数保留原有名称。
 

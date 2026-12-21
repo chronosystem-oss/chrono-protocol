@@ -147,8 +147,9 @@ sh scripts/test.sh
 
 Use the [host reproduction guide](docs/REPRODUCE-ACCEPTANCE.md) and
 [mobile reproduction guide](docs/REPRODUCE-MOBILE.md) for platform prerequisites
-and dedicated virtual devices. Remote hosted CI has not run; the shared Linux CI
-entry point has been executed locally. Reuse matching evidence and rerun only
+and dedicated virtual devices. CI runs locally only; GitHub Actions is not used.
+`sh scripts/ci_linux.sh` runs the shared Linux entry point in the pinned
+container. Reuse matching evidence and rerun only
 checks affected by a change, failure or missing case.
 
 ## Verification status
