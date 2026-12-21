@@ -84,6 +84,9 @@ def checked_file(root, name, fixture_hashes):
         raise ValueError('invalid public path')
     if is_ai_config_path(name):
         raise ValueError('assistant configuration refused: ' + name)
+    if Path(name).parts[:2] == ('.github', 'workflows'):
+        # CI runs locally (scripts/ci_linux.sh); hosted workflows are never published.
+        raise ValueError('hosted CI workflow refused: ' + name)
     if any(p in RESTRICTED_PARTS or p.startswith('.env') for p in path.parts):
         raise ValueError('private/cache path refused: ' + name)
     target = root / path

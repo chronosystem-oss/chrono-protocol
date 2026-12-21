@@ -150,11 +150,13 @@ class PublicSourceExportTests(unittest.TestCase):
         MODULE.export(self.root,self.output)
         self.assertEqual((self.output/'source.rs').read_bytes(),data)
 
-    def test_normal_github_workflow_is_not_assistant_configuration(self):
+    def test_hosted_ci_workflow_is_refused(self):
         name='.github/workflows/docs.yml'
         path=self.root/name;path.parent.mkdir(parents=True);path.write_text('name: documentation\n')
-        self.manifest([name]);MODULE.export(self.root,self.output)
-        self.assertTrue((self.output/name).is_file())
+        self.manifest([name])
+        with self.assertRaisesRegex(ValueError,'hosted CI workflow refused'):
+            MODULE.export(self.root,self.output)
+        self.assertFalse(self.output.exists())
 
     def test_package_subtree_excludes_unapproved_local_files(self):
         for prefix in ['packages/apple', 'packages/web/src']:

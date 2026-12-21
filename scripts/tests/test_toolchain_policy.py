@@ -32,7 +32,7 @@ class ToolchainPolicyTests(unittest.TestCase):
 
     def test_ci_uses_matching_version_and_immutable_image_digest(self):
         expected = re.escape(pin(ROOT / 'rust-toolchain.toml'))
-        self.assertRegex((ROOT / '.github/workflows/host-tests.yml').read_text(),
+        self.assertRegex((ROOT / 'scripts/ci_linux.sh').read_text(),
                          r'rust:' + expected + r'-bookworm@sha256:[a-f0-9]{64}')
 
     def test_pinned_runtime_copyright_and_licenses_have_exact_bytes(self):

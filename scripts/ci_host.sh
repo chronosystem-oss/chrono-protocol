@@ -8,7 +8,7 @@
 # SPDX-License-Identifier: MIT
 #
 
-# Same entry point for the pinned Linux container and hosted CI.
+# Host suite entry point; scripts/ci_linux.sh runs it in the pinned Linux container.
 set -eu
 CHRONO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$CHRONO_ROOT"
