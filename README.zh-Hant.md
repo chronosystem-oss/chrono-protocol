@@ -61,7 +61,7 @@ sh scripts/test.sh
 - [重現主機驗證](docs/REPRODUCE-ACCEPTANCE.zh-Hant.md)
 - [重現行動端驗證](docs/REPRODUCE-MOBILE.zh-Hant.md)
 - [`MLS-ALL-MEMBERS-20261223.json`](provenance/MLS-ALL-MEMBERS-20261223.json)
-- [`MLS-EVIDENCE-20261223.json`](provenance/MLS-EVIDENCE-20261223.json)
+- [`MLS-EVIDENCE-20261224.json`](provenance/MLS-EVIDENCE-20261224.json)
 - [驗證範圍](docs/VALIDATION.zh-Hant.md)
 - [發布與正式採用條件](docs/RELEASE-GATES.zh-Hant.md)
 - [目錄與公開界限](docs/LAYOUT.zh-Hant.md)

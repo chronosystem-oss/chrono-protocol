@@ -32,6 +32,7 @@
 - [إعادة الاختبارات المحمولة](REPRODUCE-MOBILE.ar.md)
 - [التحقق على أجهزة Apple](PHYSICAL-ACCEPTANCE.ar.md)
 - [الحزم وتوقيع التوزيع](PACKAGES.ar.md)
+- [`MLS-EVIDENCE-20261224.json`](../provenance/MLS-EVIDENCE-20261224.json)
 - [`MLS-EVIDENCE-20261223.json`](../provenance/MLS-EVIDENCE-20261223.json)
 - [`FINAL-REVIEW-20261029.json`](../provenance/FINAL-REVIEW-20261029.json)
 

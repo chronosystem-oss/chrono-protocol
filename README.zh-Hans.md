@@ -61,7 +61,7 @@ sh scripts/test.sh
 - [复现主机验证](docs/REPRODUCE-ACCEPTANCE.zh-Hans.md)
 - [复现移动端验证](docs/REPRODUCE-MOBILE.zh-Hans.md)
 - [`MLS-ALL-MEMBERS-20261223.json`](provenance/MLS-ALL-MEMBERS-20261223.json)
-- [`MLS-EVIDENCE-20261223.json`](provenance/MLS-EVIDENCE-20261223.json)
+- [`MLS-EVIDENCE-20261224.json`](provenance/MLS-EVIDENCE-20261224.json)
 - [验证范围](docs/VALIDATION.zh-Hans.md)
 - [发布与生产准入条件](docs/RELEASE-GATES.zh-Hans.md)
 - [目录与公开边界](docs/LAYOUT.zh-Hans.md)

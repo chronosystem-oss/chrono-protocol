@@ -30,5 +30,6 @@ iOS 17はビルド下限でありランタイム未確認です。全端末・wo
 - [モバイル検証の再実行](REPRODUCE-MOBILE.ja.md)
 - [Apple実機の限定検証](PHYSICAL-ACCEPTANCE.ja.md)
 - [パッケージと配布署名](PACKAGES.ja.md)
+- [`MLS-EVIDENCE-20261224.json`](../provenance/MLS-EVIDENCE-20261224.json)
 - [`MLS-EVIDENCE-20261223.json`](../provenance/MLS-EVIDENCE-20261223.json)
 - [`FINAL-REVIEW-20261029.json`](../provenance/FINAL-REVIEW-20261029.json)

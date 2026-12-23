@@ -30,5 +30,6 @@ iOS 17只是建置下限，執行尚未驗證。不是所有裝置、工作設�
 - [重現行動端驗證](REPRODUCE-MOBILE.zh-Hant.md)
 - [Apple實機限定驗證](PHYSICAL-ACCEPTANCE.zh-Hant.md)
 - [套件與散布簽章](PACKAGES.zh-Hant.md)
+- [`MLS-EVIDENCE-20261224.json`](../provenance/MLS-EVIDENCE-20261224.json)
 - [`MLS-EVIDENCE-20261223.json`](../provenance/MLS-EVIDENCE-20261223.json)
 - [`FINAL-REVIEW-20261029.json`](../provenance/FINAL-REVIEW-20261029.json)

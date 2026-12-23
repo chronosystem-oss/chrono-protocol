@@ -61,7 +61,7 @@ sh scripts/test.sh
 - [Reproducción en anfitrión](docs/REPRODUCE-ACCEPTANCE.es.md)
 - [Reproducción móvil](docs/REPRODUCE-MOBILE.es.md)
 - [`MLS-ALL-MEMBERS-20261223.json`](provenance/MLS-ALL-MEMBERS-20261223.json)
-- [`MLS-EVIDENCE-20261223.json`](provenance/MLS-EVIDENCE-20261223.json)
+- [`MLS-EVIDENCE-20261224.json`](provenance/MLS-EVIDENCE-20261224.json)
 - [Alcance de validación](docs/VALIDATION.es.md)
 - [Criterios de publicación](docs/RELEASE-GATES.es.md)
 - [Estructura y publicación](docs/LAYOUT.es.md)

@@ -725,6 +725,7 @@
     "core/e2ee-mls/tests/large_group.rs",
     "core/e2ee-mls/tests/thousand_members.rs",
     "provenance/MLS-EVIDENCE-20261223.json",
+    "provenance/MLS-EVIDENCE-20261224.json",
     "scripts/collect_mls_evidence.py",
     "scripts/tests/test_mls_evidence.py",
     "tests/mls-conformance/Cargo.lock",
