@@ -8,7 +8,7 @@
 
 > 此语言版为含义一致的简明指南。详细历史与完整测量表见英文正本；代码和命令保持原样。
 
-[英文正本](README.md) · 2026-12-21
+[英文正本](README.md) · 2026-12-23
 
 以Rust编写的跨平台端到端加密组件。消息通过OpenMLS使用MLS（RFC 9420），只用一个密码套件，其密钥交换为ML-KEM-768 + X25519混合方式；libsodium保护附件与可携带历史。不发明新的密码原语。接口包括C ABI、Swift/SPM、Android JNI/Java AAR与Web Worker/WASM。Rust crate名为`chrono-protocol-*`；C头文件与`st_mls_*`函数保留原有名称。
 
@@ -19,6 +19,8 @@
 构建固定Rust1.100.1，声明的最低版本仍为1.91。过去一次主机测量中，约100MB加密耗时0.590秒、解密0.558秒，加密进程峰值RSS为4.25MiB。这不是当前SDK或所有设备的性能保证，也不是竞品速度排名。
 
 2026-10-30，SafeTap iOS Staging已切换至本地SPM候选包，在iOS26.5 Simulator上通过32项相关测试，跳过0项。同一SPM版SDK的smoke和密文中继也在两台iPhone上通过。此外，已从SafeTap正常Staging界面经实际服务器完成双向聊天，通过4项收发UI测试并确认接收显示、目标服务器密文及ACK。这不代表完整UI/Push/Files覆盖或生产采用完成。
+
+2026-12-23：通过MLS工作组官方测试向量14项（16个文件，套件0x0001至0x0003），并在套件0x0010上与未修改的OpenMLS 0.10.0及mls-rs 0.58.2互通。还在主机上以提高的上限验证了1万人roster群组，抽取20名成员检查。0x0010没有官方向量；这不是安全性证明或审计。软件包上限仍为100人。
 
 ## 必要契约与注意事项
 
@@ -58,6 +60,7 @@ sh scripts/test.sh
 - [Android JNI契约](docs/ANDROID-BINDING.zh-Hans.md)
 - [复现主机验证](docs/REPRODUCE-ACCEPTANCE.zh-Hans.md)
 - [复现移动端验证](docs/REPRODUCE-MOBILE.zh-Hans.md)
+- [`MLS-EVIDENCE-20261223.json`](provenance/MLS-EVIDENCE-20261223.json)
 - [验证范围](docs/VALIDATION.zh-Hans.md)
 - [发布与生产准入条件](docs/RELEASE-GATES.zh-Hans.md)
 - [目录与公开边界](docs/LAYOUT.zh-Hans.md)
