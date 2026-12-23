@@ -64,7 +64,10 @@ use web_time::{SystemTime as ClockTime, UNIX_EPOCH as CLOCK_EPOCH};
 /// ML-KEM-768 + X25519 hybrid KEM (HPKE 0x647a), AES-128-GCM, SHA-256, Ed25519:
 /// draft-ietf-mls-pq-ciphersuites-07 code point 0x0010 (vendor/openmls_traits patch).
 const SUITE: Ciphersuite = Ciphersuite::MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519;
+#[cfg(not(feature = "large-roster"))]
 const MAX_WIRE: usize = 1024 * 1024;
+#[cfg(feature = "large-roster")]
+const MAX_WIRE: usize = 64 * 1024 * 1024;
 
 /// Leaf capabilities advertise exactly the one supported suite. OpenMLS lists the PQ
 /// suites in its default capabilities only behind its own feature flag, which is not
@@ -75,7 +78,10 @@ fn leaf_capabilities() -> Capabilities {
 const MAX_BODY: usize = 64 * 1024;
 
 /// These limits are PoC budgets, not a finalized product profile.
+#[cfg(not(feature = "large-roster"))]
 const MAX_SNAPSHOT: usize = 32 * 1024 * 1024;
+#[cfg(feature = "large-roster")]
+const MAX_SNAPSHOT: usize = 1024 * 1024 * 1024;
 type SharedSnapshotValues = SharedMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

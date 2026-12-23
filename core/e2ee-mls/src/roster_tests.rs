@@ -427,7 +427,17 @@ fn pairwise_only_states_keep_their_exact_encoding() {
     assert!(Snapshot::decode_secret(&tampered.encode_secret().unwrap()).is_err());
 }
 
+/// The `large-roster` feature must never leak into the default build.
+#[cfg(not(feature = "large-roster"))]
+#[test]
+fn default_budgets_are_unchanged() {
+    assert_eq!(MAX_ROSTER_MEMBERS, 100);
+    assert_eq!(MAX_WIRE, 1024 * 1024);
+    assert_eq!(MAX_SNAPSHOT, 32 * 1024 * 1024);
+}
+
 /// The largest allowed group: 100 members. Sizes are printed (no key material).
+#[cfg(not(feature = "large-roster"))]
 #[test]
 fn hundred_member_welcome_fits_the_wire_limit() {
     let mut creator = Member::new(1);
