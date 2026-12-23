@@ -723,6 +723,7 @@
     "core/e2ee-mls/examples/large_group/main.rs",
     "core/e2ee-mls/examples/large_group/simulation.rs",
     "core/e2ee-mls/tests/large_group.rs",
+    "core/e2ee-mls/tests/thousand_members.rs",
     "provenance/MLS-EVIDENCE-20261223.json",
     "scripts/collect_mls_evidence.py",
     "scripts/tests/test_mls_evidence.py",

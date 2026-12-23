@@ -59,7 +59,7 @@ what the recorded test does in about 15 minutes, and `-- 10000 9999` lets everyb
 to six threads, so more of them take longer but no more memory (about 3 GB).
 
 The `large-roster` feature raises the limits for this example and its test only. The
-iOS, Android and Web packages and the C ABI keep the limit of 100 members, and no phone
+library, the iOS, Android and Web packages and the C ABI allow 1,000 members, and no phone
 or relay was measured with 10,000.
 
 `python3 scripts/collect_mls_evidence.py` runs the same group as a test, together with

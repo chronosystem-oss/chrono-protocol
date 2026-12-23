@@ -22,7 +22,8 @@ benchmark aggregates are retained separately under `docs/benchmarks`.
 | Dependency review | Locked dependencies, local provider patches; last recorded scan had no known vulnerability findings and one unmaintained warning RUSTSEC-2026-0173 | Historical scan snapshot, not a claim of current zero vulnerabilities; toolchain/runtime graph differs from Cargo graph |
 | Distribution | Cargo/sodium/runtime/MPL notice assembly and complete-source preparation checked | Exact license applicability review, release configuration remain open; CI runs locally only |
 | MLS conformance (2026-12-23) | 14 test-vector cases of the MLS working group (16 files) pass with the locked OpenMLS 0.9.2 over the vendored crates; one group shared with unmodified OpenMLS 0.10.0 and mls-rs 0.58.2 on suite 0x0010, in all three creator roles | The vectors cover suites 0x0001–0x0003 here; none exists for 0x0010, which rests on the interoperability runs and the HPKE vector. Conformance is not a security proof |
-| 10,000-member roster group (2026-12-23) | Host release test with raised budgets: ten Commits, 1,000 members spread evenly over all batches joined, decrypted and derived equal exporter secrets; update, removal and refusals checked. One run of the example did the same with all 9,999 invited members in 1 hour 55 minutes ([record](../provenance/MLS-ALL-MEMBERS-20261223.json)) | One host replayed the members, six at a time; packages and C ABI keep 100 members; no phone or relay measurement |
+| 10,000-member roster group (2026-12-23) | Host release test with raised budgets: ten Commits, 1,000 members spread evenly over all batches joined, decrypted and derived equal exporter secrets; update, removal and refusals checked. One run of the example did the same with all 9,999 invited members in 1 hour 55 minutes ([record](../provenance/MLS-ALL-MEMBERS-20261223.json)) | One host replayed the members, six at a time; the library, packages and C ABI allow 1,000 members; no phone or relay measurement |
+| 1,000-member roster group (2026-12-24) | Default limits: 999 members invited by one Commit (2.7 MB, Welcome 2.7 MB) all joined, decrypted and derived equal exporter secrets on a host, an Android emulator and an iOS simulator; the C ABI test covers the invitation, a join, a key update and both size bounds | The state of a busy group is projected from 24 members (about 35 MB as JSON of the 64 MiB allowed); no physical device or relay |
 | Independent cryptographic audit | Not performed; optional | Internal tests/review are not an independent audit |
 
 Use [host reproduction](REPRODUCE-ACCEPTANCE.md), [mobile reproduction](REPRODUCE-MOBILE.md)
@@ -34,7 +35,7 @@ unchanged cryptography or actual-device suites.
 
 [Local platform packages and signature verification](PACKAGES.md).
 
-Run `python3 scripts/collect_mls_evidence.py` to repeat the last two dated rows; the
+Run `python3 scripts/collect_mls_evidence.py` to repeat the last three dated rows on a host; the
 recorded run is in [MLS-EVIDENCE-20261223.json](../provenance/MLS-EVIDENCE-20261223.json).
 
 ## Final scoped review and corrections — 2026-10-29

@@ -16,7 +16,7 @@ Los pares comparten proceso y estado solo en memoria. Cada ejecución crea sesi�
 
 El segundo botón «Run security features» comprueba el número de seguridad y el QR, la clave de llamada del exporter, la actualización de claves (época 1→2) un grupo de tres con el miembro retirado bloqueado la limpieza de KeyPackages no usados (listar, eliminar; un Welcome para un paquete eliminado se rechaza) y un sobre sellado (mensaje MLS envuelto para el buzón de Grace, rechazado en otro buzón, legible tras un Commit más reciente); cada paso escribe una línea fija sin secretos en pantalla y en el registro de la plataforma.
 
-El ejemplo de línea de comandos `large_group` reúne 10 000 miembros en un grupo roster y comprueba la entrada, el descifrado y la igualdad de claves de 20 miembros elegidos. Solo este ejemplo amplía los límites; los paquetes mantienen 100 miembros.
+El ejemplo de línea de comandos `large_group` reúne 10 000 miembros en un grupo roster y comprueba la entrada, el descifrado y la igualdad de claves de 20 miembros elegidos. Solo este ejemplo amplía los límites; la biblioteca y los paquetes admiten 1000 miembros.
 
 ## Contratos y precauciones
 

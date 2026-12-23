@@ -16,7 +16,7 @@ iOS 17 reste un minimum de compilation non certifié à l’exécution. Toutes c
 
 La revue ciblée finale a corrigé les échanges de manifeste lors des signatures, les fichiers locaux dans les paquets, les erreurs de lecture et le retour de page Web, ainsi que les frontières d’entrée/nettoyage Android. Les régressions ciblées ont été vérifiées ; cryptographie et performances physiques inchangées n’ont pas été répétées. Les paquets contiennent sept README ; les liens croisés visent le futur tag source, sans prétendre qu’il soit publié.
 
-Le 23/12/2026 : 14 cas de vecteurs officiels du groupe de travail MLS (16 fichiers, suites 0x0001 à 0x0003) et interopérabilité avec OpenMLS 0.10.0 non modifié et mls-rs 0.58.2 sur la suite 0x0010. Un groupe roster de 10 000 membres a été vérifié sur hôte avec des limites relevées ; les 9 999 membres invités ont tous rejoint, déchiffré et obtenu les mêmes clés. Aucun vecteur officiel n’existe pour 0x0010 ; ce n’est ni une preuve de sécurité ni un audit. Les paquets restent limités à 100 membres.
+Le 23/12/2026 : 14 cas de vecteurs officiels du groupe de travail MLS (16 fichiers, suites 0x0001 à 0x0003) et interopérabilité avec OpenMLS 0.10.0 non modifié et mls-rs 0.58.2 sur la suite 0x0010. Un groupe roster de 10 000 membres a été vérifié sur hôte avec des limites relevées ; les 9 999 membres invités ont tous rejoint, déchiffré et obtenu les mêmes clés. Aucun vecteur officiel n’existe pour 0x0010 ; ce n’est ni une preuve de sécurité ni un audit. La bibliothèque et les paquets acceptent 1 000 membres.
 
 ## Contrats et précautions
 

@@ -161,3 +161,93 @@ fn roster_groups_cross_the_abi_and_reject_bad_fields() {
     let cleared = ok(json!({"operation":"roster_clear","state":added["state"],"group_id":GROUP}));
     assert!(cleared["members"].as_array().unwrap().len() == 1);
 }
+
+/// 999 invitations cross the ABI in one call; the Commit and Welcome above 1 MiB come back
+/// and are accepted, and the bounds around them hold.
+#[test]
+fn a_thousand_members_cross_the_abi() {
+    const GROUP: [u8; 16] = [62; 16];
+    let numbered = |number: u16| {
+        let mut account = [0x5a; 16];
+        account[..2].copy_from_slice(&number.to_be_bytes());
+        let mut device = [0xa5; 16];
+        device[..2].copy_from_slice(&number.to_be_bytes());
+        let identity = CredentialBinding {
+            environment: 1,
+            account,
+            device,
+            identity_epoch: 1,
+        }
+        .encode()
+        .unwrap();
+        let state = ok(json!({"operation":"bootstrap_bound","identity":identity}))["state"].clone();
+        let public = ok(json!({"operation":"public_identity","state":state}));
+        Member {
+            state,
+            identity: public["identity"].clone(),
+            public_key: public["public_key"].clone(),
+        }
+    };
+    let creator = numbered(1);
+    let numbers: Vec<u16> = (2..=1001).collect();
+    let mut invited: Vec<(Member, Value)> = std::thread::scope(|scope| {
+        let workers: Vec<_> = numbers
+            .chunks(200)
+            .map(|part| {
+                scope.spawn(move || {
+                    part.iter()
+                        .map(|number| {
+                            let mut member = numbered(*number);
+                            let invite = member.invite();
+                            (member, invite)
+                        })
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|worker| worker.join().unwrap())
+            .collect()
+    });
+    let all: Vec<&Value> = invited.iter().map(|(_, invite)| invite).collect();
+    reject(json!({"operation":"roster_open","state":creator.state,"group_id":GROUP,"roster":all}));
+    let opened = ok(
+        json!({"operation":"roster_open","state":creator.state,"group_id":GROUP,"roster":all[..999]}),
+    );
+    let mebibyte = 1024 * 1024;
+    let size = |field: &str| opened[field].as_array().unwrap().len();
+    assert!(size("wire") > mebibyte && size("welcome") > mebibyte);
+    assert!(opened["members"].as_array().unwrap().len() == 999);
+    let creator_state =
+        ok(json!({"operation":"roster_merge","state":opened["state"],"group_id":GROUP}))["state"]
+            .clone();
+
+    invited.truncate(999);
+    let (last, _) = invited.pop().unwrap();
+    let mut expected: Vec<Value> = invited.iter().map(|(member, _)| member.pin()).collect();
+    expected.push(creator.pin());
+    let join = |welcome: &Value| json!({"operation":"roster_join","state":last.state,"group_id":GROUP,"welcome":welcome,"roster":expected});
+    let too_long = json!(vec![0u8; 4 * mebibyte + 1]);
+    reject(join(&too_long));
+    let joined = ok(join(&opened["welcome"]));
+
+    // The creator's key update is a Commit above 1 MiB.
+    let updated = ok(json!({"operation":"roster_update","state":creator_state,"group_id":GROUP}));
+    assert!(updated["wire"].as_array().unwrap().len() > mebibyte);
+    let control = |wire: &Value| json!({"operation":"roster_receive_control","state":joined["state"],"group_id":GROUP,"wire":wire,"roster":expected});
+    reject(control(&too_long));
+    let followed = ok(control(&updated["wire"]));
+    assert!(followed["epoch"] == 2);
+    let creator_state =
+        ok(json!({"operation":"roster_merge","state":updated["state"],"group_id":GROUP}))["state"]
+            .clone();
+
+    let sent = ok(
+        json!({"operation":"roster_send","state":creator_state,"group_id":GROUP,"body":b"hello".to_vec()}),
+    );
+    let receive = |wire: &Value| json!({"operation":"roster_receive","state":followed["state"],"group_id":GROUP,"wire":wire});
+    assert!(ok(receive(&sent["wire"]))["plaintext"] == json!(b"hello".to_vec()));
+    // Application messages keep the 1 MiB bound, whatever the content.
+    reject(receive(&json!(vec![0u8; mebibyte + 1])));
+}

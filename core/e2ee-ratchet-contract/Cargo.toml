@@ -1,6 +1,6 @@
 [package]
 name = "chrono-protocol-ratchet-contract"
-version = "1.37.1"
+version = "1.38.0"
 edition = "2024"
 rust-version = "1.91"
 publish = false

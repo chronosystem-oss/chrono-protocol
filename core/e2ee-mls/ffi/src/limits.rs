@@ -16,7 +16,8 @@ pub const MAX_REQUEST: usize = 128 * 1024 * 1024;
 pub const MAX_STATE: usize = 32 * 1024 * 1024;
 /// An encoded response.
 pub(crate) const MAX_RESULT: usize = 160 * 1024 * 1024;
-/// MLS wire messages, KeyPackages, Welcomes and plaintext bodies.
+/// MLS wire messages, KeyPackages, Welcomes and plaintext bodies. Only the Commits and
+/// Welcomes of roster groups may be larger (`chrono_protocol_mls::roster::MAX_ROSTER_WIRE`).
 pub(crate) const MAX_WIRE: usize = 1024 * 1024;
 
 /// A credential identity (own, peer or roster member).

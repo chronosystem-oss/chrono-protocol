@@ -18,14 +18,20 @@
 use super::*;
 use openmls::prelude::ProposalType;
 
-/// Members including the local member. Bounds the ratchet tree carried in a
-/// Welcome (hybrid KEM leaf keys are 1216 bytes) well below `MAX_WIRE`. This is a
-/// budget of this library, not a limit of MLS.
+/// Members including the local member. This is a budget of this library, not a limit of
+/// MLS: it bounds the Commits and Welcomes (`MAX_ROSTER_WIRE`) and the stored state.
 #[cfg(not(feature = "large-roster"))]
-pub const MAX_ROSTER_MEMBERS: usize = 100;
+pub const MAX_ROSTER_MEMBERS: usize = 1000;
 /// Raised budget of the `large-roster` feature (examples/large_group, tests/large_group.rs).
 #[cfg(feature = "large-roster")]
 pub const MAX_ROSTER_MEMBERS: usize = 10_000;
+
+/// A Commit or Welcome of a roster group. Hybrid KEM keys are 1216 bytes, so inviting 999
+/// members at once takes 2.7 MB each way. Application messages keep the 1 MiB `MAX_WIRE`.
+#[cfg(not(feature = "large-roster"))]
+pub const MAX_ROSTER_WIRE: usize = 4 * 1024 * 1024;
+#[cfg(feature = "large-roster")]
+pub const MAX_ROSTER_WIRE: usize = 64 * 1024 * 1024;
 
 /// A pinned member: MLS basic credential and its Ed25519 signature key.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -208,11 +214,11 @@ fn credential(base: &Snapshot) -> CredentialWithKey {
     }
 }
 
-fn serialize(message: MlsMessageOut) -> Result<Vec<u8>> {
+fn serialize(message: MlsMessageOut, limit: usize) -> Result<Vec<u8>> {
     let bytes = message
         .tls_serialize_detached()
         .map_err(|_| Error::InvalidInput)?;
-    if bytes.len() > MAX_WIRE {
+    if bytes.len() > limit {
         return Err(Error::InvalidInput);
     }
     Ok(bytes)
@@ -316,7 +322,11 @@ pub fn roster_open(
         pending: Some(members.clone()),
         removed: false,
     });
-    let outputs = (Some(serialize(commit)?), Some(serialize(welcome)?), None);
+    let outputs = (
+        Some(serialize(commit, MAX_ROSTER_WIRE)?),
+        Some(serialize(welcome, MAX_ROSTER_WIRE)?),
+        None,
+    );
     finish(base, cx, Some(&group), outputs, members, false, None)
 }
 
@@ -329,7 +339,7 @@ pub fn roster_join(
 ) -> Result<RosterPrepared> {
     base.group_id_free(group_id)?;
     validate_members(&base.identity, expected, false)?;
-    if welcome.is_empty() || welcome.len() > MAX_WIRE {
+    if welcome.is_empty() || welcome.len() > MAX_ROSTER_WIRE {
         return Err(Error::InvalidInput);
     }
     let mut cx = context(base)?;
@@ -419,7 +429,11 @@ pub fn roster_add(
     drop(signer);
     let after = sorted(after);
     cx.next.roster_pin_mut(group_id)?.pending = Some(after.clone());
-    let outputs = (Some(serialize(commit)?), Some(serialize(welcome)?), None);
+    let outputs = (
+        Some(serialize(commit, MAX_ROSTER_WIRE)?),
+        Some(serialize(welcome, MAX_ROSTER_WIRE)?),
+        None,
+    );
     finish(base, cx, Some(&group), outputs, after, false, None)
 }
 
@@ -464,7 +478,7 @@ pub fn roster_remove(
         base,
         cx,
         Some(&group),
-        (Some(serialize(commit)?), None, None),
+        (Some(serialize(commit, MAX_ROSTER_WIRE)?), None, None),
         after,
         false,
         None,
@@ -487,7 +501,7 @@ pub fn roster_update(base: &Snapshot, group_id: &[u8]) -> Result<RosterPrepared>
         base,
         cx,
         Some(&group),
-        (Some(serialize(commit)?), None, None),
+        (Some(serialize(commit, MAX_ROSTER_WIRE)?), None, None),
         members,
         false,
         None,
@@ -581,8 +595,8 @@ pub fn roster_retire(base: &Snapshot, group_id: &[u8]) -> Result<RosterPrepared>
     finish(base, cx, None, (None, None, None), members, false, None)
 }
 
-fn incoming(wire: &[u8]) -> Result<ProtocolMessage> {
-    if wire.is_empty() || wire.len() > MAX_WIRE {
+fn incoming(wire: &[u8], limit: usize) -> Result<ProtocolMessage> {
+    if wire.is_empty() || wire.len() > limit {
         return Err(Error::InvalidInput);
     }
     MlsMessageIn::tls_deserialize_exact(wire)
@@ -620,7 +634,7 @@ pub fn roster_receive_control(
     let mut group = active_group(base, &cx, group_id, false)?;
     let members = base.roster_pin(group_id)?.members.clone();
     let processed = group
-        .process_message(&cx.provider, incoming(wire)?)
+        .process_message(&cx.provider, incoming(wire, MAX_ROSTER_WIRE)?)
         .map_err(|_| Error::CryptoRejected)?;
     let sender = pinned_sender(&group, processed.sender(), &members)?;
     let ProcessedMessageContent::StagedCommitMessage(commit) = processed.into_content() else {
@@ -692,7 +706,7 @@ pub fn roster_send(base: &Snapshot, group_id: &[u8], body: &[u8]) -> Result<Rost
         base,
         cx,
         Some(&group),
-        (Some(serialize(message)?), None, None),
+        (Some(serialize(message, MAX_WIRE)?), None, None),
         members,
         false,
         None,
@@ -705,7 +719,7 @@ pub fn roster_receive(base: &Snapshot, group_id: &[u8], wire: &[u8]) -> Result<R
     let mut group = active_group(base, &cx, group_id, false)?;
     let members = base.roster_pin(group_id)?.members.clone();
     let processed = group
-        .process_message(&cx.provider, incoming(wire)?)
+        .process_message(&cx.provider, incoming(wire, MAX_WIRE)?)
         .map_err(|_| Error::CryptoRejected)?;
     let sender = pinned_sender(&group, processed.sender(), &members)?;
     let ProcessedMessageContent::ApplicationMessage(body) = processed.into_content() else {

@@ -49,7 +49,7 @@ cited source does not say, not that the feature is absent. Checked 2026-11-05.
 | --- | --- | --- | --- | --- |
 | Basis | MLS (RFC 9420, IETF standard) via OpenMLS; one ciphersuite, `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (0x0010) | LINE's own design (ECDH over Curve25519, AES-256-GCM) | X3DH/PQXDH and Double Ratchet; SPQR (Triple Ratchet) rolling out | Signal Protocol |
 | 1:1 text | E2EE | E2EE | E2EE | E2EE |
-| Group text | MLS groups of up to 100 members (add/remove, every member pinned against the roster your service expects). 100 is a message-size budget of this library, not an MLS limit; a [10,000-member example](examples/README.md#large-group-10000-members) runs with a raised budget. SafeTap currently uses 1:1 only | E2EE for groups of up to 50 | E2EE | E2EE (Sender Keys) |
+| Group text | MLS groups of up to 1,000 members (add/remove, every member pinned against the roster your service expects). 1,000 is a budget of this library for message and state sizes, not an MLS limit; a [10,000-member example](examples/README.md#large-group-10000-members) runs with a raised budget. SafeTap currently uses 1:1 only | E2EE for groups of up to 50 | E2EE | E2EE (Sender Keys) |
 | Photos, video, files | E2EE (libsodium authenticated streams) | E2EE (1:1 and groups of up to 50) | E2EE | E2EE |
 | 1:1 calls | No calling in this library. The MLS exporter (`group_export_secret`, RFC 9420 §8.5) can derive per-call media keys; SafeTap uses it for call E2EE behind a server flag that is still off | E2EE | E2EE | E2EE |
 | Group calls | No calling in this library. The same exporter works for roster groups (tested with dummy frames only) | Transport encryption only | E2EE | E2EE (keys reset when participants change) |
@@ -159,7 +159,8 @@ Checked on 2026-12-23 on a macOS arm64 host:
 | Area | Result | Limits |
 | --- | --- | --- |
 | MLS conformance | 14 official test-vector cases of the MLS working group passed (16 files, suites 0x0001–0x0003). On suite 0x0010, which this library uses, it shared one group with unmodified OpenMLS 0.10.0 and with mls-rs 0.58.2 | No official vectors exist for 0x0010. This is not a security proof or an audit |
-| 10,000-member group | Passed with raised budgets: all 9,999 invited members joined, followed every later change, decrypted and derived the creator's exporter secrets ([one run of 1 hour 55 minutes](provenance/MLS-ALL-MEMBERS-20261223.json)). The repeatable test does the same with 1,000 of them in about 15 minutes | One computer replayed the members, six at a time; no phone or relay was measured. The packages keep the limit of 100 members |
+| 10,000-member group | Passed with raised budgets: all 9,999 invited members joined, followed every later change, decrypted and derived the creator's exporter secrets ([one run of 1 hour 55 minutes](provenance/MLS-ALL-MEMBERS-20261223.json)). The repeatable test does the same with 1,000 of them in about 15 minutes | One computer replayed the members, six at a time; no phone or relay was measured. The library and its packages allow 1,000 members |
+| 1,000-member group | With the default limits, one Commit invited 999 members; all of them joined, decrypted and derived the creator's exporter secrets. The largest Commit and Welcome take 2.7 MB of the 4 MiB allowed | Run on a host, an Android emulator and an iOS simulator, not on phones or through a relay |
 
 Repeat both with `python3 scripts/collect_mls_evidence.py`. See the
 [recorded run](provenance/MLS-EVIDENCE-20261223.json) and the

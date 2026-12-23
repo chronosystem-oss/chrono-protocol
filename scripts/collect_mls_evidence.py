@@ -14,6 +14,7 @@
                     openmls release the SDK locks, over the SDK's vendored crates.
   changed-vectors   The same tests must fail when one digit of a vector is changed.
   interop           SDK, unmodified OpenMLS 0.10.0 and mls-rs in one group (suite 0x0010).
+  default-group     The largest group of the default build: all 1,000 members take part.
   large-group       One 10,000-member roster group (cargo feature large-roster).
 
 Builds run first and side by side, so that no build disturbs the timed large group.
@@ -73,6 +74,7 @@ CHANGED = {
 INTEROP_CASES = ['a_welcome_or_commit_changed_in_one_byte_is_refused', 'chrono_creates_and_the_others_join',
                  'mls_rs_creates_and_the_others_join', 'upstream_openmls_creates_and_the_others_join']
 LARGE_CASES = ['ten_thousand_members_share_one_group']
+DEFAULT_CASES = ['everybody_in_the_largest_default_group_takes_part']
 
 
 def sha256(data):
@@ -228,6 +230,17 @@ def large_group(evidence, command):
     return {'casesPassed': 1, 'members': 10000, 'membersThatJoinedAndDecrypted': int(joined[1])}
 
 
+def default_group(evidence, command):
+    output = evidence.run('default-group', [*command, '--', '--ignored', '--nocapture'])
+    require_passed(output, DEFAULT_CASES)
+    if 'large-group result=ok' not in output:
+        raise ValueError('default group did not finish')
+    commit = re.search(r'commit-bytes=(\d+) welcome-bytes=(\d+)', output)
+    return {'casesPassed': 1, 'members': 1000,
+            'membersThatJoinedAndDecrypted': int(re.search(r'joined=(\d+)', output)[1]),
+            'commitBytes': int(commit[1]), 'welcomeBytes': int(commit[2])}
+
+
 def text_of(*command):
     return subprocess.check_output(command, cwd=ROOT, text=True).strip()
 
@@ -251,9 +264,12 @@ def main():
     large_test = ['cargo', 'test', '--release', '--locked', '--manifest-path', 'core/e2ee-mls/Cargo.toml',
                   '--features', 'large-roster', '--target-dir', str(cache / 'target-large'),
                   '--test', 'large_group']
+    default_test = ['cargo', 'test', '--release', '--locked', '--manifest-path', 'core/e2ee-mls/Cargo.toml',
+                    '--target-dir', str(cache / 'target-default'), '--test', 'thousand_members']
     with ThreadPoolExecutor() as pool:
         builds = [pool.submit(evidence.run, 'build-openmls', [*openmls_test, '--no-run'], package),
-                  pool.submit(evidence.run, 'build-interop', [*interop_test, '--no-run'])]
+                  pool.submit(evidence.run, 'build-interop', [*interop_test, '--no-run']),
+                  pool.submit(evidence.run, 'build-default-group', [*default_test, '--no-run'])]
         if not options.skip_large_group:
             builds.append(pool.submit(evidence.run, 'build-large-group', [*large_test, '--no-run']))
         binary = test_binary(builds[0].result())
@@ -262,7 +278,8 @@ def main():
 
     checks = {'officialVectors': official(evidence, package, binary, manifest),
               'changedVectors': changed(evidence, package, binary, cache / 'changed'),
-              'interop': interop(evidence, interop_test)}
+              'interop': interop(evidence, interop_test),
+              'defaultGroup': default_group(evidence, default_test)}
     if not options.skip_large_group:
         checks['largeGroup'] = large_group(evidence, large_test)
     summary = {
