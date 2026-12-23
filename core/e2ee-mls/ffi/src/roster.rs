@@ -67,7 +67,7 @@ pub(crate) fn run(
             r::roster_join(
                 base,
                 &group_id,
-                &take(&mut request.welcome, MAX_WIRE, true)?,
+                &take(&mut request.welcome, r::MAX_ROSTER_WIRE, true)?,
                 &expected,
             )?
         }
@@ -77,7 +77,7 @@ pub(crate) fn run(
             r::roster_receive_control(
                 base,
                 &group_id,
-                &take(&mut request.wire, MAX_WIRE, true)?,
+                &take(&mut request.wire, r::MAX_ROSTER_WIRE, true)?,
                 &expected,
             )?
         }

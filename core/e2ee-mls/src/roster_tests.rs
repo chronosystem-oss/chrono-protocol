@@ -431,33 +431,219 @@ fn pairwise_only_states_keep_their_exact_encoding() {
 #[cfg(not(feature = "large-roster"))]
 #[test]
 fn default_budgets_are_unchanged() {
-    assert_eq!(MAX_ROSTER_MEMBERS, 100);
+    assert_eq!(MAX_ROSTER_MEMBERS, 1000);
     assert_eq!(MAX_WIRE, 1024 * 1024);
-    assert_eq!(MAX_SNAPSHOT, 32 * 1024 * 1024);
+    assert_eq!(MAX_ROSTER_WIRE, 4 * 1024 * 1024);
+    assert_eq!(MAX_SNAPSHOT, 64 * 1024 * 1024);
 }
 
-/// The largest allowed group: 100 members. Sizes are printed (no key material).
+/// Members with distinct accounts beyond the 255 of `Member::new`.
+fn numbered(number: u32) -> Member {
+    let mut account = [0x5a; 16];
+    account[..4].copy_from_slice(&number.to_be_bytes());
+    let mut device = [0xa5; 16];
+    device[..4].copy_from_slice(&number.to_be_bytes());
+    let identity = CredentialBinding {
+        environment: 1,
+        account,
+        device,
+        identity_epoch: 1,
+    }
+    .encode()
+    .unwrap();
+    Member {
+        state: Snapshot::bootstrap(&identity).unwrap(),
+    }
+}
+
+/// Runs `work` on every item, on a few threads (debug builds are slow).
+fn in_parallel<T: Send>(items: &mut [T], work: impl Fn(usize, &mut T) + Sync) {
+    let chunk = items.len().div_ceil(6).max(1);
+    std::thread::scope(|scope| {
+        for (start, part) in items.chunks_mut(chunk).enumerate() {
+            let work = &work;
+            scope.spawn(move || {
+                for (offset, item) in part.iter_mut().enumerate() {
+                    work(start * chunk + offset, item);
+                }
+            });
+        }
+    });
+}
+
+/// The largest allowed group, everybody invited by one Commit: the largest Commit and
+/// Welcome there are. Sizes are printed (no key material).
 #[cfg(not(feature = "large-roster"))]
 #[test]
-fn hundred_member_welcome_fits_the_wire_limit() {
-    let mut creator = Member::new(1);
-    let mut invites = Vec::new();
-    for account in 2..=MAX_ROSTER_MEMBERS as u8 {
-        invites.push(Member::new(account).invite());
+fn a_thousand_members_fit_the_roster_wire_limit() {
+    let mut creator = numbered(1);
+    let mut invited: Vec<Option<(Member, RosterInvite)>> = (2..=1000).map(|_| None).collect();
+    in_parallel(&mut invited, |index, slot| {
+        let mut member = numbered(index as u32 + 2);
+        let invite = member.invite();
+        *slot = Some((member, invite));
+    });
+    let (mut people, invites): (Vec<Member>, Vec<RosterInvite>) =
+        invited.into_iter().flatten().unzip();
+    let mut expected: Vec<RosterMember> = invites
+        .iter()
+        .take(invites.len() - 1)
+        .map(|invite| invite.member.clone())
+        .collect();
+    expected.push(creator.pin());
+    let opened = roster_open(&creator.state, &GROUP, &invites)
+        .unwrap()
+        .prepared;
+    let (commit, welcome) = (opened.wire.unwrap(), opened.welcome.unwrap());
+    eprintln!(
+        "roster-size members=1000 commit={} welcome={}",
+        commit.len(),
+        welcome.len()
+    );
+    for wire in [&commit, &welcome] {
+        assert!(wire.len() > MAX_WIRE && wire.len() < MAX_ROSTER_WIRE * 3 / 4);
     }
-    let opened = roster_open(&creator.state, &GROUP, &invites).unwrap();
-    let welcome = opened.prepared.welcome.as_ref().unwrap().len();
-    let commit = opened.prepared.wire.as_ref().unwrap().len();
-    eprintln!("roster-size members=100 commit={commit} welcome={welcome}");
-    assert!(welcome < MAX_WIRE && commit < MAX_WIRE);
-    creator.state = roster_merge(&opened.prepared.next, &GROUP)
+    creator.state = roster_merge(&opened.next, &GROUP).unwrap().prepared.next;
+    assert!(
+        roster_add(&creator.state, &GROUP, &[numbered(1001).invite()]).is_err(),
+        "1001st member"
+    );
+
+    // The last member joins; both directions work and stay small.
+    let mut last = people.pop().unwrap();
+    last.state = roster_join(&last.state, &GROUP, &welcome, &expected)
         .unwrap()
         .prepared
         .next;
-    assert!(
-        roster_add(&creator.state, &GROUP, &[Member::new(200).invite()]).is_err(),
-        "101st member"
-    );
+    for (from, to) in [(0, 1), (1, 0)] {
+        let states = [creator.state.clone(), last.state.clone()];
+        let sent = roster_send(&states[from], &GROUP, b"hello")
+            .unwrap()
+            .prepared;
+        let wire = sent.wire.unwrap();
+        assert!(wire.len() < 1024);
+        let got = roster_receive(&states[to], &GROUP, &wire).unwrap();
+        assert!(got.prepared.plaintext.as_deref() == Some(b"hello"));
+    }
+
+    // A key update is a Commit above 1 MiB while nobody else has updated yet.
+    let updated = roster_update(&creator.state, &GROUP).unwrap().prepared;
+    let update = updated.wire.unwrap();
+    assert!(update.len() > MAX_WIRE && update.len() < MAX_ROSTER_WIRE);
+    creator.state = roster_merge(&updated.next, &GROUP).unwrap().prepared.next;
+    last.state = roster_receive_control(&last.state, &GROUP, &update, &expected)
+        .unwrap()
+        .prepared
+        .next;
+    let secret = |state: &Snapshot| {
+        export_secret_in_group(state, &GROUP, "Chrono test exporter v1", b"thousand", 32).unwrap()
+    };
+    assert!(secret(&creator.state) == secret(&last.state));
+}
+
+/// The larger bound is for Commits and Welcomes only, and it is a bound.
+#[test]
+fn only_roster_commits_and_welcomes_may_exceed_one_mebibyte() {
+    let (a, b, c) = three();
+    let everybody = [&a, &b, &c];
+    let sent = roster_send(&a.state, &GROUP, b"hello").unwrap().prepared;
+    let mut long = sent.wire.unwrap();
+    long.resize(MAX_WIRE + 1, 0);
+    assert!(matches!(
+        roster_receive(&b.state, &GROUP, &long),
+        Err(Error::InvalidInput)
+    ));
+    // Padding after a message is never accepted, whatever its size.
+    assert!(roster_receive_control(&b.state, &GROUP, &long, &others(&everybody, &b)).is_err());
+    let huge = vec![0; MAX_ROSTER_WIRE + 1];
+    assert!(matches!(
+        roster_receive_control(&b.state, &GROUP, &huge, &others(&everybody, &b)),
+        Err(Error::InvalidInput)
+    ));
+    let newcomer = Member::new(9);
+    assert!(matches!(
+        roster_join(&newcomer.state, &[43; 16], &huge, &[a.pin()]),
+        Err(Error::InvalidInput)
+    ));
+    assert!(matches!(
+        roster_send(&a.state, &GROUP, &vec![0; MAX_BODY + 1]),
+        Err(Error::InvalidInput)
+    ));
+}
+
+/// JSON size of a member's state after everybody has updated its key and has written
+/// in the current and in every kept past epoch, with messages lost on the way.
+fn busy_state_len(members: u32) -> usize {
+    let mut people: Vec<Member> = (1..=members).map(numbered).collect();
+    let invites: Vec<RosterInvite> = people.iter_mut().skip(1).map(Member::invite).collect();
+    let pins: Vec<RosterMember> = people.iter().map(Member::pin).collect();
+    let except = |index: usize| -> Vec<RosterMember> {
+        let mut rest = pins.clone();
+        rest.remove(index);
+        rest
+    };
+    let opened = roster_open(&people[0].state, &GROUP, &invites)
+        .unwrap()
+        .prepared;
+    let welcome = opened.welcome.unwrap();
+    people[0].state = roster_merge(&opened.next, &GROUP).unwrap().prepared.next;
+    for (index, member) in people.iter_mut().enumerate().skip(1) {
+        member.state = roster_join(&member.state, &GROUP, &welcome, &except(index))
+            .unwrap()
+            .prepared
+            .next;
+    }
+    for updater in 0..people.len() {
+        let updated = roster_update(&people[updater].state, &GROUP)
+            .unwrap()
+            .prepared;
+        let commit = updated.wire.unwrap();
+        in_parallel(&mut people, |index, member| {
+            member.state = if index == updater {
+                roster_merge(&updated.next, &GROUP)
+            } else {
+                roster_receive_control(&member.state, &GROUP, &commit, &except(index))
+            }
+            .unwrap()
+            .prepared
+            .next;
+        });
+        if updater + MAX_PAST_EPOCHS + 1 < people.len() {
+            continue;
+        }
+        // Everybody writes; the reader gets only the sixth message of each.
+        let mut wires = vec![Vec::new(); people.len()];
+        let mut writers: Vec<_> = people.iter_mut().zip(wires.iter_mut()).skip(1).collect();
+        in_parallel(&mut writers, |_, (member, wire)| {
+            for _ in 0..6 {
+                let sent = roster_send(&member.state, &GROUP, b"busy")
+                    .unwrap()
+                    .prepared;
+                member.state = sent.next;
+                **wire = sent.wire.unwrap();
+            }
+        });
+        for wire in &wires[1..] {
+            people[0].state = roster_receive(&people[0].state, &GROUP, wire)
+                .unwrap()
+                .prepared
+                .next;
+        }
+    }
+    let pending = roster_update(&people[0].state, &GROUP).unwrap();
+    pending.prepared.next.encode_secret().unwrap().len()
+}
+
+/// A state above `MAX_SNAPSHOT` could not receive any more, so a busy group of the
+/// allowed size must leave room. The size grows in proportion to the members.
+#[cfg(not(feature = "large-roster"))]
+#[test]
+fn the_state_of_a_busy_group_of_the_largest_size_leaves_room() {
+    let (small, large) = (busy_state_len(12), busy_state_len(24));
+    let per_member = (large - small).div_ceil(12);
+    let largest = small + per_member * (MAX_ROSTER_MEMBERS - 12);
+    eprintln!("roster-state members=24 json={large} per-member={per_member} at-1000={largest}");
+    assert!(largest < MAX_SNAPSHOT * 3 / 4);
 }
 
 /// Dummy group call over a roster group: per-sender media keys from the MLS

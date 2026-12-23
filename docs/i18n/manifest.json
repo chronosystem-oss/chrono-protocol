@@ -16,7 +16,7 @@
       "source": "README.md",
       "locale": "ja",
       "path": "README.ja.md",
-      "sourceSHA256": "b519cb74f1a26795d8eb48537d2bf3ebf37b4f5f24a1957a9bf047a08fbe71b2",
+      "sourceSHA256": "983e6acaa456c12febce6528fa5737ffb1b6deed2b2dff60b7908c37d0cc6b71",
       "edition": "maintained-full-guide",
       "codeBlocks": null
     },
@@ -24,7 +24,7 @@
       "source": "README.md",
       "locale": "fr",
       "path": "README.fr.md",
-      "sourceSHA256": "b519cb74f1a26795d8eb48537d2bf3ebf37b4f5f24a1957a9bf047a08fbe71b2",
+      "sourceSHA256": "983e6acaa456c12febce6528fa5737ffb1b6deed2b2dff60b7908c37d0cc6b71",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -32,7 +32,7 @@
       "source": "README.md",
       "locale": "es",
       "path": "README.es.md",
-      "sourceSHA256": "b519cb74f1a26795d8eb48537d2bf3ebf37b4f5f24a1957a9bf047a08fbe71b2",
+      "sourceSHA256": "983e6acaa456c12febce6528fa5737ffb1b6deed2b2dff60b7908c37d0cc6b71",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -40,7 +40,7 @@
       "source": "README.md",
       "locale": "ar",
       "path": "README.ar.md",
-      "sourceSHA256": "b519cb74f1a26795d8eb48537d2bf3ebf37b4f5f24a1957a9bf047a08fbe71b2",
+      "sourceSHA256": "983e6acaa456c12febce6528fa5737ffb1b6deed2b2dff60b7908c37d0cc6b71",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -48,7 +48,7 @@
       "source": "README.md",
       "locale": "zh-Hans",
       "path": "README.zh-Hans.md",
-      "sourceSHA256": "b519cb74f1a26795d8eb48537d2bf3ebf37b4f5f24a1957a9bf047a08fbe71b2",
+      "sourceSHA256": "983e6acaa456c12febce6528fa5737ffb1b6deed2b2dff60b7908c37d0cc6b71",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -56,7 +56,7 @@
       "source": "README.md",
       "locale": "zh-Hant",
       "path": "README.zh-Hant.md",
-      "sourceSHA256": "b519cb74f1a26795d8eb48537d2bf3ebf37b4f5f24a1957a9bf047a08fbe71b2",
+      "sourceSHA256": "983e6acaa456c12febce6528fa5737ffb1b6deed2b2dff60b7908c37d0cc6b71",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -64,7 +64,7 @@
       "source": "docs/USAGE.md",
       "locale": "ja",
       "path": "docs/USAGE.ja.md",
-      "sourceSHA256": "4d027e3586218391ed8338fb78ffffb4515e876a93c6b50f03b8ef093836b16e",
+      "sourceSHA256": "84469e4e46ee6209d4fbf677e4bfd7af2b48baef8df29ae040ec42d2854c3f9f",
       "edition": "maintained-full-guide",
       "codeBlocks": null
     },
@@ -72,7 +72,7 @@
       "source": "docs/USAGE.md",
       "locale": "fr",
       "path": "docs/USAGE.fr.md",
-      "sourceSHA256": "4d027e3586218391ed8338fb78ffffb4515e876a93c6b50f03b8ef093836b16e",
+      "sourceSHA256": "84469e4e46ee6209d4fbf677e4bfd7af2b48baef8df29ae040ec42d2854c3f9f",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -80,7 +80,7 @@
       "source": "docs/USAGE.md",
       "locale": "es",
       "path": "docs/USAGE.es.md",
-      "sourceSHA256": "4d027e3586218391ed8338fb78ffffb4515e876a93c6b50f03b8ef093836b16e",
+      "sourceSHA256": "84469e4e46ee6209d4fbf677e4bfd7af2b48baef8df29ae040ec42d2854c3f9f",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -88,7 +88,7 @@
       "source": "docs/USAGE.md",
       "locale": "ar",
       "path": "docs/USAGE.ar.md",
-      "sourceSHA256": "4d027e3586218391ed8338fb78ffffb4515e876a93c6b50f03b8ef093836b16e",
+      "sourceSHA256": "84469e4e46ee6209d4fbf677e4bfd7af2b48baef8df29ae040ec42d2854c3f9f",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -96,7 +96,7 @@
       "source": "docs/USAGE.md",
       "locale": "zh-Hans",
       "path": "docs/USAGE.zh-Hans.md",
-      "sourceSHA256": "4d027e3586218391ed8338fb78ffffb4515e876a93c6b50f03b8ef093836b16e",
+      "sourceSHA256": "84469e4e46ee6209d4fbf677e4bfd7af2b48baef8df29ae040ec42d2854c3f9f",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -104,7 +104,7 @@
       "source": "docs/USAGE.md",
       "locale": "zh-Hant",
       "path": "docs/USAGE.zh-Hant.md",
-      "sourceSHA256": "4d027e3586218391ed8338fb78ffffb4515e876a93c6b50f03b8ef093836b16e",
+      "sourceSHA256": "84469e4e46ee6209d4fbf677e4bfd7af2b48baef8df29ae040ec42d2854c3f9f",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -112,7 +112,7 @@
       "source": "docs/PACKAGES.md",
       "locale": "ja",
       "path": "docs/PACKAGES.ja.md",
-      "sourceSHA256": "faf100f53830e8de9fdaf11b9fc8dbe93c40cc5f549ddb975e21cb7655a4e5fc",
+      "sourceSHA256": "aac85af9b12780671ac63c290048a86c6f7ba1cc00b14edffead2e2331ffcc2b",
       "edition": "maintained-full-guide",
       "codeBlocks": null
     },
@@ -120,7 +120,7 @@
       "source": "docs/PACKAGES.md",
       "locale": "fr",
       "path": "docs/PACKAGES.fr.md",
-      "sourceSHA256": "faf100f53830e8de9fdaf11b9fc8dbe93c40cc5f549ddb975e21cb7655a4e5fc",
+      "sourceSHA256": "aac85af9b12780671ac63c290048a86c6f7ba1cc00b14edffead2e2331ffcc2b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 3
     },
@@ -128,7 +128,7 @@
       "source": "docs/PACKAGES.md",
       "locale": "es",
       "path": "docs/PACKAGES.es.md",
-      "sourceSHA256": "faf100f53830e8de9fdaf11b9fc8dbe93c40cc5f549ddb975e21cb7655a4e5fc",
+      "sourceSHA256": "aac85af9b12780671ac63c290048a86c6f7ba1cc00b14edffead2e2331ffcc2b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 3
     },
@@ -136,7 +136,7 @@
       "source": "docs/PACKAGES.md",
       "locale": "ar",
       "path": "docs/PACKAGES.ar.md",
-      "sourceSHA256": "faf100f53830e8de9fdaf11b9fc8dbe93c40cc5f549ddb975e21cb7655a4e5fc",
+      "sourceSHA256": "aac85af9b12780671ac63c290048a86c6f7ba1cc00b14edffead2e2331ffcc2b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 3
     },
@@ -144,7 +144,7 @@
       "source": "docs/PACKAGES.md",
       "locale": "zh-Hans",
       "path": "docs/PACKAGES.zh-Hans.md",
-      "sourceSHA256": "faf100f53830e8de9fdaf11b9fc8dbe93c40cc5f549ddb975e21cb7655a4e5fc",
+      "sourceSHA256": "aac85af9b12780671ac63c290048a86c6f7ba1cc00b14edffead2e2331ffcc2b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 3
     },
@@ -152,7 +152,7 @@
       "source": "docs/PACKAGES.md",
       "locale": "zh-Hant",
       "path": "docs/PACKAGES.zh-Hant.md",
-      "sourceSHA256": "faf100f53830e8de9fdaf11b9fc8dbe93c40cc5f549ddb975e21cb7655a4e5fc",
+      "sourceSHA256": "aac85af9b12780671ac63c290048a86c6f7ba1cc00b14edffead2e2331ffcc2b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 3
     },
@@ -304,7 +304,7 @@
       "source": "docs/VALIDATION.md",
       "locale": "ja",
       "path": "docs/VALIDATION.ja.md",
-      "sourceSHA256": "89683657e8d330f0de41bdcfb07af60a8c44ed3ee30ef874e4e0182d01b97a24",
+      "sourceSHA256": "de7693152fc34cf331ed23681d5a574ad04d109bc2323addd8c1478e2859e85b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 0
     },
@@ -312,7 +312,7 @@
       "source": "docs/VALIDATION.md",
       "locale": "fr",
       "path": "docs/VALIDATION.fr.md",
-      "sourceSHA256": "89683657e8d330f0de41bdcfb07af60a8c44ed3ee30ef874e4e0182d01b97a24",
+      "sourceSHA256": "de7693152fc34cf331ed23681d5a574ad04d109bc2323addd8c1478e2859e85b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 0
     },
@@ -320,7 +320,7 @@
       "source": "docs/VALIDATION.md",
       "locale": "es",
       "path": "docs/VALIDATION.es.md",
-      "sourceSHA256": "89683657e8d330f0de41bdcfb07af60a8c44ed3ee30ef874e4e0182d01b97a24",
+      "sourceSHA256": "de7693152fc34cf331ed23681d5a574ad04d109bc2323addd8c1478e2859e85b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 0
     },
@@ -328,7 +328,7 @@
       "source": "docs/VALIDATION.md",
       "locale": "ar",
       "path": "docs/VALIDATION.ar.md",
-      "sourceSHA256": "89683657e8d330f0de41bdcfb07af60a8c44ed3ee30ef874e4e0182d01b97a24",
+      "sourceSHA256": "de7693152fc34cf331ed23681d5a574ad04d109bc2323addd8c1478e2859e85b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 0
     },
@@ -336,7 +336,7 @@
       "source": "docs/VALIDATION.md",
       "locale": "zh-Hans",
       "path": "docs/VALIDATION.zh-Hans.md",
-      "sourceSHA256": "89683657e8d330f0de41bdcfb07af60a8c44ed3ee30ef874e4e0182d01b97a24",
+      "sourceSHA256": "de7693152fc34cf331ed23681d5a574ad04d109bc2323addd8c1478e2859e85b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 0
     },
@@ -344,7 +344,7 @@
       "source": "docs/VALIDATION.md",
       "locale": "zh-Hant",
       "path": "docs/VALIDATION.zh-Hant.md",
-      "sourceSHA256": "89683657e8d330f0de41bdcfb07af60a8c44ed3ee30ef874e4e0182d01b97a24",
+      "sourceSHA256": "de7693152fc34cf331ed23681d5a574ad04d109bc2323addd8c1478e2859e85b",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 0
     },
@@ -928,7 +928,7 @@
       "source": "release/SETUP.md",
       "locale": "ja",
       "path": "release/SETUP.ja.md",
-      "sourceSHA256": "2fcbc3def47db6c984c2fa1f3cf4adce6c31e36c0ee3bc0b5edad523a39adbac",
+      "sourceSHA256": "d40f9cdc0ead850da4239508ab4e9a5a6f2c61d7bb3779793754bb015043796c",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -936,7 +936,7 @@
       "source": "release/SETUP.md",
       "locale": "fr",
       "path": "release/SETUP.fr.md",
-      "sourceSHA256": "2fcbc3def47db6c984c2fa1f3cf4adce6c31e36c0ee3bc0b5edad523a39adbac",
+      "sourceSHA256": "d40f9cdc0ead850da4239508ab4e9a5a6f2c61d7bb3779793754bb015043796c",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -944,7 +944,7 @@
       "source": "release/SETUP.md",
       "locale": "es",
       "path": "release/SETUP.es.md",
-      "sourceSHA256": "2fcbc3def47db6c984c2fa1f3cf4adce6c31e36c0ee3bc0b5edad523a39adbac",
+      "sourceSHA256": "d40f9cdc0ead850da4239508ab4e9a5a6f2c61d7bb3779793754bb015043796c",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -952,7 +952,7 @@
       "source": "release/SETUP.md",
       "locale": "ar",
       "path": "release/SETUP.ar.md",
-      "sourceSHA256": "2fcbc3def47db6c984c2fa1f3cf4adce6c31e36c0ee3bc0b5edad523a39adbac",
+      "sourceSHA256": "d40f9cdc0ead850da4239508ab4e9a5a6f2c61d7bb3779793754bb015043796c",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -960,7 +960,7 @@
       "source": "release/SETUP.md",
       "locale": "zh-Hans",
       "path": "release/SETUP.zh-Hans.md",
-      "sourceSHA256": "2fcbc3def47db6c984c2fa1f3cf4adce6c31e36c0ee3bc0b5edad523a39adbac",
+      "sourceSHA256": "d40f9cdc0ead850da4239508ab4e9a5a6f2c61d7bb3779793754bb015043796c",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -968,7 +968,7 @@
       "source": "release/SETUP.md",
       "locale": "zh-Hant",
       "path": "release/SETUP.zh-Hant.md",
-      "sourceSHA256": "2fcbc3def47db6c984c2fa1f3cf4adce6c31e36c0ee3bc0b5edad523a39adbac",
+      "sourceSHA256": "d40f9cdc0ead850da4239508ab4e9a5a6f2c61d7bb3779793754bb015043796c",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -976,7 +976,7 @@
       "source": "packages/apple/README.md",
       "locale": "ja",
       "path": "packages/apple/README.ja.md",
-      "sourceSHA256": "ca68a393309339a682194d630ea29c1586e910440dcb039fc2369e6a33cb338e",
+      "sourceSHA256": "749d2060578f0fd4e29e7575421916b9f93d1391b72b732e831e050d8e33ed04",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -984,7 +984,7 @@
       "source": "packages/apple/README.md",
       "locale": "fr",
       "path": "packages/apple/README.fr.md",
-      "sourceSHA256": "ca68a393309339a682194d630ea29c1586e910440dcb039fc2369e6a33cb338e",
+      "sourceSHA256": "749d2060578f0fd4e29e7575421916b9f93d1391b72b732e831e050d8e33ed04",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -992,7 +992,7 @@
       "source": "packages/apple/README.md",
       "locale": "es",
       "path": "packages/apple/README.es.md",
-      "sourceSHA256": "ca68a393309339a682194d630ea29c1586e910440dcb039fc2369e6a33cb338e",
+      "sourceSHA256": "749d2060578f0fd4e29e7575421916b9f93d1391b72b732e831e050d8e33ed04",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1000,7 +1000,7 @@
       "source": "packages/apple/README.md",
       "locale": "ar",
       "path": "packages/apple/README.ar.md",
-      "sourceSHA256": "ca68a393309339a682194d630ea29c1586e910440dcb039fc2369e6a33cb338e",
+      "sourceSHA256": "749d2060578f0fd4e29e7575421916b9f93d1391b72b732e831e050d8e33ed04",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1008,7 +1008,7 @@
       "source": "packages/apple/README.md",
       "locale": "zh-Hans",
       "path": "packages/apple/README.zh-Hans.md",
-      "sourceSHA256": "ca68a393309339a682194d630ea29c1586e910440dcb039fc2369e6a33cb338e",
+      "sourceSHA256": "749d2060578f0fd4e29e7575421916b9f93d1391b72b732e831e050d8e33ed04",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1016,7 +1016,7 @@
       "source": "packages/apple/README.md",
       "locale": "zh-Hant",
       "path": "packages/apple/README.zh-Hant.md",
-      "sourceSHA256": "ca68a393309339a682194d630ea29c1586e910440dcb039fc2369e6a33cb338e",
+      "sourceSHA256": "749d2060578f0fd4e29e7575421916b9f93d1391b72b732e831e050d8e33ed04",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1024,7 +1024,7 @@
       "source": "packages/android/README.md",
       "locale": "ja",
       "path": "packages/android/README.ja.md",
-      "sourceSHA256": "12fd16b1cbd28d70f16fc00be9eac350b67b0933cdd6d3a7920a567873e1c601",
+      "sourceSHA256": "1e78f1c76884ab6acc5f2b6ee057fab144512db8d36adaa2afeba17c079d9e90",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1032,7 +1032,7 @@
       "source": "packages/android/README.md",
       "locale": "fr",
       "path": "packages/android/README.fr.md",
-      "sourceSHA256": "12fd16b1cbd28d70f16fc00be9eac350b67b0933cdd6d3a7920a567873e1c601",
+      "sourceSHA256": "1e78f1c76884ab6acc5f2b6ee057fab144512db8d36adaa2afeba17c079d9e90",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1040,7 +1040,7 @@
       "source": "packages/android/README.md",
       "locale": "es",
       "path": "packages/android/README.es.md",
-      "sourceSHA256": "12fd16b1cbd28d70f16fc00be9eac350b67b0933cdd6d3a7920a567873e1c601",
+      "sourceSHA256": "1e78f1c76884ab6acc5f2b6ee057fab144512db8d36adaa2afeba17c079d9e90",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1048,7 +1048,7 @@
       "source": "packages/android/README.md",
       "locale": "ar",
       "path": "packages/android/README.ar.md",
-      "sourceSHA256": "12fd16b1cbd28d70f16fc00be9eac350b67b0933cdd6d3a7920a567873e1c601",
+      "sourceSHA256": "1e78f1c76884ab6acc5f2b6ee057fab144512db8d36adaa2afeba17c079d9e90",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1056,7 +1056,7 @@
       "source": "packages/android/README.md",
       "locale": "zh-Hans",
       "path": "packages/android/README.zh-Hans.md",
-      "sourceSHA256": "12fd16b1cbd28d70f16fc00be9eac350b67b0933cdd6d3a7920a567873e1c601",
+      "sourceSHA256": "1e78f1c76884ab6acc5f2b6ee057fab144512db8d36adaa2afeba17c079d9e90",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1064,7 +1064,7 @@
       "source": "packages/android/README.md",
       "locale": "zh-Hant",
       "path": "packages/android/README.zh-Hant.md",
-      "sourceSHA256": "12fd16b1cbd28d70f16fc00be9eac350b67b0933cdd6d3a7920a567873e1c601",
+      "sourceSHA256": "1e78f1c76884ab6acc5f2b6ee057fab144512db8d36adaa2afeba17c079d9e90",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1168,7 +1168,7 @@
       "source": "examples/README.md",
       "locale": "ja",
       "path": "examples/README.ja.md",
-      "sourceSHA256": "7a9969bea2bb9c757f67305f25d88520f1b065c24ca3b0e1a3df47a9b4590733",
+      "sourceSHA256": "9f7bf6c7b16a99c64dec4898e270661781f6fba925f95843489be36672c0ef1a",
       "edition": "maintained-full-guide",
       "codeBlocks": null
     },
@@ -1176,7 +1176,7 @@
       "source": "examples/README.md",
       "locale": "fr",
       "path": "examples/README.fr.md",
-      "sourceSHA256": "7a9969bea2bb9c757f67305f25d88520f1b065c24ca3b0e1a3df47a9b4590733",
+      "sourceSHA256": "9f7bf6c7b16a99c64dec4898e270661781f6fba925f95843489be36672c0ef1a",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1184,7 +1184,7 @@
       "source": "examples/README.md",
       "locale": "es",
       "path": "examples/README.es.md",
-      "sourceSHA256": "7a9969bea2bb9c757f67305f25d88520f1b065c24ca3b0e1a3df47a9b4590733",
+      "sourceSHA256": "9f7bf6c7b16a99c64dec4898e270661781f6fba925f95843489be36672c0ef1a",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1192,7 +1192,7 @@
       "source": "examples/README.md",
       "locale": "ar",
       "path": "examples/README.ar.md",
-      "sourceSHA256": "7a9969bea2bb9c757f67305f25d88520f1b065c24ca3b0e1a3df47a9b4590733",
+      "sourceSHA256": "9f7bf6c7b16a99c64dec4898e270661781f6fba925f95843489be36672c0ef1a",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1200,7 +1200,7 @@
       "source": "examples/README.md",
       "locale": "zh-Hans",
       "path": "examples/README.zh-Hans.md",
-      "sourceSHA256": "7a9969bea2bb9c757f67305f25d88520f1b065c24ca3b0e1a3df47a9b4590733",
+      "sourceSHA256": "9f7bf6c7b16a99c64dec4898e270661781f6fba925f95843489be36672c0ef1a",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },
@@ -1208,7 +1208,7 @@
       "source": "examples/README.md",
       "locale": "zh-Hant",
       "path": "examples/README.zh-Hant.md",
-      "sourceSHA256": "7a9969bea2bb9c757f67305f25d88520f1b065c24ca3b0e1a3df47a9b4590733",
+      "sourceSHA256": "9f7bf6c7b16a99c64dec4898e270661781f6fba925f95843489be36672c0ef1a",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 1
     },

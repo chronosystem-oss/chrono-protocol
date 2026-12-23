@@ -246,7 +246,7 @@ dependencies = [
 
 [[package]]
 name = "chrono-protocol-codec"
-version = "1.37.1"
+version = "1.38.0"
 dependencies = [
  "prost",
  "serde",
@@ -255,7 +255,7 @@ dependencies = [
 
 [[package]]
 name = "chrono-protocol-mls"
-version = "1.37.1"
+version = "1.38.0"
 dependencies = [
  "blind-rsa-signatures",
  "chrono-protocol-codec",
@@ -276,7 +276,7 @@ dependencies = [
 
 [[package]]
 name = "chrono-protocol-mls-ffi"
-version = "1.37.1"
+version = "1.38.0"
 dependencies = [
  "blind-rsa-signatures",
  "chrono-protocol-mls",
@@ -289,7 +289,7 @@ dependencies = [
 
 [[package]]
 name = "chrono-protocol-ratchet-contract"
-version = "1.37.1"
+version = "1.38.0"
 dependencies = [
  "serde",
  "sha2 0.10.9",
@@ -297,7 +297,7 @@ dependencies = [
 
 [[package]]
 name = "chrono-protocol-web"
-version = "1.37.1"
+version = "1.38.0"
 dependencies = [
  "chrono-protocol-mls-ffi",
  "js-sys",

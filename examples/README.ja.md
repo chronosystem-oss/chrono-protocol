@@ -54,8 +54,8 @@ cargo run --release --locked --manifest-path core/e2ee-mls/Cargo.toml \
 同じ内容です（約 15 分）。`-- 10000 9999` で全員が参加します（Apple M1 Pro で 1 時間 55 分）。参加する人は最大 6 スレッドで 1 人ずつ順に処理するので、増やすと時間は
 延びますが、メモリは増えません（約 3 GB）。
 
-`large-roster` の feature は、この例と試験だけのために上限を上げます。iOS・Android・Web の
-パッケージと C ABI の上限は 100 人のままで、スマートフォンや中継サーバーでの 1 万人は測っていません。
+`large-roster` の feature は、この例と試験だけのために上限を上げます。ライブラリ、iOS・Android・Web の
+パッケージ、C ABI の上限は 1,000 人で、スマートフォンや中継サーバーでの 1 万人は測っていません。
 
 `python3 scripts/collect_mls_evidence.py` は、同じグループの試験に加えて、MLS ワーキンググループの
 テストベクターと `tests/mls-conformance` の相互運用の試験を流し、ログを `.cache/mls-evidence/` に書きます。

@@ -16,7 +16,7 @@ Les pairs partagent un processus ; état uniquement en mémoire. Chaque exécuti
 
 Le second bouton « Run security features » vérifie le numéro de sécurité et le QR, la clé d’appel issue de l’exporter, la mise à jour de clé (époque 1→2) un groupe de trois avec exclusion du membre retiré, le nettoyage des KeyPackages non utilisés (lister, supprimer ; un Welcome pour un paquet supprimé est refusé) et une enveloppe scellée (message MLS enveloppé pour la boîte de Grace, refusé pour une autre boîte, lisible après un Commit plus récent) ; chaque étape écrit une ligne fixe sans secret à l’écran et dans le journal de la plateforme.
 
-L’exemple en ligne de commande `large_group` place 10 000 membres dans un groupe roster et vérifie l’adhésion, le déchiffrement et l’égalité des clés pour 20 membres choisis. Seul cet exemple relève les limites ; les paquets restent à 100 membres.
+L’exemple en ligne de commande `large_group` place 10 000 membres dans un groupe roster et vérifie l’adhésion, le déchiffrement et l’égalité des clés pour 20 membres choisis. Seul cet exemple relève les limites ; la bibliothèque et les paquets acceptent 1 000 membres.
 
 ## Contrats et précautions
 

@@ -20,7 +20,7 @@ Se compila con Rust 1.100.1; la versión mínima declarada sigue siendo 1.91. Un
 
 El 2026-10-30, SafeTap iOS Staging usa el candidato SPM local: 32 pruebas dirigidas aprobadas, ninguna omitida, en iOS 26.5 Simulator. El smoke del SDK y el intercambio cifrado del mismo paquete SPM pasaron en dos iPhone. El chat Staging normal también pasó en ambos sentidos mediante el servidor: cuatro pruebas UI, representación en el receptor y comprobación acotada de cifrado/ACK. La cobertura completa UI/Push/Files y la adopción en producción siguen sin verificarse.
 
-El 23/12/2026: 14 casos de vectores oficiales del grupo de trabajo MLS (16 archivos, suites 0x0001 a 0x0003) e interoperabilidad con OpenMLS 0.10.0 sin modificar y mls-rs 0.58.2 en la suite 0x0010. Se verificó en host un grupo roster de 10 000 miembros con límites ampliados; los 9999 miembros invitados entraron, descifraron y obtuvieron las mismas claves. No hay vectores oficiales para 0x0010; no es una prueba de seguridad ni una auditoría. Los paquetes mantienen el límite de 100 miembros.
+El 23/12/2026: 14 casos de vectores oficiales del grupo de trabajo MLS (16 archivos, suites 0x0001 a 0x0003) e interoperabilidad con OpenMLS 0.10.0 sin modificar y mls-rs 0.58.2 en la suite 0x0010. Se verificó en host un grupo roster de 10 000 miembros con límites ampliados; los 9999 miembros invitados entraron, descifraron y obtuvieron las mismas claves. No hay vectores oficiales para 0x0010; no es una prueba de seguridad ni una auditoría. La biblioteca y los paquetes admiten 1000 miembros.
 
 ## Contratos y precauciones
 
@@ -61,7 +61,7 @@ sh scripts/test.sh
 - [Reproducción en anfitrión](docs/REPRODUCE-ACCEPTANCE.es.md)
 - [Reproducción móvil](docs/REPRODUCE-MOBILE.es.md)
 - [`MLS-ALL-MEMBERS-20261223.json`](provenance/MLS-ALL-MEMBERS-20261223.json)
-- [`MLS-EVIDENCE-20261223.json`](provenance/MLS-EVIDENCE-20261223.json)
+- [`MLS-EVIDENCE-20261224.json`](provenance/MLS-EVIDENCE-20261224.json)
 - [Alcance de validación](docs/VALIDATION.es.md)
 - [Criterios de publicación](docs/RELEASE-GATES.es.md)
 - [Estructura y publicación](docs/LAYOUT.es.md)

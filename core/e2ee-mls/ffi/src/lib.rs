@@ -39,10 +39,16 @@ fn clear_parts() {
 /// The returned state: a container of the touched parts when parts were passed in,
 /// otherwise the whole state in the compact codec.
 fn encode_state(next: &Snapshot) -> Result<Vec<u8>, Error> {
-    PARTS.with(|parts| match parts.borrow().as_ref() {
+    let mut state = PARTS.with(|parts| match parts.borrow().as_ref() {
         Some(shape) => partition::split_output(next, shape),
         None => next.encode_compact_secret(),
-    })
+    })?;
+    // Never hand out a state that the next call would refuse.
+    if state.len() > MAX_STATE {
+        state.zeroize();
+        return Err(Error::InvalidInput);
+    }
+    Ok(state)
 }
 
 /// Operations that read or write the KeyPackage inventory, and those that read

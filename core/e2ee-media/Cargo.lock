@@ -32,7 +32,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "chrono-protocol-codec"
-version = "1.37.1"
+version = "1.38.0"
 dependencies = [
  "prost",
  "serde",
@@ -41,7 +41,7 @@ dependencies = [
 
 [[package]]
 name = "chrono-protocol-media"
-version = "1.37.1"
+version = "1.38.0"
 dependencies = [
  "chrono-protocol-codec",
  "libc",
