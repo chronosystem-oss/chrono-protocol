@@ -54,7 +54,8 @@ really join, process every later Commit, decrypt messages and must derive the sa
 exporter secrets; a key update, a removal, a tampered message and a 10,001st member are
 checked too. The other members are in the tree but do not join. The two arguments are
 the members and the members that join: `-- 2000 10` is a small run, `-- 10000 1000` is
-what the recorded test does in about 15 minutes. Members replay one after another on up
+what the recorded test does in about 15 minutes, and `-- 10000 9999` lets everybody join
+(1 hour 55 minutes on an Apple M1 Pro). Members replay one after another on up
 to six threads, so more of them take longer but no more memory (about 3 GB).
 
 The `large-roster` feature raises the limits for this example and its test only. The

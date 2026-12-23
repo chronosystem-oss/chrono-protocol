@@ -20,7 +20,7 @@ La compilation utilise Rust 1.100.1 ; la version minimale déclarée reste 1.91.
 
 Le 2026-10-30, SafeTap iOS Staging utilise le candidat SPM local : 32 tests ciblés réussis, aucun ignoré, sur iOS 26.5 Simulator. Le smoke SDK et le relais chiffré du même paquet SPM ont réussi sur deux iPhone. Le chat Staging normal a aussi réussi dans les deux sens via le serveur : quatre tests UI, rendu chez le destinataire et contrôle ciblé des chiffrés/ACK. La couverture complète UI/Push/Files et l’adoption en production restent non vérifiées.
 
-Le 23/12/2026 : 14 cas de vecteurs officiels du groupe de travail MLS (16 fichiers, suites 0x0001 à 0x0003) et interopérabilité avec OpenMLS 0.10.0 non modifié et mls-rs 0.58.2 sur la suite 0x0010. Un groupe roster de 10 000 membres a été vérifié sur hôte avec des limites relevées ; 1 000 membres répartis uniformément ont rejoint, déchiffré et obtenu les mêmes clés. Aucun vecteur officiel n’existe pour 0x0010 ; ce n’est ni une preuve de sécurité ni un audit. Les paquets restent limités à 100 membres.
+Le 23/12/2026 : 14 cas de vecteurs officiels du groupe de travail MLS (16 fichiers, suites 0x0001 à 0x0003) et interopérabilité avec OpenMLS 0.10.0 non modifié et mls-rs 0.58.2 sur la suite 0x0010. Un groupe roster de 10 000 membres a été vérifié sur hôte avec des limites relevées ; les 9 999 membres invités ont tous rejoint, déchiffré et obtenu les mêmes clés. Aucun vecteur officiel n’existe pour 0x0010 ; ce n’est ni une preuve de sécurité ni un audit. Les paquets restent limités à 100 membres.
 
 ## Contrats et précautions
 
@@ -60,6 +60,7 @@ sh scripts/test.sh
 - [Contrats JNI Android](docs/ANDROID-BINDING.fr.md)
 - [Reproduction sur hôte](docs/REPRODUCE-ACCEPTANCE.fr.md)
 - [Reproduction mobile](docs/REPRODUCE-MOBILE.fr.md)
+- [`MLS-ALL-MEMBERS-20261223.json`](provenance/MLS-ALL-MEMBERS-20261223.json)
 - [`MLS-EVIDENCE-20261223.json`](provenance/MLS-EVIDENCE-20261223.json)
 - [Portée des validations](docs/VALIDATION.fr.md)
 - [Critères de publication](docs/RELEASE-GATES.fr.md)
