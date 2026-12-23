@@ -8,7 +8,7 @@
 
 > Esta edición localizada es concisa. El contexto histórico y las tablas exhaustivas están en la referencia inglesa; código y comandos se conservan sin cambios.
 
-[Referencia inglesa](README.md) · 2026-12-21
+[Referencia inglesa](README.md) · 2026-12-23
 
 Componentes E2EE multiplataforma escritos en Rust. Los mensajes usan MLS (RFC 9420) mediante OpenMLS, con una sola suite cuyo intercambio de claves es híbrido ML-KEM-768 + X25519; libsodium protege adjuntos e historiales portables. No se inventan primitivas criptográficas nuevas. Las interfaces incluyen C ABI, Swift/SPM, Android JNI/Java AAR y Web Worker/WASM. Los crates de Rust se llaman `chrono-protocol-*`; las cabeceras C y las funciones `st_mls_*` conservan sus nombres anteriores.
 
@@ -19,6 +19,8 @@ Propiedades y límites: MLS ofrece secreto hacia adelante y seguridad poscomprom
 Se compila con Rust 1.100.1; la versión mínima declarada sigue siendo 1.91. Una medición histórica aislada en el equipo anfitrión cifró unos 100MB en 0.590s y descifró en 0.558s, con 4.25MiB de RSS máximo al cifrar. No garantiza el rendimiento del SDK actual ni demuestra superioridad frente a otros productos.
 
 El 2026-10-30, SafeTap iOS Staging usa el candidato SPM local: 32 pruebas dirigidas aprobadas, ninguna omitida, en iOS 26.5 Simulator. El smoke del SDK y el intercambio cifrado del mismo paquete SPM pasaron en dos iPhone. El chat Staging normal también pasó en ambos sentidos mediante el servidor: cuatro pruebas UI, representación en el receptor y comprobación acotada de cifrado/ACK. La cobertura completa UI/Push/Files y la adopción en producción siguen sin verificarse.
+
+El 23/12/2026: 14 casos de vectores oficiales del grupo de trabajo MLS (16 archivos, suites 0x0001 a 0x0003) e interoperabilidad con OpenMLS 0.10.0 sin modificar y mls-rs 0.58.2 en la suite 0x0010. Se verificó en host un grupo roster de 10 000 miembros con límites ampliados y 20 miembros elegidos. No hay vectores oficiales para 0x0010; no es una prueba de seguridad ni una auditoría. Los paquetes mantienen el límite de 100 miembros.
 
 ## Contratos y precauciones
 
@@ -58,6 +60,7 @@ sh scripts/test.sh
 - [Contratos JNI Android](docs/ANDROID-BINDING.es.md)
 - [Reproducción en anfitrión](docs/REPRODUCE-ACCEPTANCE.es.md)
 - [Reproducción móvil](docs/REPRODUCE-MOBILE.es.md)
+- [`MLS-EVIDENCE-20261223.json`](provenance/MLS-EVIDENCE-20261223.json)
 - [Alcance de validación](docs/VALIDATION.es.md)
 - [Criterios de publicación](docs/RELEASE-GATES.es.md)
 - [Estructura y publicación](docs/LAYOUT.es.md)

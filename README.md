@@ -154,6 +154,17 @@ checks affected by a change, failure or missing case.
 
 ## Verification status
 
+Checked on 2026-12-23 on a macOS arm64 host:
+
+| Area | Result | Limits |
+| --- | --- | --- |
+| MLS conformance | 14 official test-vector cases of the MLS working group passed (16 files, suites 0x0001–0x0003). On suite 0x0010, which this library uses, it shared one group with unmodified OpenMLS 0.10.0 and with mls-rs 0.58.2 | No official vectors exist for 0x0010. This is not a security proof or an audit |
+| 10,000-member group | Passed in 73 seconds with raised budgets; 20 members spread over the group joined, decrypted and derived the same exporter secret | Not every member joined, and no phone or relay was measured. The packages keep the limit of 100 members |
+
+Repeat both with `python3 scripts/collect_mls_evidence.py`. See the
+[recorded run](provenance/MLS-EVIDENCE-20261223.json) and the
+[10,000-member example](examples/README.md#large-group-10000-members).
+
 On 2026-11-05, host Rust tests, C/C++ ABI smoke, FFI mutation and FIFO checks were
 re-run for the current packages; physical-device acceptance has not been repeated for them.
 On 2026-11-07 the current Android AAR, rebuilt from source, ran the example app (encrypted conversation and security features) on dedicated arm64 API 31, API 36 and API 37 emulators; physical devices have not been repeated for the current packages.
