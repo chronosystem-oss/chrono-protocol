@@ -8,7 +8,7 @@
 
 > 此语言版为含义一致的简明指南。详细历史与完整测量表见英文正本；代码和命令保持原样。
 
-[英文正本](README.md) · 2026-10-29
+[英文正本](README.md) · 2026-12-23
 
 可运行的iOS SwiftUI、Android Java、Web Worker示例。创建Alice／Bob身份，直接固定公钥，交换KeyPackage／Welcome，只传密文，解密并验证加密回复与篡改拒绝。画面只显示固定状态，不输出秘密。
 

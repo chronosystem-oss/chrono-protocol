@@ -8,7 +8,7 @@
 
 > Cette édition localisée est concise. Le détail historique et les tableaux exhaustifs restent dans la référence anglaise ; code et commandes sont conservés à l’identique.
 
-[Référence anglaise](README.md) · 2026-10-29
+[Référence anglaise](README.md) · 2026-12-23
 
 Applications exécutables SwiftUI iOS, Java Android et Worker Web. Créez Alice/Bob, épinglez directement leurs clés, échangez KeyPackage/Welcome puis uniquement le ciphertext, déchiffrez, vérifiez la réponse chiffrée et le rejet de falsification. L’écran ne montre que des statuts fixes, aucun secret.
 

@@ -8,7 +8,7 @@
 
 > Esta edición localizada es concisa. El contexto histórico y las tablas exhaustivas están en la referencia inglesa; código y comandos se conservan sin cambios.
 
-[Referencia inglesa](README.md) · 2026-10-29
+[Referencia inglesa](README.md) · 2026-12-23
 
 Aplicaciones ejecutables SwiftUI iOS, Java Android y Worker Web. Cree Alice/Bob, fije directamente claves, intercambie KeyPackage/Welcome y solo ciphertext, descifre y compruebe respuesta cifrada y rechazo de alteraciones. La pantalla solo muestra estados fijos, sin secretos.
 

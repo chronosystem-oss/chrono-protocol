@@ -11,11 +11,12 @@
 //! and the `large_group` test.
 //!
 //! Every member has its own identity key and KeyPackage. The creator adds them in
-//! batches; one Commit that adds everybody costs time quadratic in its size. The
-//! checked receivers are spread over all batches: each joins from the Welcome of its
-//! own batch, processes every later Commit and must end in the creator's epoch with
-//! the creator's keys. Fresh dummy identities only. Lines printed here contain counts,
-//! sizes, times and outcomes, never keys, plaintext, state or exporter output.
+//! batches; one Commit that adds everybody costs time quadratic in its size. The whole
+//! traffic is made first. Then each checked receiver, spread over all batches, joins from
+//! the Welcome of its own batch and replays everything that follows on its own; its state
+//! is dropped when it is done, so memory depends on the threads and not on the receivers.
+//! Fresh dummy identities only. Lines printed here contain counts, sizes, times and
+//! outcomes, never keys, plaintext, state or exporter output.
 use chrono_protocol_mls::{
     binding::CredentialBinding, evaluate, export_secret_in_group, roster::*, Error, Operation,
     Snapshot,
@@ -25,6 +26,9 @@ use std::time::Instant;
 
 const GROUP: [u8; 16] = [42; 16];
 const EXPORT_LABEL: &str = "Chrono test exporter v1";
+const FROM_CREATOR: &[u8] = b"from the creator";
+const FROM_AUTHOR: &[u8] = b"from a member";
+const AFTER_REMOVAL: &[u8] = b"after the removal";
 
 pub struct Plan {
     /// Members of the finished group, including the creator.
@@ -52,9 +56,18 @@ struct Batch {
     size: usize,
 }
 
-struct Receiver {
-    index: usize,
-    state: Snapshot,
+/// Everything sent after the last batch, and what a member must derive on the way.
+struct Traffic {
+    from_creator: Vec<u8>,
+    tampered: Vec<u8>,
+    /// The member that writes and then updates its own key.
+    author: usize,
+    from_author: Vec<u8>,
+    update: Vec<u8>,
+    removal: Vec<u8>,
+    after_removal: Vec<u8>,
+    /// Exporter secret and epoch: all members added, key updated, last member removed.
+    exports: [(Vec<u8>, u64); 3],
 }
 
 fn identity(index: usize) -> Vec<u8> {
@@ -137,70 +150,95 @@ fn receiver_indexes(plan: &Plan) -> Vec<usize> {
     indexes.into_iter().collect()
 }
 
-/// Every receiver processes one Commit that leaves the roster at `expected_of(index)`.
-fn deliver_commit(
-    receivers: &mut [Receiver],
-    threads: usize,
+/// The state after a Commit that leaves the roster at the first `size` members.
+fn follow(
+    state: &Snapshot,
     commit: &[u8],
     pins: &[RosterMember],
     size: usize,
-) {
-    let next = parallel(receivers, threads, |receiver| {
-        roster_receive_control(
-            &receiver.state,
-            &GROUP,
-            commit,
-            &others(pins, size, receiver.index),
-        )
-        .unwrap()
-        .prepared
-        .next
-    });
-    for (receiver, state) in receivers.iter_mut().zip(next) {
-        receiver.state = state;
-    }
+    index: usize,
+) -> Snapshot {
+    let got = roster_receive_control(state, &GROUP, commit, &others(pins, size, index)).unwrap();
+    assert!(!got.removed);
+    got.prepared.next
 }
 
-/// Every receiver except the sender decrypts `wire` and sees the right sender.
-fn deliver_message(
-    receivers: &mut [Receiver],
-    threads: usize,
-    wire: &[u8],
-    sender: &RosterMember,
-    body: &[u8],
-) -> usize {
-    let next = parallel(receivers, threads, |receiver| {
-        if pin(&receiver.state) == *sender {
-            return None;
-        }
-        let got = roster_receive(&receiver.state, &GROUP, wire).unwrap();
-        assert!(got.sender.as_deref() == Some(sender.identity.as_slice()));
-        assert!(got.prepared.plaintext.as_deref() == Some(body));
-        Some(got.prepared.next)
-    });
-    let mut read = 0;
-    for (receiver, state) in receivers.iter_mut().zip(next) {
-        if let Some(state) = state {
-            receiver.state = state;
-            read += 1;
-        }
-    }
-    read
+/// The state after joining from the Welcome of the member's own batch and following every
+/// later batch.
+fn join(
+    own_state: &Snapshot,
+    batches: &[Batch],
+    batch: usize,
+    pins: &[RosterMember],
+    index: usize,
+) -> Snapshot {
+    let own = (index - 1) / batch;
+    let joined = roster_join(
+        own_state,
+        &GROUP,
+        &batches[own].welcome,
+        &others(pins, batches[own].size, index),
+    )
+    .unwrap()
+    .prepared
+    .next;
+    batches[own + 1..].iter().fold(joined, |state, later| {
+        follow(&state, &later.commit, pins, later.size, index)
+    })
+}
+
+/// Decrypts `wire` and checks who sent it.
+fn read(state: &Snapshot, wire: &[u8], sender: &RosterMember, body: &[u8]) -> Snapshot {
+    let got = roster_receive(state, &GROUP, wire).unwrap();
+    assert!(got.sender.as_deref() == Some(sender.identity.as_slice()));
+    assert!(got.prepared.plaintext.as_deref() == Some(body));
+    got.prepared.next
 }
 
 fn export(state: &Snapshot) -> (Vec<u8>, u64) {
     export_secret_in_group(state, &GROUP, EXPORT_LABEL, b"large group", 32).unwrap()
 }
 
-/// All receivers hold the creator's epoch and derive the creator's exporter secret.
-fn assert_same_epoch_and_secret(creator: &Snapshot, receivers: &[Receiver], threads: usize) -> u64 {
-    let expected = export(creator);
-    let equal = parallel(receivers, threads, |receiver| {
-        export(&receiver.state) == expected
-    });
-    // Not assert_eq!: a failure must not print the secrets.
-    assert!(equal.iter().all(|same| *same), "exporter secret differs");
-    expected.1
+/// Not assert_eq!: a failure must not print the secrets.
+fn assert_export(state: &Snapshot, expected: &(Vec<u8>, u64)) {
+    assert!(
+        export(state) == *expected,
+        "epoch or exporter secret differs"
+    );
+}
+
+/// One member replays the traffic from its own Welcome to the end.
+fn check_receiver(
+    mut state: Snapshot,
+    index: usize,
+    batches: &[Batch],
+    batch: usize,
+    pins: &[RosterMember],
+    traffic: &Traffic,
+) {
+    let author = &pins[traffic.author];
+    state = join(&state, batches, batch, pins, index);
+    assert_export(&state, &traffic.exports[0]);
+    assert!(roster_receive(&state, &GROUP, &traffic.tampered).is_err());
+    state = read(&state, &traffic.from_creator, &pins[0], FROM_CREATOR);
+    state = read(&state, &traffic.from_author, author, FROM_AUTHOR);
+    state = follow(&state, &traffic.update, pins, pins.len(), index);
+    assert_export(&state, &traffic.exports[1]);
+
+    let left = pins.len() - 1;
+    if index == left {
+        // The removed member cannot read on, before or after it learns of the removal.
+        assert!(roster_receive(&state, &GROUP, &traffic.after_removal).is_err());
+        let told =
+            roster_receive_control(&state, &GROUP, &traffic.removal, &others(pins, left, index))
+                .unwrap();
+        assert!(told.removed);
+        assert!(roster_receive(&told.prepared.next, &GROUP, &traffic.after_removal).is_err());
+        return;
+    }
+    state = follow(&state, &traffic.removal, pins, left, index);
+    assert_export(&state, &traffic.exports[2]);
+    read(&state, &traffic.after_removal, &pins[0], AFTER_REMOVAL);
 }
 
 pub fn run(plan: &Plan) -> Outcome {
@@ -284,153 +322,102 @@ pub fn run(plan: &Plan) -> Outcome {
         println!("large-group member={} refused=true", plan.members + 1);
     }
 
-    // Receivers join from their own Welcome and follow every later Commit.
+    // The traffic of the finished group. One member in the middle takes part in it.
     let clock = Instant::now();
     let chosen = receiver_indexes(plan);
-    let mut receivers = parallel(&chosen, threads, |index| {
-        let own = (index - 1) / plan.batch;
-        let batch = &batches[own];
-        let mut state = roster_join(
-            &people[*index].0,
-            &GROUP,
-            &batch.welcome,
-            &others(&pins, batch.size, *index),
-        )
-        .unwrap()
-        .prepared
-        .next;
-        for later in &batches[own + 1..] {
-            state = roster_receive_control(
-                &state,
-                &GROUP,
-                &later.commit,
-                &others(&pins, later.size, *index),
-            )
-            .unwrap()
-            .prepared
-            .next;
-        }
-        Receiver {
-            index: *index,
-            state,
-        }
-    });
-    drop(people);
-    let epoch = assert_same_epoch_and_secret(&creator, &receivers, threads);
-    println!(
-        "large-group joined={} epoch={epoch} roster-equal=true exporter-equal=true ms={}",
-        receivers.len(),
-        clock.elapsed().as_millis()
-    );
+    let author = chosen[chosen.len() / 2];
+    let mut member = join(&people[author].0, &batches, plan.batch, &pins, author);
+    let full = export(&creator);
+    assert_export(&member, &full);
 
-    // Creator to everybody, then a member in the middle to everybody.
-    let clock = Instant::now();
-    let sent = roster_send(&creator, &GROUP, b"from the creator")
+    let sent = roster_send(&creator, &GROUP, FROM_CREATOR)
         .unwrap()
         .prepared;
-    let send_time = clock.elapsed();
     creator = sent.next;
-    let wire = sent.wire.unwrap();
-    let mut tampered = wire.clone();
+    let from_creator = sent.wire.unwrap();
+    let mut tampered = from_creator.clone();
     let last = tampered.len() - 1;
     tampered[last] ^= 1;
-    assert!(roster_receive(&receivers[0].state, &GROUP, &tampered).is_err());
-    let clock = Instant::now();
-    let read = deliver_message(
-        &mut receivers,
-        threads,
-        &wire,
-        &pins[0],
-        b"from the creator",
-    );
-    assert_eq!(read, receivers.len());
-    println!(
-        "large-group message=creator wire-bytes={} send-ms={} read-by={read} tampered-refused=true all-receive-ms={}",
-        wire.len(),
-        send_time.as_millis(),
-        clock.elapsed().as_millis()
-    );
+    member = read(&member, &from_creator, &pins[0], FROM_CREATOR);
 
-    let middle = receivers.len() / 2;
-    let sent = roster_send(&receivers[middle].state, &GROUP, b"from a member")
+    let sent = roster_send(&member, &GROUP, FROM_AUTHOR).unwrap().prepared;
+    member = sent.next;
+    let from_author = sent.wire.unwrap();
+    creator = read(&creator, &from_author, &pins[author], FROM_AUTHOR);
+
+    // A member's own key update (post-compromise security).
+    let updated = roster_update(&member, &GROUP).unwrap().prepared;
+    let update = updated.wire.unwrap();
+    member = roster_merge(&updated.next, &GROUP).unwrap().prepared.next;
+    creator = follow(&creator, &update, &pins, plan.members, 0);
+    let after_update = export(&creator);
+    assert_export(&member, &after_update);
+    assert!(after_update != full, "the update changes the keys");
+
+    // The last member is removed.
+    let left = plan.members - 1;
+    let prepared = roster_remove(&creator, &GROUP, &[pins[left].clone()])
         .unwrap()
         .prepared;
-    receivers[middle].state = sent.next;
-    let sender = pins[receivers[middle].index].clone();
-    let wire = sent.wire.unwrap();
-    let got = roster_receive(&creator, &GROUP, &wire).unwrap();
-    assert!(got.prepared.plaintext.as_deref() == Some(b"from a member"));
-    creator = got.prepared.next;
-    let read = 1 + deliver_message(&mut receivers, threads, &wire, &sender, b"from a member");
-    println!(
-        "large-group message=member-{} read-by={read}",
-        receivers[middle].index + 1
-    );
-
-    // A member's own key update (post-compromise security) reaches everybody.
-    let clock = Instant::now();
-    let before = export(&creator);
-    let updated = roster_update(&receivers[middle].state, &GROUP)
-        .unwrap()
-        .prepared;
-    let commit = updated.wire.unwrap();
-    let updated_state = roster_merge(&updated.next, &GROUP).unwrap().prepared.next;
-    let mut updater = receivers.remove(middle);
-    updater.state = updated_state;
-    creator = roster_receive_control(&creator, &GROUP, &commit, &others(&pins, plan.members, 0))
-        .unwrap()
-        .prepared
-        .next;
-    deliver_commit(&mut receivers, threads, &commit, &pins, plan.members);
-    receivers.insert(middle, updater);
-    let epoch = assert_same_epoch_and_secret(&creator, &receivers, threads);
-    assert!(export(&creator) != before, "the update changes the keys");
-    println!(
-        "large-group update=member-{} epoch={epoch} commit-bytes={} exporter-changed=true ms={}",
-        receivers[middle].index + 1,
-        commit.len(),
-        clock.elapsed().as_millis()
-    );
-
-    // The last member is removed: it cannot read what follows, everybody else can.
-    let clock = Instant::now();
-    let mut removed = receivers.pop().unwrap();
-    assert_eq!(removed.index, plan.members - 1);
-    let prepared = roster_remove(&creator, &GROUP, &[pins[removed.index].clone()])
-        .unwrap()
-        .prepared;
-    let commit = prepared.wire.unwrap();
+    let removal = prepared.wire.unwrap();
     creator = roster_merge(&prepared.next, &GROUP).unwrap().prepared.next;
-    let size = plan.members - 1;
-    deliver_commit(&mut receivers, threads, &commit, &pins, size);
-    let epoch = assert_same_epoch_and_secret(&creator, &receivers, threads);
-    let sent = roster_send(&creator, &GROUP, b"after the removal")
+    member = follow(&member, &removal, &pins, left, author);
+    let after_remove = export(&creator);
+    assert_export(&member, &after_remove);
+    assert!(after_remove != after_update, "the removal changes the keys");
+    let sent = roster_send(&creator, &GROUP, AFTER_REMOVAL)
         .unwrap()
         .prepared;
-    let wire = sent.wire.unwrap();
-    assert!(roster_receive(&removed.state, &GROUP, &wire).is_err());
-    let told = roster_receive_control(
-        &removed.state,
-        &GROUP,
-        &commit,
-        &others(&pins, size, removed.index),
-    )
-    .unwrap();
-    assert!(told.removed);
-    removed.state = told.prepared.next;
-    assert!(roster_receive(&removed.state, &GROUP, &wire).is_err());
-    let read = deliver_message(
-        &mut receivers,
-        threads,
-        &wire,
-        &pins[0],
-        b"after the removal",
-    );
-    assert_eq!(read, receivers.len());
+    let after_removal = sent.wire.unwrap();
+    read(&member, &after_removal, &pins[0], AFTER_REMOVAL);
+    drop(member);
+    let epoch = after_remove.1;
     println!(
-        "large-group removed=member-{} epoch={epoch} commit-bytes={} removed-can-read=false read-by={read} ms={}",
-        removed.index + 1,
-        commit.len(),
+        "large-group traffic author=member-{} message-bytes={} update-bytes={} removal-bytes={} epoch={epoch} ms={}",
+        author + 1,
+        from_creator.len(),
+        update.len(),
+        removal.len(),
+        clock.elapsed().as_millis()
+    );
+    let traffic = Traffic {
+        from_creator,
+        tampered,
+        author,
+        from_author,
+        update,
+        removal,
+        after_removal,
+        exports: [full, after_update, after_remove],
+    };
+
+    // The author took part above; everybody else chosen replays the traffic alone.
+    let clock = Instant::now();
+    let replaying: Vec<usize> = chosen.iter().copied().filter(|i| *i != author).collect();
+    assert!(replaying.contains(&left), "the removed member is checked");
+    let done = AtomicUsize::new(0);
+    parallel(&replaying, threads, |index| {
+        check_receiver(
+            people[*index].0.clone(),
+            *index,
+            &batches,
+            plan.batch,
+            &pins,
+            &traffic,
+        );
+        let done = 1 + done.fetch_add(1, Ordering::Relaxed);
+        if done.is_multiple_of(100) {
+            println!(
+                "large-group receivers={done} ms={}",
+                clock.elapsed().as_millis()
+            );
+        }
+    });
+    let checked = 1 + done.load(Ordering::Relaxed);
+    assert_eq!(checked, chosen.len());
+    println!(
+        "large-group joined={checked} epoch={epoch} roster-equal=true exporter-equal=true read-both-messages={checked} tampered-refused=true read-after-removal={} removed-can-read=false ms={}",
+        checked - 1,
         clock.elapsed().as_millis()
     );
     println!("large-group result=ok");
@@ -438,7 +425,7 @@ pub fn run(plan: &Plan) -> Outcome {
     Outcome {
         members: plan.members,
         commits: batches.len(),
-        receivers: chosen.len(),
+        receivers: checked,
         epoch,
     }
 }
