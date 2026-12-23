@@ -49,7 +49,7 @@ cited source does not say, not that the feature is absent. Checked 2026-11-05.
 | --- | --- | --- | --- | --- |
 | Basis | MLS (RFC 9420, IETF standard) via OpenMLS; one ciphersuite, `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519` (0x0010) | LINE's own design (ECDH over Curve25519, AES-256-GCM) | X3DH/PQXDH and Double Ratchet; SPQR (Triple Ratchet) rolling out | Signal Protocol |
 | 1:1 text | E2EE | E2EE | E2EE | E2EE |
-| Group text | MLS groups of up to 100 members (add/remove, every member pinned against the roster your service expects). SafeTap currently uses 1:1 only | E2EE for groups of up to 50 | E2EE | E2EE (Sender Keys) |
+| Group text | MLS groups of up to 100 members (add/remove, every member pinned against the roster your service expects). 100 is a message-size budget of this library, not an MLS limit; a [10,000-member example](examples/README.md#large-group-10000-members) runs with a raised budget. SafeTap currently uses 1:1 only | E2EE for groups of up to 50 | E2EE | E2EE (Sender Keys) |
 | Photos, video, files | E2EE (libsodium authenticated streams) | E2EE (1:1 and groups of up to 50) | E2EE | E2EE |
 | 1:1 calls | No calling in this library. The MLS exporter (`group_export_secret`, RFC 9420 §8.5) can derive per-call media keys; SafeTap uses it for call E2EE behind a server flag that is still off | E2EE | E2EE | E2EE |
 | Group calls | No calling in this library. The same exporter works for roster groups (tested with dummy frames only) | Transport encryption only | E2EE | E2EE (keys reset when participants change) |

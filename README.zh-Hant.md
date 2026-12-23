@@ -46,6 +46,7 @@ sh scripts/test.sh
 
 ## 相關文件
 
+- [學習範例](examples/README.zh-Hant.md)
 - [使用與責任劃分](docs/USAGE.zh-Hant.md)
 - [授權範圍](LICENSE-SCOPE.zh-Hant.md)
 - [基準測試與測量界限](docs/BENCHMARKS.zh-Hant.md)
@@ -67,4 +68,3 @@ sh scripts/test.sh
 - [`LICENSE.ja.md`](LICENSE.ja.md)
 - [第三方相依與通知](THIRD-PARTY.zh-Hant.md)
 - [散布通知與原始碼提供](docs/DISTRIBUTION-NOTICES.zh-Hant.md)
-- [學習範例](examples/README.zh-Hant.md)

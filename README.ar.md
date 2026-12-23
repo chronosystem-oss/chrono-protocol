@@ -56,6 +56,7 @@ sh scripts/test.sh
 
 ## المراجع
 
+- [أمثلة التعلم](examples/README.ar.md)
 - [الاستخدام والمسؤوليات](docs/USAGE.ar.md)
 - [نطاق التراخيص](LICENSE-SCOPE.ar.md)
 - [القياسات وحدودها](docs/BENCHMARKS.ar.md)
@@ -77,6 +78,5 @@ sh scripts/test.sh
 - [`LICENSE.ja.md`](LICENSE.ja.md)
 - [اعتماديات الجهات الأخرى](THIRD-PARTY.ar.md)
 - [إشعارات التوزيع وإتاحة المصدر](docs/DISTRIBUTION-NOTICES.ar.md)
-- [أمثلة التعلم](examples/README.ar.md)
 
 </div>

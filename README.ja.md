@@ -45,7 +45,7 @@ Security（MLS、[RFC 9420](https://www.rfc-editor.org/rfc/rfc9420)）を OpenML
 | --- | --- | --- | --- | --- |
 | 方式 | MLS（RFC 9420、IETF 標準）を OpenMLS で。暗号スイートは `MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519`（0x0010）の 1 つ | LINE 独自（Curve25519 の ECDH、AES-256-GCM） | X3DH/PQXDH と Double Ratchet。SPQR（Triple Ratchet）を展開中 | Signal Protocol |
 | 1 対 1 のテキスト | E2EE | E2EE | E2EE | E2EE |
-| グループのテキスト | 100 人までの MLS のグループ（追加・削除、全員をサービスの期待する名簿と照合）。SafeTap は今は 1 対 1 だけで使用 | 50 人以下で E2EE | E2EE | E2EE（Sender Keys） |
+| グループのテキスト | 100 人までの MLS のグループ（追加・削除、全員をサービスの期待する名簿と照合）。100 人は MLS の制限ではなく、メッセージの大きさを抑えるためのこのライブラリの上限で、上限を上げた [1 万人の例](examples/README.ja.md#1-万人のグループ)がある。SafeTap は今は 1 対 1 だけで使用 | 50 人以下で E2EE | E2EE | E2EE（Sender Keys） |
 | 写真・動画・ファイル | E2EE（libsodium の認証付きストリーム） | E2EE（1 対 1 と 50 人以下） | E2EE | E2EE |
 | 1 対 1 の通話 | このライブラリは通話をしない。通話の鍵を作るための MLS の exporter（`group_export_secret`、RFC 9420 §8.5）はある。SafeTap はこれで通話の E2EE を作ったが、サーバーの設定でまだ OFF | E2EE | E2EE | E2EE |
 | グループ通話 | このライブラリは通話をしない。同じ exporter が名簿のグループでも使える（ダミーのフレームでだけ確認） | 通信の暗号化だけ | E2EE | E2EE（参加者が変わるたびに鍵を作り直す） |

@@ -16,9 +16,19 @@
 
 第二個按鈕「Run security features」驗證安全碼與QR、exporter產生的通話金鑰、金鑰更新（epoch 1→2）、三人群組與被移除成員的隔離，、未使用KeyPackage的清理（列出、刪除；針對已刪除KeyPackage的Welcome會被拒絕），以及密封信封（為Grace的收件匣封裝MLS訊息，其他收件匣無法開啟，較新的Commit之後仍可讀取）；每一步在畫面和系統日誌輸出一行不含秘密的固定文字。
 
+命令列範例`large_group`將1萬人放入一個roster群組，並檢查抽取的20名成員的加入、解密與金鑰一致。只有該範例提高上限；套件上限仍為100人。
+
 ## 必要契約與注意事項
 
 結果為暫時值。驗證帳號／裝置與固定對方金鑰，檢查owner/generation／revision CAS，原子儲存加密state/outbox/history後才傳送、更新UI或ACK。衝突後重讀重算；空state是不替換，不是刪除。勿記錄秘密或明文，原生操作在UI執行緒外執行。
+
+## 共用執行範例與圖（原文）
+
+```sh
+cargo run --release --locked --manifest-path core/e2ee-mls/Cargo.toml \
+  --features large-roster --example large_group
+```
+
 
 ## 相關文件
 

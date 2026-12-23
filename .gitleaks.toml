@@ -11,4 +11,5 @@ paths = [
     '''(^|/)EXPORT-MANIFEST\.json$''',
     '''(^|/)vendor/''',
     '''(^|/)Cargo\.lock$''',
+    '''^(.*/)?tests/mls-conformance/official-vectors\.(json|lock)$''',
 ]

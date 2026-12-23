@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-23",
+  "commit": "f9bbb7e1ca1f77ea530969bdf15f8db96eb0f4e9",
+  "uncommittedChanges": false,
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "host": "aarch64-apple-darwin",
+  "vectorSources": [
+    {
+      "repository": "https://github.com/mlswg/mls-implementations",
+      "commit": "66e31c515528f7e69c4ad440fcedb733f4b0bf33"
+    },
+    {
+      "repository": "https://github.com/openmls/openmls",
+      "commit": "8a8f83b4b61fc45f28facec25e914992b3465de6"
+    }
+  ],
+  "checks": {
+    "officialVectors": {
+      "casesPassed": 14,
+      "suites": [
+        "0x0001",
+        "0x0002",
+        "0x0003"
+      ],
+      "files": {
+        "crypto-basics.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        },
+        "deserialization.json": {
+          "vectors": 14,
+          "inSupportedSuites": 14
+        },
+        "key-schedule.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        },
+        "message-protection.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        },
+        "messages.json": {
+          "vectors": 300,
+          "inSupportedSuites": 300
+        },
+        "passive-client-handling-commit.json": {
+          "vectors": 91,
+          "inSupportedSuites": 39
+        },
+        "passive-client-random.json": {
+          "vectors": 1,
+          "inSupportedSuites": 1
+        },
+        "passive-client-welcome.json": {
+          "vectors": 56,
+          "inSupportedSuites": 24
+        },
+        "psk_secret.json": {
+          "vectors": 77,
+          "inSupportedSuites": 33
+        },
+        "secret-tree.json": {
+          "vectors": 21,
+          "inSupportedSuites": 9
+        },
+        "transcript-hashes.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        },
+        "tree-math.json": {
+          "vectors": 10,
+          "inSupportedSuites": 10
+        },
+        "tree-operations.json": {
+          "vectors": 5,
+          "inSupportedSuites": 5
+        },
+        "tree-validation.json": {
+          "vectors": 98,
+          "inSupportedSuites": 42
+        },
+        "treekem.json": {
+          "vectors": 77,
+          "inSupportedSuites": 33
+        },
+        "welcome.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        }
+      }
+    },
+    "changedVectors": {
+      "casesRefused": 3,
+      "changedFields": {
+        "passive-client-welcome.json": "initial_epoch_authenticator",
+        "welcome.json": "welcome",
+        "transcript-hashes.json": "confirmed_transcript_hash_after"
+      }
+    },
+    "interop": {
+      "casesPassed": 4,
+      "suite": "0x0010",
+      "peers": [
+        "openmls 0.10.0 (unmodified, libcrux)",
+        "mls-rs 0.58.2"
+      ]
+    },
+    "largeGroup": {
+      "casesPassed": 1,
+      "members": 10000,
+      "membersThatJoinedAndDecrypted": 20
+    }
+  },
+  "logSHA256": {
+    "build-interop.log": "9f6e6f21550265af8eccb41cc75e9021b5111fcff3473141da275641ca9daab8",
+    "build-large-group.log": "8563376dacdc4870341fb2aa51aaa5ed46f68cfd91c0553b1d8f15e9d70a74a6",
+    "build-openmls.log": "ab1627431761bb2cf6771e5505a0ec99c3a4ad4ec4b083e3e807fb29071d5f6a",
+    "changed-vectors.log": "25c9058af31bbbfe5f5f6c23392301c7a620d81d8cb54dbf16e4cd5f97abf2bd",
+    "interop.log": "3ce8f9efa2e360fcdbac6fa2ce8c08e86c7e370470e3d86dee9f38fb959db130",
+    "large-group.log": "0e8651ff77e527e8db63b7fbf2276af0dfcd0d019b02e0dcf9287ab601742efb",
+    "official-vectors.log": "af9c3bf44240051d9ef6306d0d3d5662308dc7b8f38d952dc01cbbba7cee6831"
+  },
+  "independentAudit": false,
+  "securityProof": false
+}

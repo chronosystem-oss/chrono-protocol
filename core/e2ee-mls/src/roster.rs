@@ -19,8 +19,13 @@ use super::*;
 use openmls::prelude::ProposalType;
 
 /// Members including the local member. Bounds the ratchet tree carried in a
-/// Welcome (hybrid KEM leaf keys are 1216 bytes) well below `MAX_WIRE`.
+/// Welcome (hybrid KEM leaf keys are 1216 bytes) well below `MAX_WIRE`. This is a
+/// budget of this library, not a limit of MLS.
+#[cfg(not(feature = "large-roster"))]
 pub const MAX_ROSTER_MEMBERS: usize = 100;
+/// Raised budget of the `large-roster` feature (examples/large_group, tests/large_group.rs).
+#[cfg(feature = "large-roster")]
+pub const MAX_ROSTER_MEMBERS: usize = 10_000;
 
 /// A pinned member: MLS basic credential and its Ed25519 signature key.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

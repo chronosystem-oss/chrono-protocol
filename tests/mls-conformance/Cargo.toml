@@ -1,0 +1,39 @@
+[package]
+name = "chrono-protocol-mls-conformance"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.94.0"
+publish = false
+license = "MIT"
+description = "Test-only peers that check chrono-protocol-mls against other MLS implementations"
+
+# Test code only. This workspace has its own lock file, so none of these packages reaches
+# the SDK. `openmls` here is the unmodified upstream release, not the version the SDK uses.
+[dependencies]
+chrono-protocol-mls = { path = "../../core/e2ee-mls" }
+openmls = { version = "=0.10.0", default-features = false }
+openmls_traits = { version = "=0.7.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+openmls_libcrux_crypto = { version = "=0.5.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+openmls_basic_credential = { version = "=0.7.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+mls-rs = "=0.58.2"
+mls-rs-core = "=0.27.0"
+mls-rs-crypto-rustcrypto = "=0.24.0"
+mls-rs-crypto-traits = "=0.22.1"
+hpke-rs = { version = "=0.8.0", default-features = false }
+hpke-rs-libcrux = { version = "=0.8.0", features = ["draft-ietf-hpke-pq"] }
+hpke-rs-crypto = "=0.8.0"
+zeroize = "1"
+
+[workspace]
+
+# The SDK's own patches (openmls 0.9.2 family). They do not match the 0.10.0 family above.
+[patch.crates-io]
+openmls_traits = { path = "../../core/e2ee-mls/vendor/openmls_traits" }
+openmls_rust_crypto = { path = "../../core/e2ee-mls/vendor/openmls_rust_crypto" }
+openmls_basic_credential = { path = "../../core/e2ee-mls/vendor/basic_credential" }
+openmls_memory_storage = { path = "../../core/e2ee-mls/vendor/memory_storage" }
+ed25519-dalek = { path = "../../core/e2ee-mls/vendor/ed25519_dalek" }
+curve25519-dalek = { path = "../../core/e2ee-mls/vendor/curve25519_dalek" }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
