@@ -159,7 +159,7 @@ Checked on 2026-12-23 on a macOS arm64 host:
 | Area | Result | Limits |
 | --- | --- | --- |
 | MLS conformance | 14 official test-vector cases of the MLS working group passed (16 files, suites 0x0001–0x0003). On suite 0x0010, which this library uses, it shared one group with unmodified OpenMLS 0.10.0 and with mls-rs 0.58.2 | No official vectors exist for 0x0010. This is not a security proof or an audit |
-| 10,000-member group | Passed in 73 seconds with raised budgets; 20 members spread over the group joined, decrypted and derived the same exporter secret | Not every member joined, and no phone or relay was measured. The packages keep the limit of 100 members |
+| 10,000-member group | Passed in 15 minutes with raised budgets; 1,000 members spread evenly over the group joined, followed every later change, decrypted and derived the same exporter secrets | The other 9,000 are in the group but did not join, and no phone or relay was measured. The packages keep the limit of 100 members |
 
 Repeat both with `python3 scripts/collect_mls_evidence.py`. See the
 [recorded run](provenance/MLS-EVIDENCE-20261223.json) and the

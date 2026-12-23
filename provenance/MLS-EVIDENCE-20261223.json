@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-23",
-  "commit": "f9bbb7e1ca1f77ea530969bdf15f8db96eb0f4e9",
+  "commit": "848aa526e12a1909c89bd8b6a361eebe0b097626",
   "uncommittedChanges": false,
   "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
   "host": "aarch64-apple-darwin",
@@ -109,17 +109,17 @@
     "largeGroup": {
       "casesPassed": 1,
       "members": 10000,
-      "membersThatJoinedAndDecrypted": 20
+      "membersThatJoinedAndDecrypted": 1000
     }
   },
   "logSHA256": {
-    "build-interop.log": "9f6e6f21550265af8eccb41cc75e9021b5111fcff3473141da275641ca9daab8",
-    "build-large-group.log": "8563376dacdc4870341fb2aa51aaa5ed46f68cfd91c0553b1d8f15e9d70a74a6",
-    "build-openmls.log": "ab1627431761bb2cf6771e5505a0ec99c3a4ad4ec4b083e3e807fb29071d5f6a",
-    "changed-vectors.log": "25c9058af31bbbfe5f5f6c23392301c7a620d81d8cb54dbf16e4cd5f97abf2bd",
-    "interop.log": "3ce8f9efa2e360fcdbac6fa2ce8c08e86c7e370470e3d86dee9f38fb959db130",
-    "large-group.log": "0e8651ff77e527e8db63b7fbf2276af0dfcd0d019b02e0dcf9287ab601742efb",
-    "official-vectors.log": "af9c3bf44240051d9ef6306d0d3d5662308dc7b8f38d952dc01cbbba7cee6831"
+    "build-interop.log": "2eea4541555f262019228c4d7903514180456c4b64b26674541e77361d911baf",
+    "build-large-group.log": "892072fe34ff8537e4a6426b08d8943ec6b8947f507f4b230b733e0bc14269ff",
+    "build-openmls.log": "81e19d6d604712873278d924962a6041d189287828e58bd1f2d8ffe40436d171",
+    "changed-vectors.log": "4fb377a4445612236d11a88edc5c756c4dbc6e5a7eb8176ceb9f73e365e98ebb",
+    "interop.log": "13f6c5719a9c7c8e2b9478b7fbfac9c70ef90d81123b2317f75f1c305caedcac",
+    "large-group.log": "0336003a8ae1f205caca2ee6e51fb6ff0421b7cfb1b71fc5907dd1e07334ad03",
+    "official-vectors.log": "1e26d16562eb8375ee70a4901355c504ec93ab2b58ffd27a7a86e6e5137e4de9"
   },
   "independentAudit": false,
   "securityProof": false

@@ -51,9 +51,11 @@ cargo run --release --locked --manifest-path core/e2ee-mls/Cargo.toml \
 
 The creator adds everybody in ten Commits. Twenty members spread over all ten batches
 really join, process every later Commit, decrypt messages and must derive the same
-exporter secret; a key update, a removal, a tampered message and a 10,001st member are
-checked too. The other members are in the tree but do not join. `-- 2000 10` runs
-2,000 members and checks ten of them; the default needs about 5 GB of memory.
+exporter secrets; a key update, a removal, a tampered message and a 10,001st member are
+checked too. The other members are in the tree but do not join. The two arguments are
+the members and the members that join: `-- 2000 10` is a small run, `-- 10000 1000` is
+what the recorded test does in about 15 minutes. Members replay one after another on up
+to six threads, so more of them take longer but no more memory (about 3 GB).
 
 The `large-roster` feature raises the limits for this example and its test only. The
 iOS, Android and Web packages and the C ABI keep the limit of 100 members, and no phone

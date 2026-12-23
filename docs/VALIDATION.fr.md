@@ -8,7 +8,7 @@
 
 > Cette édition localisée est concise. Le détail historique et les tableaux exhaustifs restent dans la référence anglaise ; code et commandes sont conservés à l’identique.
 
-[Référence anglaise](VALIDATION.md) · 2026-10-29
+[Référence anglaise](VALIDATION.md) · 2026-12-23
 
 Les preuves couvrent hôte/Linux, C statique/dynamique et C++, entrées malformées bornées, rejet FIFO et échanges MLS/média entre OS virtuels. Deux iPhones isolés et Android arm64 API 26/35, dont noyau 16KiB, ont été vérifiés. Les paquets Rust 1.99.1 et exemples ont leurs propres preuves virtuelles.
 
@@ -16,7 +16,7 @@ iOS 17 reste un minimum de compilation non certifié à l’exécution. Toutes c
 
 La revue ciblée finale a corrigé les échanges de manifeste lors des signatures, les fichiers locaux dans les paquets, les erreurs de lecture et le retour de page Web, ainsi que les frontières d’entrée/nettoyage Android. Les régressions ciblées ont été vérifiées ; cryptographie et performances physiques inchangées n’ont pas été répétées. Les paquets contiennent sept README ; les liens croisés visent le futur tag source, sans prétendre qu’il soit publié.
 
-Le 23/12/2026 : 14 cas de vecteurs officiels du groupe de travail MLS (16 fichiers, suites 0x0001 à 0x0003) et interopérabilité avec OpenMLS 0.10.0 non modifié et mls-rs 0.58.2 sur la suite 0x0010. Un groupe roster de 10 000 membres a été vérifié sur hôte avec des limites relevées et 20 membres choisis. Aucun vecteur officiel n’existe pour 0x0010 ; ce n’est ni une preuve de sécurité ni un audit. Les paquets restent limités à 100 membres.
+Le 23/12/2026 : 14 cas de vecteurs officiels du groupe de travail MLS (16 fichiers, suites 0x0001 à 0x0003) et interopérabilité avec OpenMLS 0.10.0 non modifié et mls-rs 0.58.2 sur la suite 0x0010. Un groupe roster de 10 000 membres a été vérifié sur hôte avec des limites relevées ; 1 000 membres répartis uniformément ont rejoint, déchiffré et obtenu les mêmes clés. Aucun vecteur officiel n’existe pour 0x0010 ; ce n’est ni une preuve de sécurité ni un audit. Les paquets restent limités à 100 membres.
 
 ## Contrats et précautions
 
