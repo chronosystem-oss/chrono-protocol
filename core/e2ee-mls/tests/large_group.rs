@@ -19,12 +19,12 @@ fn ten_thousand_members_share_one_group() {
     let outcome = run(&Plan {
         members: 10_000,
         batch: 1000,
-        receivers: 20,
+        receivers: 1000,
         threads: default_threads(),
     });
     assert_eq!(outcome.members, 10_000);
     assert_eq!(outcome.commits, 10);
-    assert_eq!(outcome.receivers, 20);
+    assert_eq!(outcome.receivers, 1000);
     // Ten membership Commits, one key update, one removal.
     assert_eq!(outcome.epoch, 12);
 }
