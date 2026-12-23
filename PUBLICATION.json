@@ -734,7 +734,8 @@
     "tests/mls-conformance/src/lib.rs",
     "tests/mls-conformance/src/mls_rs_peer.rs",
     "tests/mls-conformance/src/upstream.rs",
-    "tests/mls-conformance/tests/interop.rs"
+    "tests/mls-conformance/tests/interop.rs",
+    "provenance/MLS-ALL-MEMBERS-20261223.json"
   ],
   "repositoryOnlyFiles": [
     ".gitleaks.toml",

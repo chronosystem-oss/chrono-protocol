@@ -20,7 +20,7 @@
 
 2026-10-30，SafeTap iOS Staging已切换至本地SPM候选包，在iOS26.5 Simulator上通过32项相关测试，跳过0项。同一SPM版SDK的smoke和密文中继也在两台iPhone上通过。此外，已从SafeTap正常Staging界面经实际服务器完成双向聊天，通过4项收发UI测试并确认接收显示、目标服务器密文及ACK。这不代表完整UI/Push/Files覆盖或生产采用完成。
 
-2026-12-23：通过MLS工作组官方测试向量14项（16个文件，套件0x0001至0x0003），并在套件0x0010上与未修改的OpenMLS 0.10.0及mls-rs 0.58.2互通。还在主机上以提高的上限验证了1万人roster群组，均匀抽取的1,000名成员完成加入、解密并得到相同密钥。0x0010没有官方向量；这不是安全性证明或审计。软件包上限仍为100人。
+2026-12-23：通过MLS工作组官方测试向量14项（16个文件，套件0x0001至0x0003），并在套件0x0010上与未修改的OpenMLS 0.10.0及mls-rs 0.58.2互通。还在主机上以提高的上限验证了1万人roster群组，受邀的9,999名成员全部完成加入、解密并得到相同密钥。0x0010没有官方向量；这不是安全性证明或审计。软件包上限仍为100人。
 
 ## 必要契约与注意事项
 
@@ -60,6 +60,7 @@ sh scripts/test.sh
 - [Android JNI契约](docs/ANDROID-BINDING.zh-Hans.md)
 - [复现主机验证](docs/REPRODUCE-ACCEPTANCE.zh-Hans.md)
 - [复现移动端验证](docs/REPRODUCE-MOBILE.zh-Hans.md)
+- [`MLS-ALL-MEMBERS-20261223.json`](provenance/MLS-ALL-MEMBERS-20261223.json)
 - [`MLS-EVIDENCE-20261223.json`](provenance/MLS-EVIDENCE-20261223.json)
 - [验证范围](docs/VALIDATION.zh-Hans.md)
 - [发布与生产准入条件](docs/RELEASE-GATES.zh-Hans.md)

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-23",
+  "commit": "e2dfb2c417be2926e2c4609fe76753e015d7ba50",
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "host": "aarch64-apple-darwin",
+  "command": "cargo run --release --locked --manifest-path core/e2ee-mls/Cargo.toml --features large-roster --example large_group -- 10000 9999",
+  "members": 10000,
+  "membersThatJoinedAndDecrypted": 9999,
+  "readBothMessages": 9999,
+  "tamperedMessageRefused": true,
+  "readAfterRemoval": 9998,
+  "removedMemberCanRead": false,
+  "exporterSecretsEqualAtEpochs": [
+    10,
+    11,
+    12
+  ],
+  "seconds": 6925,
+  "maximumResidentBytes": 3286843392,
+  "threads": 6,
+  "logSHA256": "795dc121ff984c3fa70b6f4b1636dd92408842ae9177a0753b8edb32a60141ef",
+  "independentAudit": false,
+  "securityProof": false
+}
