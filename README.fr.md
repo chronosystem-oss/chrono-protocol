@@ -46,6 +46,7 @@ sh scripts/test.sh
 
 ## Références
 
+- [Exemples d’apprentissage](examples/README.fr.md)
 - [Utilisation et responsabilités](docs/USAGE.fr.md)
 - [Portée des licences](LICENSE-SCOPE.fr.md)
 - [Mesures et limites](docs/BENCHMARKS.fr.md)
@@ -67,4 +68,3 @@ sh scripts/test.sh
 - [`LICENSE.ja.md`](LICENSE.ja.md)
 - [Dépendances tierces](THIRD-PARTY.fr.md)
 - [Notices et offre de sources](docs/DISTRIBUTION-NOTICES.fr.md)
-- [Exemples d’apprentissage](examples/README.fr.md)

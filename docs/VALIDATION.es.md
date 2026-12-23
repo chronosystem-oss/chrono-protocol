@@ -16,6 +16,8 @@ iOS 17 es mínimo de compilación, no certificado en ejecución. No cubre todas 
 
 La revisión final acotada corrigió intercambios de manifiesto al firmar, archivos locales en paquetes, fallos de lectura y retorno de página Web, y límites de entrada/limpieza Android. Se verificaron regresiones específicas; no se repitieron criptografía ni rendimiento físico sin cambios. Los paquetes incluyen siete README; enlaces cruzados apuntan al futuro tag fuente, sin afirmar que esté publicado.
 
+El 23/12/2026: 14 casos de vectores oficiales del grupo de trabajo MLS (16 archivos, suites 0x0001 a 0x0003) e interoperabilidad con OpenMLS 0.10.0 sin modificar y mls-rs 0.58.2 en la suite 0x0010. Se verificó en host un grupo roster de 10 000 miembros con límites ampliados y 20 miembros elegidos. No hay vectores oficiales para 0x0010; no es una prueba de seguridad ni una auditoría. Los paquetes mantienen el límite de 100 miembros.
+
 ## Contratos y precauciones
 
 Los resultados valen para entradas/versiones/herramientas/condiciones registradas. Reutilice evidencia idéntica y repita el mínimo afectado por cambio, fallo o ausencia. No reescriba fallos como éxitos; un cambio de texto no justifica repetir cripto/dispositivo/rendimiento.
@@ -27,4 +29,5 @@ Los resultados valen para entradas/versiones/herramientas/condiciones registrada
 - [Reproducción móvil](REPRODUCE-MOBILE.es.md)
 - [Validación física Apple](PHYSICAL-ACCEPTANCE.es.md)
 - [Paquetes y firmas](PACKAGES.es.md)
+- [`MLS-EVIDENCE-20261223.json`](../provenance/MLS-EVIDENCE-20261223.json)
 - [`FINAL-REVIEW-20261029.json`](../provenance/FINAL-REVIEW-20261029.json)

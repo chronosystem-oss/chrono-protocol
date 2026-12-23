@@ -719,7 +719,22 @@
     "tests/c_abi_smoke.c",
     "tests/cpp_abi_smoke.cpp",
     "tests/ffi_mutation_probe.c",
-    "tests/fifo_probe.c"
+    "tests/fifo_probe.c",
+    "core/e2ee-mls/examples/large_group/main.rs",
+    "core/e2ee-mls/examples/large_group/simulation.rs",
+    "core/e2ee-mls/tests/large_group.rs",
+    "provenance/MLS-EVIDENCE-20261223.json",
+    "scripts/collect_mls_evidence.py",
+    "scripts/tests/test_mls_evidence.py",
+    "tests/mls-conformance/Cargo.lock",
+    "tests/mls-conformance/Cargo.toml",
+    "tests/mls-conformance/official-vectors.json",
+    "tests/mls-conformance/official-vectors.lock",
+    "tests/mls-conformance/src/chrono.rs",
+    "tests/mls-conformance/src/lib.rs",
+    "tests/mls-conformance/src/mls_rs_peer.rs",
+    "tests/mls-conformance/src/upstream.rs",
+    "tests/mls-conformance/tests/interop.rs"
   ],
   "repositoryOnlyFiles": [
     ".gitleaks.toml",

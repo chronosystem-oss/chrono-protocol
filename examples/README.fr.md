@@ -16,9 +16,19 @@ Les pairs partagent un processus ; état uniquement en mémoire. Chaque exécuti
 
 Le second bouton « Run security features » vérifie le numéro de sécurité et le QR, la clé d’appel issue de l’exporter, la mise à jour de clé (époque 1→2) un groupe de trois avec exclusion du membre retiré, le nettoyage des KeyPackages non utilisés (lister, supprimer ; un Welcome pour un paquet supprimé est refusé) et une enveloppe scellée (message MLS enveloppé pour la boîte de Grace, refusé pour une autre boîte, lisible après un Commit plus récent) ; chaque étape écrit une ligne fixe sans secret à l’écran et dans le journal de la plateforme.
 
+L’exemple en ligne de commande `large_group` place 10 000 membres dans un groupe roster et vérifie l’adhésion, le déchiffrement et l’égalité des clés pour 20 membres choisis. Seul cet exemple relève les limites ; les paquets restent à 100 membres.
+
 ## Contrats et précautions
 
 Les résultats sont provisoires. Authentifiez compte/appareil et clés du pair ; contrôlez owner/generation/révision CAS et validez atomiquement état chiffré/outbox/historique avant envoi, UI ou ACK. Un conflit exige relecture/réévaluation. Un état vide ne remplace rien, il ne supprime pas. Ne journalisez ni secret ni clair ; exécutez le natif hors UI.
+
+## Exemples et diagrammes communs (originaux)
+
+```sh
+cargo run --release --locked --manifest-path core/e2ee-mls/Cargo.toml \
+  --features large-roster --example large_group
+```
+
 
 ## Références
 

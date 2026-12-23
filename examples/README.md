@@ -39,6 +39,32 @@ epochs and rejection statuses — never keys, state, ciphertext, safety-number
 digits, exporter output or plaintext. Sender anonymity, rate limits and resend
 after re-establishment belong to the server/app and are not shown here.
 
+## Large group (10,000 members)
+
+A command-line example puts 10,000 members, each with its own identity key, into one
+roster group. Rust is the only prerequisite:
+
+```sh
+cargo run --release --locked --manifest-path core/e2ee-mls/Cargo.toml \
+  --features large-roster --example large_group
+```
+
+The creator adds everybody in ten Commits. Twenty members spread over all ten batches
+really join, process every later Commit, decrypt messages and must derive the same
+exporter secret; a key update, a removal, a tampered message and a 10,001st member are
+checked too. The other members are in the tree but do not join. `-- 2000 10` runs
+2,000 members and checks ten of them; the default needs about 5 GB of memory.
+
+The `large-roster` feature raises the limits for this example and its test only. The
+iOS, Android and Web packages and the C ABI keep the limit of 100 members, and no phone
+or relay was measured with 10,000.
+
+`python3 scripts/collect_mls_evidence.py` runs the same group as a test, together with
+the MLS working group's test vectors and the interoperability tests in
+`tests/mls-conformance`, and writes the logs below `.cache/mls-evidence/`.
+
+## Scope of the app examples
+
 **Learning scope:** both participants live in one process and all session state
 is ephemeral. There is no real relay, persisted session, account authentication,
 push, attachment picker or backup UI. No credentials or real signing keys are

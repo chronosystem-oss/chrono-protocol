@@ -46,6 +46,7 @@ sh scripts/test.sh
 
 ## 相关文档
 
+- [学习示例](examples/README.zh-Hans.md)
 - [使用与责任划分](docs/USAGE.zh-Hans.md)
 - [许可证范围](LICENSE-SCOPE.zh-Hans.md)
 - [基准测试与测量边界](docs/BENCHMARKS.zh-Hans.md)
@@ -67,4 +68,3 @@ sh scripts/test.sh
 - [`LICENSE.ja.md`](LICENSE.ja.md)
 - [第三方依赖与通知](THIRD-PARTY.zh-Hans.md)
 - [分发通知与源码提供](docs/DISTRIBUTION-NOTICES.zh-Hans.md)
-- [学习示例](examples/README.zh-Hans.md)

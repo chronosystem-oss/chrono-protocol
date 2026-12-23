@@ -36,6 +36,30 @@ Androidはlogcatのtag `ChronoExample`、Webはconsoleの`[chrono-example]`）�
 exporterの値・平文は出しません。送信者の秘匿・回数の制限・作り直し後の再送は
 サーバーとアプリ側の機能のため、ここでは扱いません。
 
+## 1 万人のグループ
+
+それぞれ別の本人鍵を持つ 1 万人を、1 つの roster グループに入れるコマンドラインの例です。
+必要なのは Rust だけです。
+
+```sh
+cargo run --release --locked --manifest-path core/e2ee-mls/Cargo.toml \
+  --features large-roster --example large_group
+```
+
+作成者が 10 回の Commit で全員を追加します。10 回それぞれの追加分から選んだ 20 人が実際に参加し、
+その後の Commit を全部処理してメッセージを復号し、exporter の値が一致することを確かめます。
+鍵の更新、メンバーの削除、改ざんしたメッセージの拒否、10,001 人目の拒否も確かめます。
+残りの人はツリーに入っているだけで、参加の処理はしません。`-- 2000 10` で 2,000 人・確認 10 人に
+なります。既定の人数ではメモリを約 5 GB 使います。
+
+`large-roster` の feature は、この例と試験だけのために上限を上げます。iOS・Android・Web の
+パッケージと C ABI の上限は 100 人のままで、スマートフォンや中継サーバーでの 1 万人は測っていません。
+
+`python3 scripts/collect_mls_evidence.py` は、同じグループの試験に加えて、MLS ワーキンググループの
+テストベクターと `tests/mls-conformance` の相互運用の試験を流し、ログを `.cache/mls-evidence/` に書きます。
+
+## アプリの例の範囲
+
 両者は同一プロセス内で動き、状態はメモリー内のみです。実サービスの認証・配送・
 永続保存・Push・添付選択・バックアップ画面は含みません。製品では、送信前に
 prepared state／outbox／履歴を原子的に永続化し、本人・端末の公開鍵確認、配送ACK、
