@@ -71,7 +71,7 @@ sh scripts/test.sh
 - [إعادة الاختبار على المضيف](docs/REPRODUCE-ACCEPTANCE.ar.md)
 - [إعادة الاختبارات المحمولة](docs/REPRODUCE-MOBILE.ar.md)
 - [`MLS-ALL-MEMBERS-20261223.json`](provenance/MLS-ALL-MEMBERS-20261223.json)
-- [`MLS-EVIDENCE-20261224.json`](provenance/MLS-EVIDENCE-20261224.json)
+- [`MLS-EVIDENCE-1.38.1-20261224.json`](provenance/MLS-EVIDENCE-1.38.1-20261224.json)
 - [نطاق التحقق](docs/VALIDATION.ar.md)
 - [شروط النشر والإنتاج](docs/RELEASE-GATES.ar.md)
 - [البنية وحدود النشر](docs/LAYOUT.ar.md)

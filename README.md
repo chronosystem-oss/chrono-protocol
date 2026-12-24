@@ -163,12 +163,12 @@ Checked on 2026-12-23 and 2026-12-24 on a macOS arm64 host:
 | 1,000-member group | With the default limits, one Commit invited 999 members; all of them joined, decrypted and derived the creator's exporter secrets. The largest Commit and Welcome take 2.7 MB of the 4 MiB allowed | Run on a host, an Android emulator and an iOS simulator, not on phones or through a relay |
 
 Repeat these checks with `python3 scripts/collect_mls_evidence.py`. See the
-[recorded run](provenance/MLS-EVIDENCE-20261224.json) and the
+[recorded run](provenance/MLS-EVIDENCE-1.38.1-20261224.json) and the
 [10,000-member example](examples/README.md#large-group-10000-members).
 
 On 2026-11-05, host Rust tests, C/C++ ABI smoke, FFI mutation and FIFO checks were
 re-run for the current packages; on 2026-12-24 the shared CI entry point, which includes them,
-passed for 1.38.0 in the pinned Linux container. Physical-device acceptance has not been repeated for them.
+passed for 1.38.1 in the pinned Linux container. Physical-device acceptance has not been repeated for them.
 On 2026-11-07 the current Android AAR, rebuilt from source, ran the example app (encrypted conversation and security features) on dedicated arm64 API 31, API 36 and API 37 emulators; physical devices have not been repeated for the current packages.
 
 As of 2026-10-29:

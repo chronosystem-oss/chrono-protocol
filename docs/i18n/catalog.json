@@ -31,7 +31,7 @@
         "integration",
         "release"
       ],
-      "reviewedSourceSHA256": "983e6acaa456c12febce6528fa5737ffb1b6deed2b2dff60b7908c37d0cc6b71",
+      "reviewedSourceSHA256": "b58e6685dcd8f22a083f7e05516b4a4cb533a6ecc3d756471bd810393b4dbb00",
       "reviewedOn": "2026-12-23"
     },
     "docs/USAGE.md": {
@@ -172,7 +172,7 @@
       "concepts": [
         "evidence"
       ],
-      "reviewedSourceSHA256": "de7693152fc34cf331ed23681d5a574ad04d109bc2323addd8c1478e2859e85b",
+      "reviewedSourceSHA256": "77f26a7570e66994de1f0488a436c5063bb3a608758b75966cd075a56cdf0b30",
       "reviewedOn": "2026-12-23"
     },
     "docs/RELEASE-GATES.md": {

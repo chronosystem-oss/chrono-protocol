@@ -30,6 +30,7 @@ iOS 17只是构建下限，运行尚未验证。不是所有设备、工作资�
 - [复现移动端验证](REPRODUCE-MOBILE.zh-Hans.md)
 - [Apple实机限定验证](PHYSICAL-ACCEPTANCE.zh-Hans.md)
 - [软件包与分发签名](PACKAGES.zh-Hans.md)
+- [`MLS-EVIDENCE-1.38.1-20261224.json`](../provenance/MLS-EVIDENCE-1.38.1-20261224.json)
 - [`MLS-EVIDENCE-20261224.json`](../provenance/MLS-EVIDENCE-20261224.json)
 - [`MLS-EVIDENCE-20261223.json`](../provenance/MLS-EVIDENCE-20261223.json)
 - [`FINAL-REVIEW-20261029.json`](../provenance/FINAL-REVIEW-20261029.json)
