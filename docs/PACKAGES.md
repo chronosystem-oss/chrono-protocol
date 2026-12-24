@@ -27,16 +27,16 @@ No native protocol/signature or atomic-persistence checks were weakened.
 
 ## Build and consume
 
-The source/package version is `1.38.0` across owned Rust crates,
+The source/package version is `1.38.1` across owned Rust crates,
 Android/Maven, npm and Apple package preparation. SwiftPM release preparation
-uses the source Git tag `v1.38.0`; GitHub releases carry the source
+uses the source Git tag `v1.38.1`; GitHub releases carry the source
 only, and no registry package has been published.
 Existing generated artifacts and historical receipts retain their original versions.
 
 
 Read the platform READMEs for current APIs and limits:
 [Apple](../packages/apple/README.md), [Android](../packages/android/README.md),
-[Web](../packages/web/README.md). Use the currently pinned Rust 1.100.1 (original package acceptance used 1.91.0; the recorded native rebuild used 1.99.1), wasm-bindgen CLI 0.2.129,
+[Web](../packages/web/README.md). Use the currently pinned Rust 1.100.1 (original package acceptance used 1.91.0; the recorded native rebuild used 1.99.1), wasm-bindgen CLI 0.2.130,
 full Xcode for Apple and Gradle 9.2.1/JDK 21 for the tested Android setup.
 Node 24.13.0 and Playwright 1.64.1 were used for Web fixture tests.
 
@@ -86,8 +86,8 @@ Release procedure:
 ```sh
 # Secret key file comes from external local/CI secret storage. Never commit it.
 CHRONO_SIGNING_KEY_FILE="$EXTERNAL_SECRET_KEY" \
-  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.38.0
-python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.38.0 \
+  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.38.1
+python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.38.1 \
   --public-key "$PINNED_PUBLIC_KEY"
 ```
 

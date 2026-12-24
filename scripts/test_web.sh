@@ -16,7 +16,7 @@ export CARGO_TARGET_DIR="$CHRONO_ROOT/.cache/web-target"
 export PLAYWRIGHT_BROWSERS_PATH="$CHRONO_ROOT/.cache/web-browsers"
 RUST_VERSION=$(awk -F '"' '/^channel/ {print $2}' rust-toolchain.toml)
 rustup toolchain install "$RUST_VERSION" --profile minimal --target wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version 0.2.129 --locked --root .cache/wasm-tools
+cargo install wasm-bindgen-cli --version 0.2.130 --locked --root .cache/wasm-tools
 cargo build --release --locked --target wasm32-unknown-unknown --manifest-path core/e2ee-mls/Cargo.toml -p chrono-protocol-web
 .cache/wasm-tools/bin/wasm-bindgen "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/chrono_protocol_web.wasm" --target web --out-dir packages/web/wasm
 npm ci --ignore-scripts --prefix packages/web

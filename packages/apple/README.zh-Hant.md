@@ -14,7 +14,7 @@
 
 `ChronoProtocol` actor循序呼叫MLS C ABI，公開`evaluate(metadata:state:)`及archive key衍生。其他媒體／封存轉換使用原生ChronoMedia，完整高階封裝尚未提供。請求遵守綁定上下文的JSON契約。空state表示不替換。不自動操作Keychain、網路或復原。
 
-版本為`1.38.0`。SwiftPM發布準備使用原始碼的Git標籤`v1.38.0`；Package.swift沒有套件版本欄位。GitHub release僅包含原始碼，尚未向登錄庫發布套件。
+版本為`1.38.1`。SwiftPM發布準備使用原始碼的Git標籤`v1.38.1`；Package.swift沒有套件版本欄位。GitHub release僅包含原始碼，尚未向登錄庫發布套件。
 
 ## 必要契約與注意事項
 

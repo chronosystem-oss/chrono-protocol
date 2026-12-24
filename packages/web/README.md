@@ -97,7 +97,7 @@ host's key/data references on logout; never log inputs, snapshots or plaintext.
 ## Build and tests
 
 Use `scripts/build_web_package.py` from the repository root with a complete notice
-inventory and exact wasm-bindgen CLI 0.2.129. It builds the pinned Rust compiler,
+inventory and exact wasm-bindgen CLI 0.2.130. It builds the pinned Rust compiler,
 bundles exact reviewed sodium JS dependencies, retains their licenses and writes
 an ignored local npm tarball. Publication remains disabled with `private:true`.
 
