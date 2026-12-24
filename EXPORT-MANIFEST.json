@@ -735,7 +735,7 @@
     "tests/mls-conformance/Cargo.lock": "e83e24801b6da3b15809d8bf30cdca233267c70e35492e2c6856d48368ef746c",
     "tests/mls-conformance/Cargo.toml": "d3eba7507169d287965c250619443c969b715414d1c1c06b92073ed3939d3507",
     "tests/mls-conformance/official-vectors.json": "6af87ed76fb2eb0fea17b97a921f8eb9564014598a30690d07e2071c8bd0ac91",
-    "tests/mls-conformance/official-vectors.lock": "180ac87b2d8c998f413ebb82954f3d0bd90633d10386c7786da9543b8ea0e4b5",
+    "tests/mls-conformance/official-vectors.lock": "75fbc584151f4f2216d0f88688569bcc282af7b38a84df3c1f975347fb090148",
     "tests/mls-conformance/src/chrono.rs": "8cba4637229b10e09374ef9403d5378ebeb209f4751f1955f66a6c55f5d837ca",
     "tests/mls-conformance/src/lib.rs": "920bf77b9fef41bcfb03b3e18f8770638d4d1df7953f13019fdcfc12812b9651",
     "tests/mls-conformance/src/mls_rs_peer.rs": "dbf55a655c3eca2db2fe6be456b4ca85348a1c966c1c36bc968d32d4f17f991e",
