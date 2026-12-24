@@ -14,7 +14,7 @@ Requiere Node 22+ y paquete Web construido localmente. Pase a serve.mjs el subdi
 
 Crea Worker breve en cada ejecución; verifica cifrado/respuesta y rechazo de alteración/replay/ruta errónea. No envía claro ni estado privado a la página. Sí hay HTTP de recursos locales. Servidor loopback de desarrollo; producción con bundler/HTTPS. check.mjs pulsa dos veces.
 
-La revisión final acotada corrigió intercambios de manifiesto al firmar, archivos locales en paquetes, fallos de lectura y retorno de página Web, y límites de entrada/limpieza Android. Se verificaron regresiones específicas; no se repitieron criptografía ni rendimiento físico sin cambios. Los paquetes incluyen siete README; enlaces cruzados apuntan al futuro tag fuente, sin afirmar que esté publicado.
+La revisión final acotada corrigió intercambios de manifiesto al firmar, archivos locales en paquetes, fallos de lectura y retorno de página Web, y límites de entrada/limpieza Android. Se verificaron regresiones específicas; no se repitieron criptografía ni rendimiento físico sin cambios. Los paquetes incluyen siete README; los enlaces cruzados apuntan al tag fuente de la misma versión y funcionan una vez subido ese tag.
 
 ## Ejemplos y diagramas comunes (originales)
 

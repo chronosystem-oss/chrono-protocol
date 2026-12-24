@@ -14,7 +14,7 @@ Utilisez JDK 17+, Python 3.9+, Android 36/build-tools36.1.0 et émulateur arm64 
 
 Installez explicitement sur l’émulateur dédié puis appuyez sur le bouton. Aucune permission réseau. check.py refuse téléphone réel et données préexistantes, installe neuf, appuie deux fois et retire uniquement son application.
 
-La revue ciblée finale a corrigé les échanges de manifeste lors des signatures, les fichiers locaux dans les paquets, les erreurs de lecture et le retour de page Web, ainsi que les frontières d’entrée/nettoyage Android. Les régressions ciblées ont été vérifiées ; cryptographie et performances physiques inchangées n’ont pas été répétées. Les paquets contiennent sept README ; les liens croisés visent le futur tag source, sans prétendre qu’il soit publié.
+La revue ciblée finale a corrigé les échanges de manifeste lors des signatures, les fichiers locaux dans les paquets, les erreurs de lecture et le retour de page Web, ainsi que les frontières d’entrée/nettoyage Android. Les régressions ciblées ont été vérifiées ; cryptographie et performances physiques inchangées n’ont pas été répétées. Les paquets contiennent sept README ; les liens croisés visent le tag source de la même version et fonctionnent une fois ce tag poussé.
 
 ## Exemples et diagrammes communs (originaux)
 

@@ -123,8 +123,8 @@ installation; npm integrity/provenance and publisher signatures have distinct ro
 Readonly storage failures reject the API promise without leaving a separate
 unhandled transaction rejection. Failure-injection tests verify both head and
 record reads and preserve committed state. Generated npm packages include all
-seven README locales; cross-guide links point at the matching source tag and
-remain future references until that source is published.
+seven README locales; cross-guide links point at the source tag of the same
+version and work once that tag is pushed.
 
 ## Durable writes, cancellation and ACK cost
 

@@ -29,7 +29,8 @@ No native protocol/signature or atomic-persistence checks were weakened.
 
 The source/package version is `1.38.0` across owned Rust crates,
 Android/Maven, npm and Apple package preparation. SwiftPM release preparation
-uses the future Git tag `v1.38.0`; no tag or release has been created.
+uses the source Git tag `v1.38.0`; no GitHub release or registry package has been
+published.
 Existing generated artifacts and historical receipts retain their original versions.
 
 
@@ -191,6 +192,6 @@ source directories wholesale. Signed input receipts remain bound to the verified
 manifest, and sign/verify authenticate private snapshots of the intended bytes.
 Review bundles also reject private/assistant/symlink entries and input changes.
 Generated Apple/Web packages carry all seven README locales. Sibling language
-links remain local; cross-guide links target the matching future source tag.
-Those URLs are not claimed uploaded or reachable before publication. See
+links remain local; cross-guide links target the source tag of the same version
+and work once that tag is pushed. See
 [scoped review](VALIDATION.md#final-scoped-review-and-corrections--2026-10-29).

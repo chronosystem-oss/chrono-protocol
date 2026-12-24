@@ -14,7 +14,7 @@ Node 22+ et paquet Web construit localement requis. Passez à serve.mjs le sous-
 
 Un Worker court est créé à chaque fois ; vérification du chiffrement/réponse et rejet de falsification/replay/mauvais routage. Aucun clair ni état privé n’est envoyé à la page. Des requêtes HTTP d’assets locaux existent. Serveur loopback de développement ; production avec bundler/HTTPS. check.mjs clique deux fois.
 
-La revue ciblée finale a corrigé les échanges de manifeste lors des signatures, les fichiers locaux dans les paquets, les erreurs de lecture et le retour de page Web, ainsi que les frontières d’entrée/nettoyage Android. Les régressions ciblées ont été vérifiées ; cryptographie et performances physiques inchangées n’ont pas été répétées. Les paquets contiennent sept README ; les liens croisés visent le futur tag source, sans prétendre qu’il soit publié.
+La revue ciblée finale a corrigé les échanges de manifeste lors des signatures, les fichiers locaux dans les paquets, les erreurs de lecture et le retour de page Web, ainsi que les frontières d’entrée/nettoyage Android. Les régressions ciblées ont été vérifiées ; cryptographie et performances physiques inchangées n’ont pas été répétées. Les paquets contiennent sept README ; les liens croisés visent le tag source de la même version et fonctionnent une fois ce tag poussé.
 
 ## Exemples et diagrammes communs (originaux)
 

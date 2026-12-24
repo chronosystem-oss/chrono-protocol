@@ -18,7 +18,7 @@ BrowserVaultはowner・generation別AES-256-GCMとIndexedDBを使います。デ
 
 XSS・同一origin悪意コード・全profile窃取を防ぐハードウェア隔離ではありません。JS／Blob／GCや上流wrapperのコピー完全消去は保証しません。PlaywrightのChromium・Firefox・WebKitエンジンで確認済み、Safari/Firefoxの製品版とモバイルのブラウザーは未確認です。sodium JS 0.8.4／runtime 1.0.22を固定し、上流ISC文書を同梱します。
 
-最終の限定点検で、署名の差し替え競合、梱包へのローカル設定混入、Webの保存読込失敗／画面復帰、Android試験の入力・清掃境界を修正しました。変更箇所を再現・回帰検証し、未変更の暗号・実機性能試験は再実行していません。配布用READMEは7ロケールを含め、文書横断リンクは将来の対応ソースタグを参照します。公開済みURLとは扱いません。
+最終の限定点検で、署名の差し替え競合、梱包へのローカル設定混入、Webの保存読込失敗／画面復帰、Android試験の入力・清掃境界を修正しました。変更箇所を再現・回帰検証し、未変更の暗号・実機性能試験は再実行していません。配布用READMEは7ロケールを含め、文書横断リンクは同じ版のソースタグを参照し、そのタグがpushされた後に開けます。
 
 保存・鍵作成・失効・ACK削除はIndexedDBのstrict durabilityを必須とし、未対応はdurability_unavailableで拒否します。完全DB巻戻しや機器喪失の保証ではありません。VaultError.codeでrevision_conflict、stale_generation／closed、quota_exceeded、storage_error／aborted等を区別します。取消成功はcancelled（nameはAbortError）。commit開始以降の遅い取消では実際の保存結果を優先し、global例外を漏らしません。認証済みACK後はacknowledgeOutbox({expectedRevision, ids, signal})で1〜256個の重複なしIDを原子的に削除でき、state暗号文・revision・history・鍵使用数を変えず再暗号化0回です。新しいstate保存との競合は再読込・再照合が必要です。既存commitのdeleteOutboxも維持します。Task取消／thread割込みは同期MLS処理を止めないため、ホストは世代とCASで古い結果の採用を防ぎます。
 

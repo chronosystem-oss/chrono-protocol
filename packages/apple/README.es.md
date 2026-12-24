@@ -14,7 +14,7 @@ Para arm64 iOS 17+ y simulador arm64; no macOS, Intel ni URL pública. Use el pa
 
 El actor `ChronoProtocol` serializa C ABI MLS y expone `evaluate(metadata:state:)` y derivación de clave de archivo. Otras operaciones media/archive usan ChronoMedia nativo; faltan wrappers de alto nivel. Solicitudes JSON ligadas al contexto. Estado vacío significa sin reemplazo. No hay Keychain, red ni recuperación automáticos.
 
-La versión es `1.38.0`. La preparación SwiftPM usa la futura etiqueta Git `v1.38.0`; Package.swift no tiene un campo de versión del paquete. Esta actualización no crea etiquetas ni publica.
+La versión es `1.38.0`. La preparación SwiftPM usa la etiqueta Git del código fuente `v1.38.0`; Package.swift no tiene un campo de versión del paquete. No se ha publicado ninguna release de GitHub ni ningún paquete en un registro.
 
 ## Contratos y precauciones
 
