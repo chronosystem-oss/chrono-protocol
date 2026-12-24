@@ -36,7 +36,8 @@ unchanged cryptography or actual-device suites.
 [Local platform packages and signature verification](PACKAGES.md).
 
 Run `python3 scripts/collect_mls_evidence.py` to repeat the last three dated rows on a host; the
-recorded run for 1.38.0 is in [MLS-EVIDENCE-20261224.json](../provenance/MLS-EVIDENCE-20261224.json);
+recorded run for 1.38.1 is in [MLS-EVIDENCE-1.38.1-20261224.json](../provenance/MLS-EVIDENCE-1.38.1-20261224.json),
+the one for 1.38.0 in [MLS-EVIDENCE-20261224.json](../provenance/MLS-EVIDENCE-20261224.json) and
 the one before the limit was raised is in [MLS-EVIDENCE-20261223.json](../provenance/MLS-EVIDENCE-20261223.json).
 
 ## Final scoped review and corrections — 2026-10-29

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-24",
+  "commit": "654a69b812242bccd09ebc8ad40603ec920de712",
+  "uncommittedChanges": false,
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "host": "aarch64-apple-darwin",
+  "vectorSources": [
+    {
+      "repository": "https://github.com/mlswg/mls-implementations",
+      "commit": "66e31c515528f7e69c4ad440fcedb733f4b0bf33"
+    },
+    {
+      "repository": "https://github.com/openmls/openmls",
+      "commit": "8a8f83b4b61fc45f28facec25e914992b3465de6"
+    }
+  ],
+  "checks": {
+    "officialVectors": {
+      "casesPassed": 14,
+      "suites": [
+        "0x0001",
+        "0x0002",
+        "0x0003"
+      ],
+      "files": {
+        "crypto-basics.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        },
+        "deserialization.json": {
+          "vectors": 14,
+          "inSupportedSuites": 14
+        },
+        "key-schedule.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        },
+        "message-protection.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        },
+        "messages.json": {
+          "vectors": 300,
+          "inSupportedSuites": 300
+        },
+        "passive-client-handling-commit.json": {
+          "vectors": 91,
+          "inSupportedSuites": 39
+        },
+        "passive-client-random.json": {
+          "vectors": 1,
+          "inSupportedSuites": 1
+        },
+        "passive-client-welcome.json": {
+          "vectors": 56,
+          "inSupportedSuites": 24
+        },
+        "psk_secret.json": {
+          "vectors": 77,
+          "inSupportedSuites": 33
+        },
+        "secret-tree.json": {
+          "vectors": 21,
+          "inSupportedSuites": 9
+        },
+        "transcript-hashes.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        },
+        "tree-math.json": {
+          "vectors": 10,
+          "inSupportedSuites": 10
+        },
+        "tree-operations.json": {
+          "vectors": 5,
+          "inSupportedSuites": 5
+        },
+        "tree-validation.json": {
+          "vectors": 98,
+          "inSupportedSuites": 42
+        },
+        "treekem.json": {
+          "vectors": 77,
+          "inSupportedSuites": 33
+        },
+        "welcome.json": {
+          "vectors": 7,
+          "inSupportedSuites": 3
+        }
+      }
+    },
+    "changedVectors": {
+      "casesRefused": 3,
+      "changedFields": {
+        "passive-client-welcome.json": "initial_epoch_authenticator",
+        "welcome.json": "welcome",
+        "transcript-hashes.json": "confirmed_transcript_hash_after"
+      }
+    },
+    "interop": {
+      "casesPassed": 4,
+      "suite": "0x0010",
+      "peers": [
+        "openmls 0.10.0 (unmodified, libcrux)",
+        "mls-rs 0.58.2"
+      ]
+    },
+    "defaultGroup": {
+      "casesPassed": 1,
+      "members": 1000,
+      "membersThatJoinedAndDecrypted": 999,
+      "commitBytes": 2701101,
+      "welcomeBytes": 2653516
+    },
+    "largeGroup": {
+      "casesPassed": 1,
+      "members": 10000,
+      "membersThatJoinedAndDecrypted": 1000
+    }
+  },
+  "logSHA256": {
+    "build-default-group.log": "572d011320c36e9952a14ba757bc55216bd4339845dda193ee0d43db47e48401",
+    "build-interop.log": "89d33d7df922d6a22471509ed6e437965b1c9602f6287c4b7eaeab591fd85215",
+    "build-large-group.log": "174cc418db0c25202cde59df09832397281467a30cf42e77a0dc0867f7f7e7f5",
+    "build-openmls.log": "6ac67dc3f3034156cc925fa5edc5bf42d9a728714709234b3dbfce62af723f2e",
+    "changed-vectors.log": "295d22e6bb259a3ee5cfb9adcd17f09897b402c7069e0dc0d83adc45dc4d3f90",
+    "default-group.log": "45c92cce348cb09e81cac36c3ce00566ed395a50b65046399cb1bc251fb20c4b",
+    "interop.log": "c31c6d30c27332648d7af6fcbd94ca81c9414a16def82d89a29a6420702efaae",
+    "large-group.log": "6373f4c113672a14f6373fd193a0c1c85c74129147b0471f8fca674664200a6a",
+    "official-vectors.log": "bafaf243309b8dece7fd17757093b875547591cf477172982a8ed93a24e0501d"
+  },
+  "independentAudit": false,
+  "securityProof": false
+}

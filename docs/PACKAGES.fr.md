@@ -18,7 +18,7 @@ Minisign signe version, liste exacte des fichiers et hachages. Épinglez la clé
 
 La revue ciblée finale a corrigé les échanges de manifeste lors des signatures, les fichiers locaux dans les paquets, les erreurs de lecture et le retour de page Web, ainsi que les frontières d’entrée/nettoyage Android. Les régressions ciblées ont été vérifiées ; cryptographie et performances physiques inchangées n’ont pas été répétées. Les paquets contiennent sept README ; les liens croisés visent le tag source de la même version et fonctionnent une fois ce tag poussé.
 
-La version est `1.38.0`. La préparation SwiftPM utilise le tag Git des sources `v1.38.0` ; Package.swift ne contient pas de champ de version du paquet. Les releases GitHub ne contiennent que les sources ; aucun paquet n'a été publié dans un registre.
+La version est `1.38.1`. La préparation SwiftPM utilise le tag Git des sources `v1.38.1` ; Package.swift ne contient pas de champ de version du paquet. Les releases GitHub ne contiennent que les sources ; aucun paquet n'a été publié dans un registre.
 
 ## Contrats et précautions
 
@@ -54,8 +54,8 @@ python3 scripts/build_web_package.py --notices "$NOTICE_INVENTORY"
 ```sh
 # Secret key file comes from external local/CI secret storage. Never commit it.
 CHRONO_SIGNING_KEY_FILE="$EXTERNAL_SECRET_KEY" \
-  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.38.0
-python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.38.0 \
+  python3 scripts/sign_package.py sign "$PAYLOAD_DIRECTORY" --version 1.38.1
+python3 scripts/sign_package.py verify "$PAYLOAD_DIRECTORY" --version 1.38.1 \
   --public-key "$PINNED_PUBLIC_KEY"
 ```
 

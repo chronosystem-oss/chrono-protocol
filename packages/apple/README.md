@@ -6,8 +6,8 @@
 [Documentation](../../docs/README.md)
 <!-- doc-languages:end -->
 
-Version: `1.38.0`. The release preparation uses the source Git tag
-`v1.38.0` for SwiftPM; `Package.swift` has no package-version field. GitHub
+Version: `1.38.1`. The release preparation uses the source Git tag
+`v1.38.1` for SwiftPM; `Package.swift` has no package-version field. GitHub
 releases carry the source only, and no registry package has been published.
 
 Pre-release local SPM package for arm64 iOS 17+ and arm64 iOS Simulator.

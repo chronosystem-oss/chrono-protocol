@@ -23,7 +23,7 @@
 ## 共用运行示例与图（原文）
 
 ```sh
-python3 scripts/prepare_release.py --version 1.38.0
+python3 scripts/prepare_release.py --version 1.38.1
 ```
 
 

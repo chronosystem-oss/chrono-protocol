@@ -1,6 +1,6 @@
 [package]
 name = "chrono-protocol-mls"
-version = "1.38.0"
+version = "1.38.1"
 edition = "2021"
 rust-version = "1.91.0"
 publish = false
@@ -20,7 +20,7 @@ openmls_basic_credential = { version = "=0.6.0", default-features = false, featu
 openmls_memory_storage = { version = "=0.6.0", default-features = false, features = ["draft-ietf-mls-pq-ciphersuites"] }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1.0.157"
-prost = "=0.14.4"
+prost = "=0.14.6"
 zeroize = "=1.9.1"
 # Sender hiding S4a (sealed_token.rs): RFC 9474 blind RSA for RFC 9578 tokens. Pulls rsa 0.10.0
 # (pinned by Cargo.lock); only public-key operations run in the SDK.

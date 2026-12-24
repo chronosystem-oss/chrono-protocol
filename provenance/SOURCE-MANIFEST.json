@@ -116,9 +116,32 @@
     "core/e2ee-ratchet-contract/src/lib.rs",
     "core/e2ee-ratchet-contract/src/transition.rs",
     "core/e2ee-ratchet-contract/tests/public_vectors.rs",
-    "core/e2ee-ratchet-contract/tests/transition_vectors.rs"
+    "core/e2ee-ratchet-contract/tests/transition_vectors.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/.cargo_vcs_info.json",
+    "core/e2ee-mls/vendor/curve25519_dalek/CHANGELOG.md",
+    "core/e2ee-mls/vendor/curve25519_dalek/Cargo.lock",
+    "core/e2ee-mls/vendor/curve25519_dalek/Cargo.toml",
+    "core/e2ee-mls/vendor/curve25519_dalek/Cargo.toml.orig",
+    "core/e2ee-mls/vendor/curve25519_dalek/LICENSE",
+    "core/e2ee-mls/vendor/curve25519_dalek/README.md",
+    "core/e2ee-mls/vendor/curve25519_dalek/benches/dalek_benchmarks.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/docs/parallel-formulas.md",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/straus.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/vartime_double_base.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u32/constants.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u64/constants.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u64/field.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/ifma/edwards.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/ifma/field.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/precomputed_straus.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/straus.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/vartime_double_base.rs",
+    "core/e2ee-mls/vendor/curve25519_dalek/src/edwards.rs"
   ],
-  "modifications": "Initial public-fixture path relocations; explicitly recorded MLS lock update; own MIT metadata; C++ C-linkage guard; FD-anchored file IO platform alias and FIFO hardening. Cryptographic protocol checks and third-party source remain unchanged. Public ABI README now uses repository-local guides; no crypto/ABI source change. 2026-10-29: crates relocated to core and bindings to packages without Rust, Cargo, ABI or JNI byte changes; active ABI guide paths updated. 2026-10-29: Added a Web adapter workspace member and supported OpenMLS js feature/dependency resolution. Existing native Rust/ABI/provider implementations remain unchanged. 2026-10-29: Build toolchain pins advanced to Rust1.99.1; declared Rust MSRV remains1.91. Original source hashes retained. 2026-10-29: Public fixture entry points made callable by distinct-named probe wrappers to avoid Cargo example output collisions. Native cryptographic implementation remains unchanged. 2026-10-29: Documentation inventory and seven-locale navigation update the C ABI guide only; native code, ABI and upstream legal bytes are unchanged. 2026-10-29: H-1 remediation configures Apple internal stream pairs with SO_NOSIGPIPE before spawning workers; restore and history05/06 export share this helper. SIGPIPE-default subprocess regressions cover closed peers, large parser failures, callback failure/cancellation, export and prepared verification. Wire/ABI/crypto checks remain unchanged. New helper and tests are publication-allowlisted. 2026-10-29: Web vault requires strict IndexedDB durability; sanitized typed errors and guarded cancellation/callback failures preserve transaction results. Added ACK-only scoped deletion without state re-encryption; database schema and Rust cryptographic bytes unchanged. 2026-10-29 second review: added native aarch64 Dalek and signing seed-drop gates; exact-capacity sensitive JSON/manifest encoding; final Arc storage and Operation plaintext zeroization; bounded v1 preflight; framing EOF rejection; early export binding validation; precise Web rejection tests and constrained erasure/cleanup documentation. Vendor ed25519 test lock now records the existing local curve dependency, with no version upgrades. memory_storage adds the already pinned zeroize dependency. No cryptographic arithmetic/signature validation/wire or persistent schema changes. 2026-10-30 third review: corrected poison/cold-miss test assertions and expanded aarch64 cache gate; exact feature/child test execution guards; preserve concrete stream failures over secondary IO; unified externally closed Web vault errors; native cleanup directory-wide exclusion and locale scope clarified. No cryptographic arithmetic, wire/schema or dependency-version changes. 2026-10-30 fourth review: record actual internal pipe BrokenPipe before IO type erasure; preserve genuine source IO over secondary parser truncation, with 05/06 mid-attachment EIO regressions. Cleanup is unlink-only because stages may hard-link published output; seven-locale instructions aligned. Child selector diagnostics and single-thread-host reporting strengthened; Web close checks cover independent handles and final rejection dispatch. No wire/schema, cryptographic arithmetic or dependency-version changes. 2026-10-30: align owned package metadata and lockfile entries to 1.0.0-rc.1; upstream versions, dependency graph, source/wire and historical artifact receipts unchanged. 2026-11-03: Unified source signature headers (b4364b6) changed only comment lines in 77 extracted files (checked against d47fdf7); recorded destination hashes now match. 2026-11-03: core/e2ee-media/build.rs and the new core/e2ee-mls/ffi/build.rs set an @rpath install name for macOS/iOS cdylibs so the dylib bytes no longer depend on the build directory; no crypto, ABI or wire change. 2026-11-05: added a read-only RFC 9420 exporter operation (group_export_secret) for application keys such as call media keys; existing operations, ABI functions and wire formats are unchanged. 2026-11-05: the single MLS suite is now MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519 at the draft-ietf-mls-pq-ciphersuites-07 code point 0x0010 (hybrid ML-KEM-768 + X25519, HPKE KEM 0x647a). openmls_traits 0.6.0 is vendored with only that code point changed from the provisional 0x004F (vendor/openmls_traits/SAFETAP_PATCH_NOTICE.md); the PQ feature is enabled on the vendored traits, provider, credential and storage crates, not on openmls. Leaf capabilities list exactly that suite. The profile provider allows only its HPKE configuration; the draft-ietf-hpke-pq-05 Appendix A.5 vector is a public fixture. Lock: openmls_traits resolves to the vendored path; no other package or version changes. The previous 0x0001 suite is rejected. 2026-11-05: added multi-member roster groups (roster.rs, roster_* FFI operations): up to 100 members, Add/Remove/self-update Commits, every member's credential and signature key pinned and checked against the caller's expected roster on join and on received Commits. Snapshot gains a rosters list that is omitted when empty, so pairwise-only states keep their exact encoding. The pairwise operations, their checks and wire formats are unchanged; group ids are unique across both kinds the exporter also serves roster groups, and roster_retire deletes a removed or finished roster group. 2026-11-06: added safety numbers and QR comparison (safety_number.rs; safety_number and verify_safety_qr FFI operations, header declarations); the destination hashes of the header, ffi/src/lib.rs and src/lib.rs were recorded on 2026-11-07. 2026-11-07 sixth internal review: roster_join stores the ratchet tree extension in the join configuration like the creator, and roster_add upgrades configurations stored without it, so a member who joined by Welcome can add members who can join; roster_send plaintext is zeroized on the FFI path; JSON responses are serialized in two passes into one exact-size allocation so grown-out buffers holding secrets are not freed unwiped; Snapshot::encode_secret writes the JSON state, including the MLS private keys, the same way. Regression tests added. No wire-format, schema, cryptographic arithmetic or dependency-version changes. 2026-11-07: secret byte arrays decoded from JSON (FFI request state and body, attachment and thumbnail content keys) grow by copy-and-wipe (chrono_protocol_codec::secret_bytes), so no freed smaller buffer keeps a prefix of the secret; accepted and rejected inputs are unchanged. A watching-allocator test checks freed heap blocks for residue. No wire-format, schema or dependency changes. 2026-11-07: added inspect_key_packages (list stored, unconsumed KeyPackages with reference and lifetime) and discard_key_packages (delete the private keys of named packages at an expected revision, all or nothing), because unconsumed packages otherwise stay in the state until it reaches the 32 MiB budget. Additive FFI operations and a key_packages response field; existing operations and wire formats are unchanged. 2026-11-07: clippy cleanup (needless borrows in src/lib.rs, a type alias for roster outputs); no behaviour change. 2026-11-08: sender hiding S2 — added per-device envelope keys (X-Wing, HPKE KEM 0x647a, signed by the identity key; stored in the provider map under their own label, previous key kept) and the FFI operations sealed_key_rotate, sealed_key_verify, seal_envelope and open_envelope (single-shot HPKE envelope around a whole MLS message, bound to a 16-byte mailbox), plus a key_version response field. Groups now keep the message secrets of up to 3 past epochs and delete those older than 7 days, so an envelope that arrives after a newer Commit still decrypts; groups stored by earlier versions are upgraded at their next Commit. hpke-rs and hpke-rs-rust-crypto 0.8.0 (already locked) are test-only dependencies. The MLS wire format is unchanged. 2026-11-08: sender hiding S3a — added the stateless FFI operation wire_routing, which returns the routing binding an MLS PrivateMessage carries as its AAD (exact canonical encoding, matching outer group id and epoch required) as an unauthenticated hint so the receiver of an envelope can select the group; receive_bound still authenticates it. No wire-format, schema or dependency changes. 2026-11-08: sender hiding S3f — sealed_key_rotate takes the device's 16-byte mailbox in its body and also draws a 32-byte mailbox access key (returned in the secret field, never stored in the state); the identity key now signs \"SafeTap Sealed Key v2\\0\" ‖ credential ‖ version ‖ mailbox ‖ access key ‖ envelope public key, and sealed_key_verify takes mailbox_id and access_key, so a relay cannot give different peers different access keys or mailboxes for one recipient. The v1 signature content is no longer accepted (unreleased). No MLS wire-format, schema or dependency changes. 2026-11-08: sender hiding S4a — added sealed_token.rs and the stateless FFI operations sealed_token_request and sealed_token_finalize for Privacy Pass publicly verifiable tokens (RFC 9578 token type 0x0002, blind RSA 2048, RSABSSA-SHA384-PSS-Deterministic per RFC 9474): issuer keys are accepted only in the canonical RSASSA-PSS SPKI form (SHA-384, MGF1-SHA384, 48-byte salt), 2048-bit modulus and e = 65537, at most two at once; the blinding inverses are returned in secret and zeroized after use. New dependency blind-rsa-signatures =0.18.0 (MIT, default features off) adds 13 crates to the lock, including rsa 0.10.0-rc.18 and pkcs1 0.8.0-rc.4 (pre-releases, pinned to the set that crate is tested with; rsa 0.10.0-rc.22 does not compile with it); only public-key operations run in the SDK. Existing lock entries are unchanged. RFC 9474 Appendix A.3 values are a test vector. No MLS wire-format or schema changes. 2026-11-08: report tags — every send_bound text message carries, inside the encrypted ApplicationEnvelope (new field 6), the sender identity key's signature over \"SafeTap Report Tag v1\\0\" ‖ environment ‖ thread ‖ sender credential ‖ recipient credential ‖ logical id ‖ SHA-256(\"SafeTap Report Commit v1\\0\" ‖ nonce ‖ body) and its 32-byte nonce (report_tag.rs). receive_bound verifies it against the pinned peer key and returns report_nonce and report_signature. Envelopes without a tag still decode; receivers of earlier versions reject tagged envelopes (strict decoding, unreleased). Attachments, controls and roster groups carry no tag. No dependency or schema changes. 2026-11-09: a test-only switch (cfg(test), report_tag.rs) corrupts the next report tag signatures so a lib test proves receive_bound rejects a message whose tag does not verify against the pinned sender key. No release code path changes. 2026-11-13: every state-returning operation writes the compact codec (readers, including earlier versions, accept both validated formats, so earlier JSON states stay readable). Added parts (partition.rs): the state splits into the core, the KeyPackage inventory and one part per group; the separate entry accepts a parts container and returns only the touched parts and deleted group ids, and a state_split operation converts a whole state. Unknown storage labels fail closed, inventory and whole-group reads refuse a container without those parts, and output that would write a part that was not passed in is refused. Deleting a group also removes its past-epoch record. No ABI function, wire-format, cryptographic arithmetic or dependency-version changes. 2026-11-13 (cbd9444): parts are allocated at their exact length and accept only their own labels; the destination hashes of the seven files that commit changed were recorded on 2026-12-08. 2026-12-08: open-source preparation changed only comments and the signature headers: \"All Rights Reserved\" was removed from own files, an SPDX-License-Identifier line was added inside each header, modified OpenMLS files name the original OpenMLS Authors copyright, and references to unpublished design records were removed from comments. No code, ABI, wire-format, cryptographic or dependency change. 2026-12-12 (1.1.0): own crates, packages and documents move from 1.0.0-rc.1 to 1.1.0. Own crates deny panicking indexing, unwrap/expect/panic and wildcard arms on own enums through Cargo.toml [lints] (vendored crates excluded) and are rustfmt-formatted; scripts/test.sh checks both. Length checks destructure fixed layouts instead of indexing; unreachable arms return errors instead of panicking. The media C ABI status codes are named constants with explicit error mapping; the MLS FFI parses the operation name once into an enum whose required fields, state parts and dispatch are exhaustive matches, checked equal to the 1.0.0-rc.1 tables for all 65 names by a test that pins them; field limits are named. Pairwise statement IDs, keys, digests and profiles are serde-transparent newtypes. C ABI functions, structures and status values, request names, JSON forms, wire formats, cryptographic checks and dependency versions are unchanged; the public vectors and the C mutation probe pass unchanged. 2026-12-12 (state values): OpenMLS single entity values in the memory storage are written in a compact self-describing binary serde form (marker 0xB5 0x01) instead of serde_json; values without the marker are still read as serde_json, so earlier states load and are rewritten value by value. Storage keys, list values, own records, C ABI functions, request names, JSON forms, wire formats, cryptographic checks and dependency versions are unchanged. Tests that inspected stored values as JSON read them through the storage decoder instead. 2026-12-12 (1.2.0): own crates, packages and documents move from 1.1.0 to 1.2.0 because a state written by 1.2.0 cannot be read by earlier versions; the usage guide says so. 2026-12-12 (1.3.0): own package versions updated. Media file transforms stream SHA-256 over ciphertext when requested (sha2 0.11.1 with zeroize, previously locked by MLS) and pipeline large digests. MLS storage keys use fewer allocations, logical JSON lengths use bounded partial sums and compact metadata is counted once. FFI and storage buffers use aligned zeroize stores with byte edges. Wire formats, state encodings, signature verification and atomic file publication remain unchanged. 2026-12-12 (1.4.0): add a binary payload C ABI for MLS messages. Reuse one validated operation signer for the report tag and MLS signatures with per-signature source checks. The vendored curve25519-dalek variable-time NAF conversion omits trailing zero rounds for u64 inputs while retaining the carry digit. Full and short scans are compared in tests. No signature checks, state encodings or wire formats changed. 2026-12-12 (1.5.0): owned package metadata only. The separate pairwise experiment remains repository-only and does not change the SDK protocol. 2026-12-12 (1.6.0): owned versions updated. Concurrent send and receive measurements are confined to the private benchmark. SDK cryptography, wire and persistence are unchanged. 2026-12-12 (1.7.0): owned versions updated. Changes to verification tables and Olm buffer handling apply only to temporary copies in the private benchmark. 2026-12-12 (1.8.0): owned package versions updated. The private lab changes do not alter SDK cryptography or persistence. 2026-12-12 (Rust 1.100.1): the component rust-toolchain.toml files follow the repository build pin, which moves from Rust 1.99.1 to 1.100.1; the declared minimum supported Rust version stays 1.91. 2026-12-13 (1.9.0): owned package versions updated. The private text and nonce experiments do not change SDK code. 2026-12-13 (1.10.0): owned versions updated. Performance experiments remain private. 2026-12-13 (1.11.0): owned versions updated. Only the private lab has performance changes. 2026-12-13 (1.12.0): version update and private pairwise experiments only. 2026-12-13 (1.14.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.15.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.16.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.17.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.18.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.19.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.20.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.21.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.22.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.23.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.24.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.25.0): owned versions updated. SDK cryptography unchanged. 2026-12-14 (1.37.0): own package versions updated. The MLS entry for separate metadata parses the request JSON once and still refuses any state key, null included. Snapshot storage keeps an upper bound (4n+1) of each value's legacy JSON array length and counts the exact length only when the bound exceeds the 32 MiB legacy limit, so accept/reject decisions are unchanged. A repeated size check and pin-length refresh after compact decoding were removed. State, wire, ABI and response formats, signature checks, erasure and atomic persistence remain unchanged. 2026-12-14 (1.37.1): align the sealed-token blind RSA dependency with SafeTap on blind-rsa-signatures 0.19.0 and stable RSA 0.10.0. Update owned serde_json dependencies and locks to 1.0.157 to address RustSec advisories. Update owned package versions. 2026-12-23: added the cargo feature large-roster (off by default, not enabled by any package) that raises the roster member, wire and snapshot budgets for the large_group example and test; a default-build test pins the previous values. Test-only additions: the tests/mls-conformance workspace with its own lock file and scripts/collect_mls_evidence.py. Default budgets, SDK dependencies, wire formats, ABI and cryptography are unchanged. 2026-12-24: Roster groups allow 1,000 members; their Commits and Welcomes have a separate 4 MiB bound and the stored state a 64 MiB one (as JSON). Pairwise limits, wire and state formats, ABI symbols and cryptography are unchanged. Update owned package versions.",
+  "modifications": "Initial public-fixture path relocations; explicitly recorded MLS lock update; own MIT metadata; C++ C-linkage guard; FD-anchored file IO platform alias and FIFO hardening. Cryptographic protocol checks and third-party source remain unchanged. Public ABI README now uses repository-local guides; no crypto/ABI source change. 2026-10-29: crates relocated to core and bindings to packages without Rust, Cargo, ABI or JNI byte changes; active ABI guide paths updated. 2026-10-29: Added a Web adapter workspace member and supported OpenMLS js feature/dependency resolution. Existing native Rust/ABI/provider implementations remain unchanged. 2026-10-29: Build toolchain pins advanced to Rust1.99.1; declared Rust MSRV remains1.91. Original source hashes retained. 2026-10-29: Public fixture entry points made callable by distinct-named probe wrappers to avoid Cargo example output collisions. Native cryptographic implementation remains unchanged. 2026-10-29: Documentation inventory and seven-locale navigation update the C ABI guide only; native code, ABI and upstream legal bytes are unchanged. 2026-10-29: H-1 remediation configures Apple internal stream pairs with SO_NOSIGPIPE before spawning workers; restore and history05/06 export share this helper. SIGPIPE-default subprocess regressions cover closed peers, large parser failures, callback failure/cancellation, export and prepared verification. Wire/ABI/crypto checks remain unchanged. New helper and tests are publication-allowlisted. 2026-10-29: Web vault requires strict IndexedDB durability; sanitized typed errors and guarded cancellation/callback failures preserve transaction results. Added ACK-only scoped deletion without state re-encryption; database schema and Rust cryptographic bytes unchanged. 2026-10-29 second review: added native aarch64 Dalek and signing seed-drop gates; exact-capacity sensitive JSON/manifest encoding; final Arc storage and Operation plaintext zeroization; bounded v1 preflight; framing EOF rejection; early export binding validation; precise Web rejection tests and constrained erasure/cleanup documentation. Vendor ed25519 test lock now records the existing local curve dependency, with no version upgrades. memory_storage adds the already pinned zeroize dependency. No cryptographic arithmetic/signature validation/wire or persistent schema changes. 2026-10-30 third review: corrected poison/cold-miss test assertions and expanded aarch64 cache gate; exact feature/child test execution guards; preserve concrete stream failures over secondary IO; unified externally closed Web vault errors; native cleanup directory-wide exclusion and locale scope clarified. No cryptographic arithmetic, wire/schema or dependency-version changes. 2026-10-30 fourth review: record actual internal pipe BrokenPipe before IO type erasure; preserve genuine source IO over secondary parser truncation, with 05/06 mid-attachment EIO regressions. Cleanup is unlink-only because stages may hard-link published output; seven-locale instructions aligned. Child selector diagnostics and single-thread-host reporting strengthened; Web close checks cover independent handles and final rejection dispatch. No wire/schema, cryptographic arithmetic or dependency-version changes. 2026-10-30: align owned package metadata and lockfile entries to 1.0.0-rc.1; upstream versions, dependency graph, source/wire and historical artifact receipts unchanged. 2026-11-03: Unified source signature headers (b4364b6) changed only comment lines in 77 extracted files (checked against d47fdf7); recorded destination hashes now match. 2026-11-03: core/e2ee-media/build.rs and the new core/e2ee-mls/ffi/build.rs set an @rpath install name for macOS/iOS cdylibs so the dylib bytes no longer depend on the build directory; no crypto, ABI or wire change. 2026-11-05: added a read-only RFC 9420 exporter operation (group_export_secret) for application keys such as call media keys; existing operations, ABI functions and wire formats are unchanged. 2026-11-05: the single MLS suite is now MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519 at the draft-ietf-mls-pq-ciphersuites-07 code point 0x0010 (hybrid ML-KEM-768 + X25519, HPKE KEM 0x647a). openmls_traits 0.6.0 is vendored with only that code point changed from the provisional 0x004F (vendor/openmls_traits/SAFETAP_PATCH_NOTICE.md); the PQ feature is enabled on the vendored traits, provider, credential and storage crates, not on openmls. Leaf capabilities list exactly that suite. The profile provider allows only its HPKE configuration; the draft-ietf-hpke-pq-05 Appendix A.5 vector is a public fixture. Lock: openmls_traits resolves to the vendored path; no other package or version changes. The previous 0x0001 suite is rejected. 2026-11-05: added multi-member roster groups (roster.rs, roster_* FFI operations): up to 100 members, Add/Remove/self-update Commits, every member's credential and signature key pinned and checked against the caller's expected roster on join and on received Commits. Snapshot gains a rosters list that is omitted when empty, so pairwise-only states keep their exact encoding. The pairwise operations, their checks and wire formats are unchanged; group ids are unique across both kinds the exporter also serves roster groups, and roster_retire deletes a removed or finished roster group. 2026-11-06: added safety numbers and QR comparison (safety_number.rs; safety_number and verify_safety_qr FFI operations, header declarations); the destination hashes of the header, ffi/src/lib.rs and src/lib.rs were recorded on 2026-11-07. 2026-11-07 sixth internal review: roster_join stores the ratchet tree extension in the join configuration like the creator, and roster_add upgrades configurations stored without it, so a member who joined by Welcome can add members who can join; roster_send plaintext is zeroized on the FFI path; JSON responses are serialized in two passes into one exact-size allocation so grown-out buffers holding secrets are not freed unwiped; Snapshot::encode_secret writes the JSON state, including the MLS private keys, the same way. Regression tests added. No wire-format, schema, cryptographic arithmetic or dependency-version changes. 2026-11-07: secret byte arrays decoded from JSON (FFI request state and body, attachment and thumbnail content keys) grow by copy-and-wipe (chrono_protocol_codec::secret_bytes), so no freed smaller buffer keeps a prefix of the secret; accepted and rejected inputs are unchanged. A watching-allocator test checks freed heap blocks for residue. No wire-format, schema or dependency changes. 2026-11-07: added inspect_key_packages (list stored, unconsumed KeyPackages with reference and lifetime) and discard_key_packages (delete the private keys of named packages at an expected revision, all or nothing), because unconsumed packages otherwise stay in the state until it reaches the 32 MiB budget. Additive FFI operations and a key_packages response field; existing operations and wire formats are unchanged. 2026-11-07: clippy cleanup (needless borrows in src/lib.rs, a type alias for roster outputs); no behaviour change. 2026-11-08: sender hiding S2 — added per-device envelope keys (X-Wing, HPKE KEM 0x647a, signed by the identity key; stored in the provider map under their own label, previous key kept) and the FFI operations sealed_key_rotate, sealed_key_verify, seal_envelope and open_envelope (single-shot HPKE envelope around a whole MLS message, bound to a 16-byte mailbox), plus a key_version response field. Groups now keep the message secrets of up to 3 past epochs and delete those older than 7 days, so an envelope that arrives after a newer Commit still decrypts; groups stored by earlier versions are upgraded at their next Commit. hpke-rs and hpke-rs-rust-crypto 0.8.0 (already locked) are test-only dependencies. The MLS wire format is unchanged. 2026-11-08: sender hiding S3a — added the stateless FFI operation wire_routing, which returns the routing binding an MLS PrivateMessage carries as its AAD (exact canonical encoding, matching outer group id and epoch required) as an unauthenticated hint so the receiver of an envelope can select the group; receive_bound still authenticates it. No wire-format, schema or dependency changes. 2026-11-08: sender hiding S3f — sealed_key_rotate takes the device's 16-byte mailbox in its body and also draws a 32-byte mailbox access key (returned in the secret field, never stored in the state); the identity key now signs \"SafeTap Sealed Key v2\\0\" ‖ credential ‖ version ‖ mailbox ‖ access key ‖ envelope public key, and sealed_key_verify takes mailbox_id and access_key, so a relay cannot give different peers different access keys or mailboxes for one recipient. The v1 signature content is no longer accepted (unreleased). No MLS wire-format, schema or dependency changes. 2026-11-08: sender hiding S4a — added sealed_token.rs and the stateless FFI operations sealed_token_request and sealed_token_finalize for Privacy Pass publicly verifiable tokens (RFC 9578 token type 0x0002, blind RSA 2048, RSABSSA-SHA384-PSS-Deterministic per RFC 9474): issuer keys are accepted only in the canonical RSASSA-PSS SPKI form (SHA-384, MGF1-SHA384, 48-byte salt), 2048-bit modulus and e = 65537, at most two at once; the blinding inverses are returned in secret and zeroized after use. New dependency blind-rsa-signatures =0.18.0 (MIT, default features off) adds 13 crates to the lock, including rsa 0.10.0-rc.18 and pkcs1 0.8.0-rc.4 (pre-releases, pinned to the set that crate is tested with; rsa 0.10.0-rc.22 does not compile with it); only public-key operations run in the SDK. Existing lock entries are unchanged. RFC 9474 Appendix A.3 values are a test vector. No MLS wire-format or schema changes. 2026-11-08: report tags — every send_bound text message carries, inside the encrypted ApplicationEnvelope (new field 6), the sender identity key's signature over \"SafeTap Report Tag v1\\0\" ‖ environment ‖ thread ‖ sender credential ‖ recipient credential ‖ logical id ‖ SHA-256(\"SafeTap Report Commit v1\\0\" ‖ nonce ‖ body) and its 32-byte nonce (report_tag.rs). receive_bound verifies it against the pinned peer key and returns report_nonce and report_signature. Envelopes without a tag still decode; receivers of earlier versions reject tagged envelopes (strict decoding, unreleased). Attachments, controls and roster groups carry no tag. No dependency or schema changes. 2026-11-09: a test-only switch (cfg(test), report_tag.rs) corrupts the next report tag signatures so a lib test proves receive_bound rejects a message whose tag does not verify against the pinned sender key. No release code path changes. 2026-11-13: every state-returning operation writes the compact codec (readers, including earlier versions, accept both validated formats, so earlier JSON states stay readable). Added parts (partition.rs): the state splits into the core, the KeyPackage inventory and one part per group; the separate entry accepts a parts container and returns only the touched parts and deleted group ids, and a state_split operation converts a whole state. Unknown storage labels fail closed, inventory and whole-group reads refuse a container without those parts, and output that would write a part that was not passed in is refused. Deleting a group also removes its past-epoch record. No ABI function, wire-format, cryptographic arithmetic or dependency-version changes. 2026-11-13 (cbd9444): parts are allocated at their exact length and accept only their own labels; the destination hashes of the seven files that commit changed were recorded on 2026-12-08. 2026-12-08: open-source preparation changed only comments and the signature headers: \"All Rights Reserved\" was removed from own files, an SPDX-License-Identifier line was added inside each header, modified OpenMLS files name the original OpenMLS Authors copyright, and references to unpublished design records were removed from comments. No code, ABI, wire-format, cryptographic or dependency change. 2026-12-12 (1.1.0): own crates, packages and documents move from 1.0.0-rc.1 to 1.1.0. Own crates deny panicking indexing, unwrap/expect/panic and wildcard arms on own enums through Cargo.toml [lints] (vendored crates excluded) and are rustfmt-formatted; scripts/test.sh checks both. Length checks destructure fixed layouts instead of indexing; unreachable arms return errors instead of panicking. The media C ABI status codes are named constants with explicit error mapping; the MLS FFI parses the operation name once into an enum whose required fields, state parts and dispatch are exhaustive matches, checked equal to the 1.0.0-rc.1 tables for all 65 names by a test that pins them; field limits are named. Pairwise statement IDs, keys, digests and profiles are serde-transparent newtypes. C ABI functions, structures and status values, request names, JSON forms, wire formats, cryptographic checks and dependency versions are unchanged; the public vectors and the C mutation probe pass unchanged. 2026-12-12 (state values): OpenMLS single entity values in the memory storage are written in a compact self-describing binary serde form (marker 0xB5 0x01) instead of serde_json; values without the marker are still read as serde_json, so earlier states load and are rewritten value by value. Storage keys, list values, own records, C ABI functions, request names, JSON forms, wire formats, cryptographic checks and dependency versions are unchanged. Tests that inspected stored values as JSON read them through the storage decoder instead. 2026-12-12 (1.2.0): own crates, packages and documents move from 1.1.0 to 1.2.0 because a state written by 1.2.0 cannot be read by earlier versions; the usage guide says so. 2026-12-12 (1.3.0): own package versions updated. Media file transforms stream SHA-256 over ciphertext when requested (sha2 0.11.1 with zeroize, previously locked by MLS) and pipeline large digests. MLS storage keys use fewer allocations, logical JSON lengths use bounded partial sums and compact metadata is counted once. FFI and storage buffers use aligned zeroize stores with byte edges. Wire formats, state encodings, signature verification and atomic file publication remain unchanged. 2026-12-12 (1.4.0): add a binary payload C ABI for MLS messages. Reuse one validated operation signer for the report tag and MLS signatures with per-signature source checks. The vendored curve25519-dalek variable-time NAF conversion omits trailing zero rounds for u64 inputs while retaining the carry digit. Full and short scans are compared in tests. No signature checks, state encodings or wire formats changed. 2026-12-12 (1.5.0): owned package metadata only. The separate pairwise experiment remains repository-only and does not change the SDK protocol. 2026-12-12 (1.6.0): owned versions updated. Concurrent send and receive measurements are confined to the private benchmark. SDK cryptography, wire and persistence are unchanged. 2026-12-12 (1.7.0): owned versions updated. Changes to verification tables and Olm buffer handling apply only to temporary copies in the private benchmark. 2026-12-12 (1.8.0): owned package versions updated. The private lab changes do not alter SDK cryptography or persistence. 2026-12-12 (Rust 1.100.1): the component rust-toolchain.toml files follow the repository build pin, which moves from Rust 1.99.1 to 1.100.1; the declared minimum supported Rust version stays 1.91. 2026-12-13 (1.9.0): owned package versions updated. The private text and nonce experiments do not change SDK code. 2026-12-13 (1.10.0): owned versions updated. Performance experiments remain private. 2026-12-13 (1.11.0): owned versions updated. Only the private lab has performance changes. 2026-12-13 (1.12.0): version update and private pairwise experiments only. 2026-12-13 (1.14.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.15.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.16.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.17.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.18.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.19.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.20.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.21.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.22.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.23.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.24.0): owned versions updated. SDK cryptography unchanged. 2026-12-13 (1.25.0): owned versions updated. SDK cryptography unchanged. 2026-12-14 (1.37.0): own package versions updated. The MLS entry for separate metadata parses the request JSON once and still refuses any state key, null included. Snapshot storage keeps an upper bound (4n+1) of each value's legacy JSON array length and counts the exact length only when the bound exceeds the 32 MiB legacy limit, so accept/reject decisions are unchanged. A repeated size check and pin-length refresh after compact decoding were removed. State, wire, ABI and response formats, signature checks, erasure and atomic persistence remain unchanged. 2026-12-14 (1.37.1): align the sealed-token blind RSA dependency with SafeTap on blind-rsa-signatures 0.19.0 and stable RSA 0.10.0. Update owned serde_json dependencies and locks to 1.0.157 to address RustSec advisories. Update owned package versions. 2026-12-23: added the cargo feature large-roster (off by default, not enabled by any package) that raises the roster member, wire and snapshot budgets for the large_group example and test; a default-build test pins the previous values. Test-only additions: the tests/mls-conformance workspace with its own lock file and scripts/collect_mls_evidence.py. Default budgets, SDK dependencies, wire formats, ABI and cryptography are unchanged. 2026-12-24: Roster groups allow 1,000 members; their Commits and Welcomes have a separate 4 MiB bound and the stored state a 64 MiB one (as JSON). Pairwise limits, wire and state formats, ABI symbols and cryptography are unchanged. Update owned package versions. 2026-12-24 (1.38.1): Dependency refresh of 2026-12-15 published. The vendored curve25519-dalek moved from 5.0.0 to upstream 5.1.0 (crate SHA-256 94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f), with the same local precomputation changes reapplied; its AVX-512 backend stays disabled. prost, serde, sha2, wasm-bindgen and locked transitive dependencies were updated. No own Rust, wire, state or ABI change.",
   "schemaVersion": 1,
   "files": [
     {
@@ -129,17 +152,17 @@
     {
       "destination": "core/e2ee-mls/Cargo.lock",
       "sourceSHA256": "c4fc5d8c6e6d30410bde192566d4542b9311b00f93af4999db17f2fa44a7f31d",
-      "destinationSHA256": "5f456cb8fe797a0bb59d0eca1e8b9ed249a5426751139c59ac26ba8b1037eaf2"
+      "destinationSHA256": "a22d4056b2d0465dfe3a227f9dc6588b4024a955c3bb210f9a94ad915614af98"
     },
     {
       "destination": "core/e2ee-mls/Cargo.toml",
       "sourceSHA256": "9995204463017089e13569296dce963cd84f062b975160fef5529c9e8d3cbcfb",
-      "destinationSHA256": "7b263595696e1b4b9359ff47bfb508de3fa9213e78300af4275b673d11d962a5"
+      "destinationSHA256": "45e1d26067cc90a99c1f329c73086ea75cb7e3d0d5776fc37b2846bd17b19fa6"
     },
     {
       "destination": "core/e2ee-mls/ffi/Cargo.toml",
       "sourceSHA256": "342dd4cb9b154c5d3ac9a2e0c3cdc6d7a4acc1406d96da89d815cfb50fa86a47",
-      "destinationSHA256": "825c5f50f14c2f1a03ae36e53d87b727d602bef0c316de56e5fbb161c919e0bc"
+      "destinationSHA256": "a28d29040d68f0ff4ed1f3e73a1f8d36d3cdeb2e04f606f250f8fbc826de151a"
     },
     {
       "destination": "core/e2ee-mls/ffi/README.md",
@@ -369,7 +392,7 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/.cargo_vcs_info.json",
       "sourceSHA256": "34803e10b73711d973d072362ea8ef0c4b5c822bb8c3eb6e62e325812ecef561",
-      "destinationSHA256": "34803e10b73711d973d072362ea8ef0c4b5c822bb8c3eb6e62e325812ecef561"
+      "destinationSHA256": "b54cbfb5dfc2710dc54838b657866135fd6c78e0877806b2f1cfb923d1c23829"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/ACKNOWLEDGEMENTS.md",
@@ -379,27 +402,27 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/CHANGELOG.md",
       "sourceSHA256": "7e60446ac4e6152e5162e0d379d0420314b04413c9bbbb82da6c821f8df84e13",
-      "destinationSHA256": "7e60446ac4e6152e5162e0d379d0420314b04413c9bbbb82da6c821f8df84e13"
+      "destinationSHA256": "9a1018572466968a091f64eb616610073fe5d72d141a64447c23b28fd81038f0"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/Cargo.lock",
       "sourceSHA256": "010c20bb27c786ac5f37348150ab46fb94add4af11a694e597a1ae4d0f2157e3",
-      "destinationSHA256": "010c20bb27c786ac5f37348150ab46fb94add4af11a694e597a1ae4d0f2157e3"
+      "destinationSHA256": "7c6aeb9f43e23e42f0ecab71a88d7894f2f58316c3acf3157fdef031835b2944"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/Cargo.toml",
       "sourceSHA256": "aa84152a95a986efae11f56de1c4a09d702058c1bea2d67a97e23451e8fc4839",
-      "destinationSHA256": "aa84152a95a986efae11f56de1c4a09d702058c1bea2d67a97e23451e8fc4839"
+      "destinationSHA256": "f20433fd160f1d9a32aea327035671ad526bb32746a9ddd92daa0515eb424bde"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/Cargo.toml.orig",
       "sourceSHA256": "ffb4fbb9d3dc75d515e501a2776d688f42c0e3aace5c94f4cb4ac80f8e998b6b",
-      "destinationSHA256": "ffb4fbb9d3dc75d515e501a2776d688f42c0e3aace5c94f4cb4ac80f8e998b6b"
+      "destinationSHA256": "adf6148006c79b9c435195df3f236abbbbad554c53a7bbc3178e7a152d887d2d"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/LICENSE",
       "sourceSHA256": "403c53069750101aeb9df7e15f127056ceaf7e4e92d0b919a1f4c084afd5f1d4",
-      "destinationSHA256": "403c53069750101aeb9df7e15f127056ceaf7e4e92d0b919a1f4c084afd5f1d4"
+      "destinationSHA256": "9a4eec2812a40c48df5d728f1829c7ca081178ff4baad9ba2c5ff424bf656077"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/Makefile",
@@ -409,17 +432,17 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/README.md",
       "sourceSHA256": "710f406d570f598e360a1398fb7a20f01fc261b4ec54b33e2742a24a3cd29b7e",
-      "destinationSHA256": "710f406d570f598e360a1398fb7a20f01fc261b4ec54b33e2742a24a3cd29b7e"
+      "destinationSHA256": "0b0b2a3a7383afcd9dd086e488a51409400daef330502a96b2de37c834f357f8"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/SAFETAP_PATCH.md",
       "sourceSHA256": "00871c6078f6b87bd07620191bfbb66a4f76a350604d2d74862e312d86833f34",
-      "destinationSHA256": "2ab04459cc4b87bef91771c44afd8a386d0f1f14c411dc34a75780017f476674"
+      "destinationSHA256": "1f68aa76f4c6af0106239c93fcf0f1ffaa9df3b94ce15174c6e035f767bf4ed1"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/benches/dalek_benchmarks.rs",
       "sourceSHA256": "bab480921965073ce6e492e93e0d0e78348d3ab47190a564a69275669150e26e",
-      "destinationSHA256": "bab480921965073ce6e492e93e0d0e78348d3ab47190a564a69275669150e26e"
+      "destinationSHA256": "c951108295e85b3b931977158b4ba204551dfd85f0189f1f49a3a3fc0c3e611e"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/build.rs",
@@ -444,7 +467,7 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/docs/parallel-formulas.md",
       "sourceSHA256": "95d26854cb206adad523c1fd5484a2f504bf350c723f386f102d6f7716ec7b8d",
-      "destinationSHA256": "95d26854cb206adad523c1fd5484a2f504bf350c723f386f102d6f7716ec7b8d"
+      "destinationSHA256": "e2b7174110fc55efd9f76521f6c3943a774d65e9667cbdcaebd05ba1825c020d"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/curve_models.rs",
@@ -484,7 +507,7 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/straus.rs",
       "sourceSHA256": "92040d722c6771c3f90c8c86621f5ef9239e1bec237750d2f39c311d5cb7463b",
-      "destinationSHA256": "92040d722c6771c3f90c8c86621f5ef9239e1bec237750d2f39c311d5cb7463b"
+      "destinationSHA256": "6d356b6afc6cb7940a8dff6a5f93ca6b7b6242286b0f5335913629a8797e28ec"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/variable_base.rs",
@@ -494,17 +517,17 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/vartime_double_base.rs",
       "sourceSHA256": "e6ee68d8d7d1bbe8ad058f3619e7414294fec94e846b831e3ac3c49c4b52def7",
-      "destinationSHA256": "e6ee68d8d7d1bbe8ad058f3619e7414294fec94e846b831e3ac3c49c4b52def7"
+      "destinationSHA256": "cd7b4c070b9d37becd239e82255b03c59a79714654aa1fd2d64bab844f72284a"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul.rs",
       "sourceSHA256": "a6a4185075faebf984f365b6dcc28c3da6c087d18d811257cd2c0245b41d113e",
-      "destinationSHA256": "a6a4185075faebf984f365b6dcc28c3da6c087d18d811257cd2c0245b41d113e"
+      "destinationSHA256": "7452620879d53f10e9d47eaf6f6708291e266c9fcfcb34170364fb91209b5db1"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u32/constants.rs",
       "sourceSHA256": "5eafb471cb394b0e73e5feac4db986b3fcb280c59cc7dcd6a4a464ac6ec2a946",
-      "destinationSHA256": "5eafb471cb394b0e73e5feac4db986b3fcb280c59cc7dcd6a4a464ac6ec2a946"
+      "destinationSHA256": "734ade90a99963049fbc534746175ba9166072c22a346e337065570210eb277a"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u32/field.rs",
@@ -524,12 +547,12 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u64/constants.rs",
       "sourceSHA256": "562767135cf372e1478783269e1d5058ef013af80dcf8b975c868d7cb74614a9",
-      "destinationSHA256": "562767135cf372e1478783269e1d5058ef013af80dcf8b975c868d7cb74614a9"
+      "destinationSHA256": "285e15d3696628dbd05712af0ce6fea88b100ca25c3f783a114abb45a4234711"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u64/field.rs",
       "sourceSHA256": "7ea95907cb3bd79c41fd552b61dad1bd9ad3d9112406b21f999e8f6a8c6cf963",
-      "destinationSHA256": "7ea95907cb3bd79c41fd552b61dad1bd9ad3d9112406b21f999e8f6a8c6cf963"
+      "destinationSHA256": "744a8cb698bd7c97a9b54bbd01ee9b3dca6a140b49b926562868302ea5f791d0"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/u64/scalar.rs",
@@ -574,12 +597,12 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/ifma/edwards.rs",
       "sourceSHA256": "efc31c7969bf040f74e927b5af01813f9582046035de9f8f590603588c96ddfe",
-      "destinationSHA256": "efc31c7969bf040f74e927b5af01813f9582046035de9f8f590603588c96ddfe"
+      "destinationSHA256": "a3eab6f23ec945182090292ee51af4fdfe1dc007f51d15e5c66292fa1d2e68a8"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/ifma/field.rs",
       "sourceSHA256": "1c003cfdcd134b30ffd805c135eeade2dc290e1abc3d4fa3a3529e8d901a4a3c",
-      "destinationSHA256": "1c003cfdcd134b30ffd805c135eeade2dc290e1abc3d4fa3a3529e8d901a4a3c"
+      "destinationSHA256": "ef1d91329dd2330bc33af593836edc5f693160953f2b9fbbeb06c770c058a7cc"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/ifma.rs",
@@ -599,12 +622,12 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/precomputed_straus.rs",
       "sourceSHA256": "ecc2bce2f7877b6382152291adfcfe7c6fc7b518c34267d10136b061fb7296f9",
-      "destinationSHA256": "ecc2bce2f7877b6382152291adfcfe7c6fc7b518c34267d10136b061fb7296f9"
+      "destinationSHA256": "1cb1d8ea8cbd2d40d7b424ce34d929b98de778a4a1e35b2047bb6ae68c2a41c6"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/straus.rs",
       "sourceSHA256": "03e11e02fc5db10045b7e9a860027679f28694e0b80983b8ea35f3672b381118",
-      "destinationSHA256": "03e11e02fc5db10045b7e9a860027679f28694e0b80983b8ea35f3672b381118"
+      "destinationSHA256": "1b0b170750db5edfe82cb127c963599f55d59e3d5f5960d85652c8e05c624159"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/variable_base.rs",
@@ -614,12 +637,12 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/vartime_double_base.rs",
       "sourceSHA256": "5845f58fb5eb8d8b9a704a8b80fa09c0db92c3b188a55c2d6a12600204c5433d",
-      "destinationSHA256": "5845f58fb5eb8d8b9a704a8b80fa09c0db92c3b188a55c2d6a12600204c5433d"
+      "destinationSHA256": "e05d18d9f3ec7cedb7181ff14478532824d31bcbc3916ea40a608e633d4be10d"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul.rs",
       "sourceSHA256": "c2ae669727ba81a486b447f98561273cd62f76b1c546c55dafdc86c85674e8e7",
-      "destinationSHA256": "c2ae669727ba81a486b447f98561273cd62f76b1c546c55dafdc86c85674e8e7"
+      "destinationSHA256": "26e93462ce435418c568869ef5b77b20410921922b33afb26949e9847ce80739"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector.rs",
@@ -629,7 +652,7 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend.rs",
       "sourceSHA256": "473621c0984effaeb64088b4cea06d3bc7b664cd77901bfa91c3014d202707f7",
-      "destinationSHA256": "473621c0984effaeb64088b4cea06d3bc7b664cd77901bfa91c3014d202707f7"
+      "destinationSHA256": "3aec266d396dc2f2c209f9634fb38ff8d5ef763dc7eaa4bac75a54ba7468c97a"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/constants.rs",
@@ -649,7 +672,7 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/edwards.rs",
       "sourceSHA256": "e18976f71351c74668bbc2d406e775ed44f1cde3bf54562d5c96041df4e5e7ae",
-      "destinationSHA256": "e18976f71351c74668bbc2d406e775ed44f1cde3bf54562d5c96041df4e5e7ae"
+      "destinationSHA256": "f2dc7f9844ac4f0110df3d18bf0b75618b8bfeb5b90a9fdd6b5c3ef0b5c9502e"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/field.rs",
@@ -659,7 +682,7 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lib.rs",
       "sourceSHA256": "0f147ea999f1d20f4be98ad918064629f4ca9f44c76b5b1d762dde12a5fcbc09",
-      "destinationSHA256": "2f4da4d05e35986fd17d26c55fae4eef5995c410c2ffea2d25a9330fce922fd3"
+      "destinationSHA256": "cd734d1e29e6c6441d2890572b2b1e6cc0050841e296467717151c472128899a"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/lizard/README.md",
@@ -729,7 +752,7 @@
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/scalar.rs",
       "sourceSHA256": "38693b0c0554444f80592d7634acf7e291d22c90439dbec240541186f9162a28",
-      "destinationSHA256": "2c3fdb8c4f0b49f0d7a6df9e588f123afcb920366af2c42605cac2997fb4bf18"
+      "destinationSHA256": "ac7b61351ed57c93070dcdb16ed49faa802ca80f403b7808793eadfcfb9d4fe3"
     },
     {
       "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/traits.rs",
@@ -774,7 +797,7 @@
     {
       "destination": "core/e2ee-mls/vendor/ed25519_dalek/Cargo.lock",
       "sourceSHA256": "0ca3b28b8b640487727aa1bbe6ee82a4ce03d42eaa7ae1c61a4fc66c05d32c3c",
-      "destinationSHA256": "11d5e35e842ee5cfae8e1c07ef05daf7ffb4130ddab9e64624d13db43b7007f1"
+      "destinationSHA256": "6774263df513ea8ac410776c0a2b05b92912ce14a59575a7dc1528cc9b53b7d7"
     },
     {
       "destination": "core/e2ee-mls/vendor/ed25519_dalek/Cargo.toml",
@@ -1044,12 +1067,12 @@
     {
       "destination": "core/e2ee-media/Cargo.lock",
       "sourceSHA256": "e4998ac67533695d1c67a0c4f3e2cea4c5327285d984ae5660b83b94c4a0b6d2",
-      "destinationSHA256": "91e75c885db008385bc8542bb1f449f07782ded343b10fbb754cfc5acba78227"
+      "destinationSHA256": "87b71a2714acfa7992e940a1daf1982c08ecb8be16a495dd6375afa4a549d872"
     },
     {
       "destination": "core/e2ee-media/Cargo.toml",
       "sourceSHA256": "2e59971de3cad64ba6cf4ac0171e26c5edfecb65b0a9847425429f5c2c47f93a",
-      "destinationSHA256": "a006955974c727ec6885d57c10c06bd4c931e3048c7f1c9f908aea346303e4d8"
+      "destinationSHA256": "28e7d56e72b9668909661ee72ee8238a54d6f87cf9b63ba5b450fb9b449f873c"
     },
     {
       "destination": "core/e2ee-media/build.rs",
@@ -1269,12 +1292,12 @@
     {
       "destination": "core/e2ee-protocol/Cargo.lock",
       "sourceSHA256": "04a3f9390fe42eaa5b96392ef936d4faabefd3540e6aa1a5e87c9b74a21443ed",
-      "destinationSHA256": "4d10a3bdb66666ea6eaedb0066c9cfa617da7d69c5bedef833d10f5ffdaa57a2"
+      "destinationSHA256": "3df953a661c56aab6306dc17cff48412ce17719f2f5574b4d3f5120c433cc3c0"
     },
     {
       "destination": "core/e2ee-protocol/Cargo.toml",
       "sourceSHA256": "939a3d9b805b043d7102119f3b7bc1e94f7261871af38d098c5b73de9ab9a6aa",
-      "destinationSHA256": "804817fe8e622b2c0832a88fbfe2c3d973395707cc3b438e0e8deec0ab211646"
+      "destinationSHA256": "3d51912dd4ddc1b0c3d4986e4012009a2c24e368cec9b8d90f778a65f7a51e8e"
     },
     {
       "destination": "core/e2ee-protocol/control.proto",
@@ -1329,12 +1352,12 @@
     {
       "destination": "core/e2ee-ratchet-contract/Cargo.lock",
       "sourceSHA256": "3f6ba6ac2b6826ee74b6aa6682be8bf4160407849a32232332848a23d1bb6460",
-      "destinationSHA256": "47e087a657ad501c373aff6bef924ab91fbd3ff3542a52647bba92c4e63b8bd5"
+      "destinationSHA256": "6618d29f5feb92ca652e180a7f1281e3046fbf245bca32b12567ba0d13e0e55f"
     },
     {
       "destination": "core/e2ee-ratchet-contract/Cargo.toml",
       "sourceSHA256": "ce05f270bbd249992f2c4cd6cbfcd2d9277c53b6cea6292d41f492dcc0106732",
-      "destinationSHA256": "ae93d892b57bc6e4ac61851698b706e82b0e42ba9e78297674ac4a33a68cbe6f"
+      "destinationSHA256": "1275040c402440763928585ba923051e854085147686d17c5d24e9bc87dc28d1"
     },
     {
       "destination": "core/e2ee-ratchet-contract/src/lib.rs",
@@ -1365,6 +1388,21 @@
       "destination": "test-vectors/ratchet-public-vectors.json",
       "sourceSHA256": "b607f03547e3e2c361e5aeb595b252fad3f39217ec22b8882d2da53ad52e2986",
       "destinationSHA256": "b607f03547e3e2c361e5aeb595b252fad3f39217ec22b8882d2da53ad52e2986"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/serial/scalar_mul/vartime_triple_base.rs",
+      "sourceSHA256": "86d2ef00c8afb1b104a54fcda4637b125817d7ba6b02faf2248503ed6fc5d0b6",
+      "destinationSHA256": "86d2ef00c8afb1b104a54fcda4637b125817d7ba6b02faf2248503ed6fc5d0b6"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/util.rs",
+      "sourceSHA256": "6f8a5e8315f1a19c5c26a3b6c312022876dc3ceadc90e463e055762a59598061",
+      "destinationSHA256": "6f8a5e8315f1a19c5c26a3b6c312022876dc3ceadc90e463e055762a59598061"
+    },
+    {
+      "destination": "core/e2ee-mls/vendor/curve25519_dalek/src/backend/vector/scalar_mul/vartime_triple_base.rs",
+      "sourceSHA256": "76416a906cbdfbb9a7a29b8c92eb0e65307f7b198c49aa4bed7c8931765afee3",
+      "destinationSHA256": "76416a906cbdfbb9a7a29b8c92eb0e65307f7b198c49aa4bed7c8931765afee3"
     }
   ]
 }

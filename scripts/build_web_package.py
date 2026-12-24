@@ -43,8 +43,8 @@ def main():
         raise ValueError('one exact repository Rust toolchain pin required')
     env['RUSTUP_TOOLCHAIN'] = pins[0]
     version = subprocess.check_output([args.wasm_bindgen, '--version'], text=True).strip()
-    if version != 'wasm-bindgen 0.2.129':
-        raise ValueError('exact wasm-bindgen 0.2.129 required')
+    if version != 'wasm-bindgen 0.2.130':
+        raise ValueError('exact wasm-bindgen 0.2.130 required')
     with (output / 'build.log').open('w') as log:
         subprocess.run(['cargo', 'build', '--release', '--locked', '--target', 'wasm32-unknown-unknown',
                         '--manifest-path', str(root / 'core/e2ee-mls/Cargo.toml'), '-p', 'chrono-protocol-web'],
