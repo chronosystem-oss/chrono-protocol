@@ -29,8 +29,8 @@ No native protocol/signature or atomic-persistence checks were weakened.
 
 The source/package version is `1.38.0` across owned Rust crates,
 Android/Maven, npm and Apple package preparation. SwiftPM release preparation
-uses the source Git tag `v1.38.0`; no GitHub release or registry package has been
-published.
+uses the source Git tag `v1.38.0`; GitHub releases carry the source
+only, and no registry package has been published.
 Existing generated artifacts and historical receipts retain their original versions.
 
 

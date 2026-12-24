@@ -18,7 +18,7 @@ Minisign signe version, liste exacte des fichiers et hachages. Épinglez la clé
 
 La revue ciblée finale a corrigé les échanges de manifeste lors des signatures, les fichiers locaux dans les paquets, les erreurs de lecture et le retour de page Web, ainsi que les frontières d’entrée/nettoyage Android. Les régressions ciblées ont été vérifiées ; cryptographie et performances physiques inchangées n’ont pas été répétées. Les paquets contiennent sept README ; les liens croisés visent le tag source de la même version et fonctionnent une fois ce tag poussé.
 
-La version est `1.38.0`. La préparation SwiftPM utilise le tag Git des sources `v1.38.0` ; Package.swift ne contient pas de champ de version du paquet. Aucune release GitHub ni aucun paquet dans un registre n'a été publié.
+La version est `1.38.0`. La préparation SwiftPM utilise le tag Git des sources `v1.38.0` ; Package.swift ne contient pas de champ de version du paquet. Les releases GitHub ne contiennent que les sources ; aucun paquet n'a été publié dans un registre.
 
 ## Contrats et précautions
 
