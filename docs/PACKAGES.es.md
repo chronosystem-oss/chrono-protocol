@@ -16,9 +16,9 @@ Rust 1.99.1 recompiló por separado iOS dispositivo/simulador y Android. Se veri
 
 Minisign firma versión, lista exacta de archivos y hashes. Fije la clave pública por un canal independiente y compruebe la versión esperada. Checksum SwiftPM, firma Apple, PGP Maven y procedencia npm/OIDC son distintos. Claves ficticias o firmas ad-hoc no sirven para distribución formal. Termine el paquete, firme y regenere ZIP y checksums finales.
 
-La revisión final acotada corrigió intercambios de manifiesto al firmar, archivos locales en paquetes, fallos de lectura y retorno de página Web, y límites de entrada/limpieza Android. Se verificaron regresiones específicas; no se repitieron criptografía ni rendimiento físico sin cambios. Los paquetes incluyen siete README; enlaces cruzados apuntan al futuro tag fuente, sin afirmar que esté publicado.
+La revisión final acotada corrigió intercambios de manifiesto al firmar, archivos locales en paquetes, fallos de lectura y retorno de página Web, y límites de entrada/limpieza Android. Se verificaron regresiones específicas; no se repitieron criptografía ni rendimiento físico sin cambios. Los paquetes incluyen siete README; los enlaces cruzados apuntan al tag fuente de la misma versión y funcionan una vez subido ese tag.
 
-La versión es `1.38.0`. La preparación SwiftPM usa la futura etiqueta Git `v1.38.0`; Package.swift no tiene un campo de versión del paquete. Esta actualización no crea etiquetas ni publica.
+La versión es `1.38.0`. La preparación SwiftPM usa la etiqueta Git del código fuente `v1.38.0`; Package.swift no tiene un campo de versión del paquete. No se ha publicado ninguna release de GitHub ni ningún paquete en un registro.
 
 ## Contratos y precauciones
 

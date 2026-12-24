@@ -14,7 +14,7 @@ La evidencia cubre anfitrión/Linux, C estático/dinámico y C++, entradas malfo
 
 iOS 17 es mínimo de compilación, no certificado en ejecución. No cubre todas las configuraciones, Push, Files, bloqueo ni recuperación real. Un escaneo anterior halló cero coincidencias de vulnerabilidad y una advertencia RUSTSEC-2026-0173; no garantiza seguridad actual. No repita criptografía ni dispositivos por cambios documentales.
 
-La revisión final acotada corrigió intercambios de manifiesto al firmar, archivos locales en paquetes, fallos de lectura y retorno de página Web, y límites de entrada/limpieza Android. Se verificaron regresiones específicas; no se repitieron criptografía ni rendimiento físico sin cambios. Los paquetes incluyen siete README; enlaces cruzados apuntan al futuro tag fuente, sin afirmar que esté publicado.
+La revisión final acotada corrigió intercambios de manifiesto al firmar, archivos locales en paquetes, fallos de lectura y retorno de página Web, y límites de entrada/limpieza Android. Se verificaron regresiones específicas; no se repitieron criptografía ni rendimiento físico sin cambios. Los paquetes incluyen siete README; los enlaces cruzados apuntan al tag fuente de la misma versión y funcionan una vez subido ese tag.
 
 El 23/12/2026: 14 casos de vectores oficiales del grupo de trabajo MLS (16 archivos, suites 0x0001 a 0x0003) e interoperabilidad con OpenMLS 0.10.0 sin modificar y mls-rs 0.58.2 en la suite 0x0010. Se verificó en host un grupo roster de 10 000 miembros con límites ampliados; los 9999 miembros invitados entraron, descifraron y obtuvieron las mismas claves. No hay vectores oficiales para 0x0010; no es una prueba de seguridad ni una auditoría. La biblioteca y los paquetes admiten 1000 miembros.
 

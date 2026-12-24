@@ -18,7 +18,7 @@ BrowserVault按owner／generation使用AES-256-GCM和IndexedDB。默认存储不
 
 这不是抵御XSS、同源恶意代码或整个profile失窃的硬件隔离。不保证JS／Blob／GC／上游wrapper副本彻底清除。已用Playwright验证Chromium、Firefox与WebKit引擎，Safari／Firefox正式版与移动浏览器待验证。固定sodium JS 0.8.4／runtime 1.0.22，保留ISC原文。
 
-最终限定检查修复了签名期间manifest差替、打包混入本地配置、Web读取失败／页面恢复、Android测试输入与清理边界。针对改动做复现与回归，不重跑未变的密码／实机性能测试。分发包含7种locale的README，跨文档链接指向未来对应源码标签，不声称URL已公开。
+最终限定检查修复了签名期间manifest差替、打包混入本地配置、Web读取失败／页面恢复、Android测试输入与清理边界。针对改动做复现与回归，不重跑未变的密码／实机性能测试。分发包含7种locale的README，跨文档链接指向同一版本的源码标签，推送该标签后即可访问。
 
 写入、建钥、撤销和ACK删除必须使用IndexedDB strict耐久性，否则以durability_unavailable拒绝；这不保证防止整个数据库回滚或设备丢失。VaultError.code区分revision_conflict、stale_generation/closed、quota_exceeded、storage_error/aborted等。成功取消使用cancelled（名称AbortError）；开始提交后的迟到取消以实际保存结果为准，不泄漏全局异常。认证ACK后，acknowledgeOutbox({expectedRevision, ids, signal})可原子删除1至256个不重复ID，保持状态密文、revision、历史和密钥使用计数不变，再加密次数为0。与新状态提交冲突时须重新读取并核对；保留commit的deleteOutbox。取消Task或中断线程不会停止同步MLS，宿主须用代际和CAS阻止采纳过期结果。
 
