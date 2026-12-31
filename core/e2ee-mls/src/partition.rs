@@ -429,7 +429,7 @@ pub fn assemble(container: &[u8]) -> Result<(Snapshot, PartsShape)> {
         _ => return Err(Error::InvalidInput),
     };
     let count = reader.u32()?;
-    if count > 512 {
+    if count > crate::MAX_CONVERSATIONS {
         return Err(Error::InvalidInput);
     }
     let mut groups = BTreeSet::new();

@@ -10,7 +10,7 @@
 //! Dynamic dummy secrets stay in RAM and are never formatted on assertion failure.
 use super::*;
 use zeroize::Zeroizing;
-fn identity(v: u8) -> Vec<u8> {
+pub(super) fn identity(v: u8) -> Vec<u8> {
     CredentialBinding {
         environment: 1,
         account: [v; 16],

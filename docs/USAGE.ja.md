@@ -85,7 +85,7 @@ sequenceDiagram
 | --- | --- |
 | MLS C | stateをmetadataに入れない`st_mls_evaluate_separate`を優先。同期呼出しが返るまで入力bufferを保持 |
 | 結果所有権 | response/stateをcopy/decode後、元の完全なresultを`st_mls_free_separate`で1回解放。子bufferを別途freeしない |
-| 状態の部分 | 返るstateはcompact。以前のJSONのstateも読める。1.2.0から、stateの中のOpenMLSの値はバイナリで持つ。1.2.0は前の版が書いたstateを読めるが、前の版は1.2.0が書いたstateを読めない（ネイティブのAPIはstatus 8を返す）。stateを古い版のライブラリに戻さない。全会話の読み書きを避けるには、`state_split`で1回変換し、核・KeyPackageの在庫・グループごとを別の暗号化した行に保存。核と操作に要る部分だけを入れ物（`STMLSPT1`）で渡す：`group_*`はそのグループ、`key_package`・join・在庫の読み出しは在庫、`inspect_groups`は全グループ、旧い単一グループの操作は選択中のグループ。返った部分は全部書き、返ったgroup idは消す（1つのtransaction）。足りない部分は失敗で止まる |
+| 状態の部分 | 返るstateはcompact。以前のJSONのstateも読める。1.2.0から、stateの中のOpenMLSの値はバイナリで持つ。1.2.0は前の版が書いたstateを読めるが、前の版は1.2.0が書いたstateを読めない（ネイティブのAPIはstatus 8を返す）。stateを古い版のライブラリに戻さない。全会話の読み書きを避けるには、`state_split`で1回変換し、核・KeyPackageの在庫・グループごとを別の暗号化した行に保存。核と操作に要る部分だけを入れ物（`STMLSPT1`）で渡す：`group_*`はそのグループ、`key_package`・join・在庫の読み出しは在庫、`inspect_groups`は全グループ、旧い単一グループの操作は選択中のグループ。返った部分は全部書き、返ったgroup idは消す（1つのtransaction）。足りない部分は失敗で止まる。1台で持てるグループは、2人のグループとrosterのグループを合わせて2,048（1.39.0より前は256で、それを超えたstateを古い版は読めない）。全体のstateは数百グループで32 MiBの上限に当たるので、それ以上を見込むなら部分に分けて保存する。`group_inspect`（1.39.0）は、核とそのグループの部分だけから、2人のグループ1つのepochと未確定のCommitの有無を返す。メッセージの処理では`inspect_groups`の代わりに使う |
 | 秘密の保存 | stateは秘密を含む。owner別に暗号保存し、state/鍵/平文/authenticatorをログに出さない |
 | Media | verified cancellable APIを優先。openは信頼できる期待digestと正確なbindingを使い、未信頼file自身のdigestを期待値にしない |
 | Worker/callback | native処理は同期なのでUI threadで実行しない。callbackの寿命・借用buffer契約を守り、throw/native再入をしない |

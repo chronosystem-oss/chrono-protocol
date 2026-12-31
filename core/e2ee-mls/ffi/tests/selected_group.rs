@@ -263,6 +263,48 @@ fn selected_group_operations_use_the_actual_binary_state_sidecar() {
 }
 
 #[test]
+fn group_inspect_reports_one_group_without_state_and_rejects_bad_fields() {
+    let (a, _) = fixture();
+    let all = ok(json!({"operation":"inspect_groups","state":a}));
+    let split = separate(json!({"operation":"state_split","state":a}));
+    let parts = chrono_protocol_mls::partition::read_container(&bytes(&split["state"])).unwrap();
+    for id in [55u8, 56] {
+        let own: Vec<(Vec<u8>, Vec<u8>)> = parts
+            .groups
+            .iter()
+            .filter(|(group, _)| group[0] == id)
+            .map(|(group, part)| (group.clone(), part.to_vec()))
+            .collect();
+        let partial =
+            chrono_protocol_mls::partition::write_container(&parts.core, None, &own).unwrap();
+        let whole = ok(json!({"operation":"group_inspect","state":a,"group_id":vec![id;16]}));
+        let part =
+            separate(json!({"operation":"group_inspect","state":partial,"group_id":vec![id;16]}));
+        assert!(part["status"] == 0, "own part was not enough");
+        let expected = all["groups"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|group| group["group_id"] == json!(vec![id; 16]))
+            .unwrap();
+        for result in [&whole, &part] {
+            assert!(result["groups"] == json!([expected]));
+            assert!(result["revision"] == all["revision"]);
+            assert!(result.get("state").is_none());
+        }
+        let other = 111 - id;
+        let missing = separate(
+            json!({"operation":"group_inspect","state":partial,"group_id":vec![other;16]}),
+        );
+        assert!(missing["status"] != 0 && missing.as_object().unwrap().len() == 1);
+    }
+    reject(json!({"operation":"group_inspect","state":a}));
+    reject(json!({"operation":"group_inspect","state":a,"group_id":vec![57;16]}));
+    reject(json!({"operation":"group_inspect","state":a,"group_id":vec![55;17]}));
+    reject(json!({"operation":"group_inspect","state":a,"group_id":vec![55;16],"body":[1]}));
+}
+
+#[test]
 fn group_export_secret_crosses_both_abis_without_state_and_rejects_bad_fields() {
     let (a, b) = fixture();
     let export = json!({"label":"Chrono test exporter v1","context":[1,2,3],"length":32});

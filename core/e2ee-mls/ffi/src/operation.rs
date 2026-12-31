@@ -33,6 +33,7 @@ pub(crate) enum Stateless {
 pub(crate) enum Account {
     StateSplit,
     GroupExportSecret,
+    GroupInspect,
     InspectGroups,
     InspectKeyPackages,
     PublicIdentity,
@@ -211,7 +212,7 @@ impl Roster {
 impl OperationName {
     /// Every operation, for tests and documentation.
     #[cfg(test)]
-    pub(crate) const ALL: [Self; 65] = {
+    pub(crate) const ALL: [Self; 66] = {
         use Account as A;
         use Evaluated as E;
         use InGroup as G;
@@ -283,6 +284,8 @@ impl OperationName {
             Self::InGroup(G::Update),
             Self::InGroup(G::Merge),
             Self::InGroup(G::Clear),
+            // Added after 1.0.0-rc.1, in release order.
+            Self::Account(A::GroupInspect),
         ]
     };
 
@@ -308,6 +311,7 @@ impl OperationName {
             "key_change_roster" => Self::Stateless(S::KeyChangeRoster),
             "state_split" => Self::Account(A::StateSplit),
             "group_export_secret" => Self::Account(A::GroupExportSecret),
+            "group_inspect" => Self::Account(A::GroupInspect),
             "inspect_groups" => Self::Account(A::InspectGroups),
             "inspect_key_packages" => Self::Account(A::InspectKeyPackages),
             "public_identity" => Self::Account(A::PublicIdentity),
@@ -386,6 +390,7 @@ impl OperationName {
             Self::Stateless(S::KeyChangeRoster) => "key_change_roster",
             Self::Account(A::StateSplit) => "state_split",
             Self::Account(A::GroupExportSecret) => "group_export_secret",
+            Self::Account(A::GroupInspect) => "group_inspect",
             Self::Account(A::InspectGroups) => "inspect_groups",
             Self::Account(A::InspectKeyPackages) => "inspect_key_packages",
             Self::Account(A::PublicIdentity) => "public_identity",
@@ -472,7 +477,7 @@ impl OperationName {
                 | A::PublicIdentity
                 | A::Inspect,
             ) => &[State],
-            Self::Account(A::GroupExportSecret) => &[State, GroupId],
+            Self::Account(A::GroupExportSecret | A::GroupInspect) => &[State, GroupId],
             Self::Account(
                 A::SignEnrollment
                 | A::SignPairwiseIdentity
@@ -595,6 +600,7 @@ impl OperationName {
             Self::Stateless(_)
             | Self::Account(
                 Account::GroupExportSecret
+                | Account::GroupInspect
                 | Account::PublicIdentity
                 | Account::SignEnrollment
                 | Account::SignPairwiseIdentity
@@ -770,6 +776,10 @@ mod tests {
         ("wire_routing", "0000000100", "0000", "0000"),
     ];
 
+    /// Operations added since, with the same columns as [`RC1_TABLE`].
+    const ADDED_TABLE: [(&str, &str, &str, &str); 1] =
+        [("group_inspect", "1010000000", "0000", "0000")];
+
     fn bits(flags: &[bool]) -> String {
         flags
             .iter()
@@ -778,8 +788,8 @@ mod tests {
     }
 
     #[test]
-    fn tables_match_1_0_0_rc_1() {
-        for (name, fields, takes, parts) in RC1_TABLE {
+    fn tables_match_1_0_0_rc_1_and_later_additions() {
+        for (name, fields, takes, parts) in RC1_TABLE.into_iter().chain(ADDED_TABLE) {
             let operation = OperationName::parse(name).expect(name);
             assert_eq!(bits(&operation.fields()), fields, "{name} fields");
             let taken = [
@@ -806,7 +816,9 @@ mod tests {
 
     #[test]
     fn every_name_round_trips() {
-        for (operation, name) in OperationName::ALL.into_iter().zip(NAMES) {
+        assert_eq!(OperationName::ALL.len(), NAMES.len() + ADDED_TABLE.len());
+        let names = NAMES.into_iter().chain(ADDED_TABLE.map(|row| row.0));
+        for (operation, name) in OperationName::ALL.into_iter().zip(names) {
             assert_eq!(operation.as_str(), name);
             assert_eq!(OperationName::parse(name), Some(operation));
         }

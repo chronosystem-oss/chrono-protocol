@@ -82,6 +82,11 @@ void st_mls_free_separate(StMlsEvaluation value);
  * roster_receive_control) and Welcomes may take up to 4 MiB; every other wire,
  * KeyPackage and body keeps the 1 MiB bound. */
 
+/* One state holds up to 2048 two-member and roster groups together (256 before
+ * 1.39.0). group_inspect (1.39.0) takes a 16-byte group_id and returns revision
+ * and groups with that one two-member group, like inspect_groups; in a parts
+ * container it needs only the core and that group's part. */
+
 /* Optional binary message API (1.4.0). Metadata is a JSON object containing
  * operation and, where required, binding and group_id. Omit state, body and
  * wire entirely. Supply a nonempty state as for st_mls_evaluate_separate.
