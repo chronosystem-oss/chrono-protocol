@@ -76,6 +76,11 @@ fn leaf_capabilities() -> Capabilities {
 }
 const MAX_BODY: usize = 64 * 1024;
 
+/// Two-member and roster groups one device may hold together. A whole state of this many
+/// groups is above `MAX_SNAPSHOT`: hosts beyond a few hundred groups store the state in
+/// parts (`partition`) and pass only the parts an operation needs.
+pub const MAX_CONVERSATIONS: usize = 2048;
+
 /// These limits are PoC budgets, not a finalized product profile.
 /// Counted as JSON. One busy group of `roster::MAX_ROSTER_MEMBERS` needs about half of it;
 /// a state above the bound could not receive anything any more. JSON spends at least two
@@ -220,6 +225,20 @@ impl Drop for Operation {
 }
 #[cfg(test)]
 std::thread_local! { static OPERATION_WIPE: std::cell::Cell<(usize,bool)> = const {std::cell::Cell::new((0,false))}; }
+
+fn inspect_pin(provider: &ProfileProvider, pin: &GroupPin) -> Result<GroupInspection> {
+    if pin.group_id.len() != 16 || pin.group_id.iter().all(|value| *value == 0) {
+        return Err(Error::InvalidInput);
+    }
+    let group = MlsGroup::load(provider.storage(), &GroupId::from_slice(&pin.group_id))
+        .map_err(|_| Error::StateUnavailable)?
+        .ok_or(Error::StateUnavailable)?;
+    Ok(GroupInspection {
+        group_id: pin.group_id.clone(),
+        epoch: group.epoch().as_u64(),
+        pending_commit: group.pending_commit().is_some(),
+    })
+}
 
 impl Snapshot {
     pub fn public_identity(&self) -> (&[u8], &[u8]) {
@@ -449,7 +468,9 @@ impl Snapshot {
     /// without the selected group's part; that group is checked when it is used.
     fn validate_decoded_loading(mut self, load_selected: bool) -> Result<Self> {
         let state = &mut self;
-        if state.identity.is_empty() || state.identity.len() > 256 || state.known_groups.len() > 256
+        if state.identity.is_empty()
+            || state.identity.len() > 256
+            || state.known_groups.len() > MAX_CONVERSATIONS
         {
             return Err(Error::InvalidInput);
         }
@@ -528,23 +549,13 @@ impl Snapshot {
     /// must bind this inventory to the exact provider bytes/revision and prove
     /// drain/materialization separately; enumeration is not deletion authority.
     pub fn inspect_groups(&self) -> Result<(u64, Vec<GroupInspection>)> {
-        if self.known_groups.len() > 256 {
+        if self.known_groups.len() > MAX_CONVERSATIONS {
             return Err(Error::InvalidInput);
         }
         let provider = self.provider()?;
         let mut groups = Vec::with_capacity(self.known_groups.len());
         for pin in self.known_groups.iter() {
-            if pin.group_id.len() != 16 || pin.group_id.iter().all(|value| *value == 0) {
-                return Err(Error::InvalidInput);
-            }
-            let group = MlsGroup::load(provider.storage(), &GroupId::from_slice(&pin.group_id))
-                .map_err(|_| Error::StateUnavailable)?
-                .ok_or(Error::StateUnavailable)?;
-            groups.push(GroupInspection {
-                group_id: pin.group_id.clone(),
-                epoch: group.epoch().as_u64(),
-                pending_commit: group.pending_commit().is_some(),
-            });
+            groups.push(inspect_pin(&provider, pin)?);
         }
         groups.sort_by(|left, right| left.group_id.cmp(&right.group_id));
         if groups
@@ -554,6 +565,18 @@ impl Snapshot {
             return Err(Error::InvalidInput);
         }
         Ok((self.revision, groups))
+    }
+
+    /// [`Self::inspect_groups`] for one two-member group, read from that group alone: a host
+    /// that stores the state in parts passes the core and this group's part. A group that is
+    /// not pinned, or whose part was not passed, is `StateUnavailable`.
+    pub fn inspect_group(&self, group_id: &[u8]) -> Result<(u64, GroupInspection)> {
+        let pin = self
+            .known_groups
+            .iter()
+            .find(|pin| pin.group_id == group_id)
+            .ok_or(Error::StateUnavailable)?;
+        Ok((self.revision, inspect_pin(&self.provider()?, pin)?))
     }
 
     /// KeyPackages whose private init and leaf keys are still stored: published
@@ -925,7 +948,7 @@ pub fn evaluate_pinned(
     }
     if group_id.len() != 16
         || group_id.iter().all(|b| *b == 0)
-        || base.known_groups.len() + base.rosters.len() >= 256
+        || base.known_groups.len() + base.rosters.len() >= MAX_CONVERSATIONS
         || base
             .known_groups
             .iter()

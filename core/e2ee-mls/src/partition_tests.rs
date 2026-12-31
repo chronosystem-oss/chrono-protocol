@@ -189,6 +189,89 @@ fn a_group_that_was_not_passed_cannot_be_used_or_overwritten() {
 }
 
 #[test]
+fn one_group_is_inspected_from_its_own_part() {
+    let (alice, _) = rich();
+    let updated = evaluate_in_group(&alice, &[56; 16], Operation::Update)
+        .unwrap()
+        .prepared
+        .next;
+    let container = split_all(&updated).unwrap();
+    let (revision, all) = updated.inspect_groups().unwrap();
+    assert_eq!(all.len(), 2);
+    for id in [55u8, 56] {
+        let (partial, _) = assemble(&input(&container, false, &[id])).unwrap();
+        let (seen, group) = partial.inspect_group(&[id; 16]).unwrap();
+        let whole = all.iter().find(|group| group.group_id == [id; 16]).unwrap();
+        assert_eq!(seen, revision);
+        assert_eq!(group.group_id, whole.group_id);
+        assert_eq!(group.epoch, whole.epoch);
+        assert_eq!(group.pending_commit, id == 56);
+        assert_eq!(group.pending_commit, whole.pending_commit);
+        let other = if id == 55 { 56 } else { 55 };
+        assert!(matches!(
+            partial.inspect_group(&[other; 16]),
+            Err(Error::StateUnavailable)
+        ));
+    }
+    for unknown in [&[57u8; 16][..], &[0; 16], &[55; 15], &[]] {
+        assert!(matches!(
+            updated.inspect_group(unknown),
+            Err(Error::StateUnavailable)
+        ));
+    }
+}
+
+/// Alice with one real group and `count` pins in total. The added pins have no group state:
+/// only the count is under test.
+fn pinned(count: usize) -> Snapshot {
+    let (mut alice, _) = pair();
+    let template = alice.known_groups.first().unwrap().clone();
+    let mut pins = alice.known_groups.to_vec();
+    for number in pins.len()..count {
+        let mut pin = template.clone();
+        pin.group_id = vec![200; 16];
+        pin.group_id[..8].copy_from_slice(&(number as u64).to_be_bytes());
+        pins.push(pin);
+    }
+    alice.known_groups = pins.into();
+    alice.refresh_known_groups_json_len().unwrap();
+    alice
+}
+
+#[test]
+fn the_group_limit_is_the_same_for_opening_storing_and_parts() {
+    let carol = Snapshot::bootstrap(&super::selected_group_tests::identity(9)).unwrap();
+    let package = evaluate(&carol, Operation::KeyPackage)
+        .unwrap()
+        .wire
+        .unwrap();
+    let open = |base: &Snapshot| {
+        evaluate_pinned(
+            base,
+            Operation::Open {
+                group_id: vec![99; 16],
+                peer_identity: carol.public_identity().0.to_vec(),
+                key_package: package.clone(),
+            },
+            carol.public_identity().1,
+        )
+    };
+    let last = open(&pinned(MAX_CONVERSATIONS - 1)).unwrap().next;
+    assert_eq!(last.known_groups.len(), MAX_CONVERSATIONS);
+    let reopened = Snapshot::decode_secret(&compact(&last)).unwrap();
+    assert_eq!(reopened.known_groups.len(), MAX_CONVERSATIONS);
+    assert!(matches!(open(&reopened), Err(Error::InvalidInput)));
+    assert!(matches!(
+        crate::roster::roster_open(&reopened, &[98; 16], &[]),
+        Err(Error::InvalidInput)
+    ));
+    let above = pinned(MAX_CONVERSATIONS + 1);
+    assert!(Snapshot::decode_secret(&compact(&above)).is_err());
+    let parts = read_container(&split_all(&above).unwrap()).unwrap();
+    assert!(assemble(&write_container(&parts.core, None, &[]).unwrap()).is_err());
+}
+
+#[test]
 fn key_package_writes_need_the_inventory() {
     let (alice, _) = rich();
     let container = split_all(&alice).unwrap();

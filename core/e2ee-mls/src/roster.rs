@@ -127,7 +127,7 @@ impl Snapshot {
     fn group_id_free(&self, group_id: &[u8]) -> Result<()> {
         if group_id.len() != 16
             || group_id.iter().all(|b| *b == 0)
-            || self.known_groups.len() + self.rosters.len() >= 256
+            || self.known_groups.len() + self.rosters.len() >= crate::MAX_CONVERSATIONS
             || self.known_groups.iter().any(|pin| pin.group_id == group_id)
             || self.rosters.iter().any(|pin| pin.group_id == group_id)
         {
@@ -765,7 +765,7 @@ pub(crate) fn roster_export(
 
 /// Decode-time checks of persisted roster pins.
 pub(crate) fn validate_pins(state: &Snapshot) -> Result<()> {
-    if state.known_groups.len() + state.rosters.len() > 256 {
+    if state.known_groups.len() + state.rosters.len() > crate::MAX_CONVERSATIONS {
         return Err(Error::InvalidInput);
     }
     let mut ids: std::collections::BTreeSet<&[u8]> = state

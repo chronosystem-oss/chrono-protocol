@@ -56,6 +56,12 @@ pub(crate) fn run(
             response.secret = Some(secret);
             response.epoch = Some(epoch);
         }
+        Account::GroupInspect => {
+            let group_id = take(&mut request.group_id, MAX_GROUP_ID, true)?;
+            let (revision, group) = base.inspect_group(&group_id)?;
+            response.groups = Some(vec![group]);
+            response.revision = Some(revision);
+        }
         Account::InspectGroups => {
             let (revision, groups) = base.inspect_groups()?;
             response.groups = Some(groups);
