@@ -31,7 +31,7 @@
         "integration",
         "release"
       ],
-      "reviewedSourceSHA256": "b58e6685dcd8f22a083f7e05516b4a4cb533a6ecc3d756471bd810393b4dbb00",
+      "reviewedSourceSHA256": "d521610fcce457670ef6f6a97a0880396185da4b6d550827cf10cea43c16d604",
       "reviewedOn": "2026-12-23"
     },
     "docs/USAGE.md": {

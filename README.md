@@ -167,8 +167,8 @@ Repeat these checks with `python3 scripts/collect_mls_evidence.py`. See the
 [10,000-member example](examples/README.md#large-group-10000-members).
 
 On 2026-11-05, host Rust tests, C/C++ ABI smoke, FFI mutation and FIFO checks were
-re-run for the current packages; on 2026-12-24 the shared CI entry point, which includes them,
-passed for 1.38.1 in the pinned Linux container. Physical-device acceptance has not been repeated for them.
+re-run for the current packages; on 2026-12-31 the shared CI entry point, which includes them,
+passed for 1.39.0 in the pinned Linux container. Physical-device acceptance has not been repeated for them.
 On 2026-11-07 the current Android AAR, rebuilt from source, ran the example app (encrypted conversation and security features) on dedicated arm64 API 31, API 36 and API 37 emulators; physical devices have not been repeated for the current packages.
 
 As of 2026-10-29:

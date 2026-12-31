@@ -16,7 +16,7 @@
       "source": "README.md",
       "locale": "ja",
       "path": "README.ja.md",
-      "sourceSHA256": "b58e6685dcd8f22a083f7e05516b4a4cb533a6ecc3d756471bd810393b4dbb00",
+      "sourceSHA256": "d521610fcce457670ef6f6a97a0880396185da4b6d550827cf10cea43c16d604",
       "edition": "maintained-full-guide",
       "codeBlocks": null
     },
@@ -24,7 +24,7 @@
       "source": "README.md",
       "locale": "fr",
       "path": "README.fr.md",
-      "sourceSHA256": "b58e6685dcd8f22a083f7e05516b4a4cb533a6ecc3d756471bd810393b4dbb00",
+      "sourceSHA256": "d521610fcce457670ef6f6a97a0880396185da4b6d550827cf10cea43c16d604",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -32,7 +32,7 @@
       "source": "README.md",
       "locale": "es",
       "path": "README.es.md",
-      "sourceSHA256": "b58e6685dcd8f22a083f7e05516b4a4cb533a6ecc3d756471bd810393b4dbb00",
+      "sourceSHA256": "d521610fcce457670ef6f6a97a0880396185da4b6d550827cf10cea43c16d604",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -40,7 +40,7 @@
       "source": "README.md",
       "locale": "ar",
       "path": "README.ar.md",
-      "sourceSHA256": "b58e6685dcd8f22a083f7e05516b4a4cb533a6ecc3d756471bd810393b4dbb00",
+      "sourceSHA256": "d521610fcce457670ef6f6a97a0880396185da4b6d550827cf10cea43c16d604",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -48,7 +48,7 @@
       "source": "README.md",
       "locale": "zh-Hans",
       "path": "README.zh-Hans.md",
-      "sourceSHA256": "b58e6685dcd8f22a083f7e05516b4a4cb533a6ecc3d756471bd810393b4dbb00",
+      "sourceSHA256": "d521610fcce457670ef6f6a97a0880396185da4b6d550827cf10cea43c16d604",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
@@ -56,7 +56,7 @@
       "source": "README.md",
       "locale": "zh-Hant",
       "path": "README.zh-Hant.md",
-      "sourceSHA256": "b58e6685dcd8f22a083f7e05516b4a4cb533a6ecc3d756471bd810393b4dbb00",
+      "sourceSHA256": "d521610fcce457670ef6f6a97a0880396185da4b6d550827cf10cea43c16d604",
       "edition": "localized-concise-guide-with-verbatim-recipes",
       "codeBlocks": 2
     },
